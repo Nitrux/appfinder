@@ -22,7 +22,7 @@ Maui.Page {
         control.detailItem = item
         control.detailVisible = true
         const identifier = item && item.identifier ? String(item.identifier) : ""
-        if (identifier.length > 0)
+        if (!otherSourcesOnly && identifier.length > 0)
             appHub.loadFlathubAppDetails(identifier)
     }
 
@@ -30,6 +30,7 @@ Maui.Page {
         control.detailVisible = false
         control.detailItem = null
     }
+    property bool otherSourcesOnly: false
     property bool installedView: false
     property bool initialInstalledView: false
     signal viewModeChanged(bool installed)
@@ -146,7 +147,13 @@ Maui.Page {
         target: appHub
 
         function onFlatpakOperationFinished(identifier, action, success, error) {
+            if (action === "add-repository")
+                return
             if (success) {
+                if (control.otherSourcesOnly && action === "remove" && identifier === control.selectedInstalledIdentifier) {
+                    control.closeDetails()
+                    return
+                }
                 if (control.detailVisible && (action === "install" || action === "remove")) {
                     const installed = action === "install"
                     control.detailItem = flathubDetailsView.itemDataWithAction(identifier,
@@ -273,13 +280,18 @@ Maui.Page {
         opacity: control.detailVisible ? 1 : 0
         z: 2
         itemData: control.detailItem
-        sourceTitle: qsTr("Flathub")
+        sourceTitle: control.otherSourcesOnly ? qsTr("Other Remotes") : qsTr("Flathub")
         operationPrefix: "flatpak-"
-        showFlathubLinks: true
+        showFlathubLinks: !control.otherSourcesOnly
         busy: appHub.busy
         openHandler: function(identifier) { appHub.launchFlatpak(identifier) }
         openVisibleResolver: function(item) { return item && item.status === "Installed" }
-        actionHandler: function(identifier) { control.flatpakAction(identifier) }
+        actionHandler: function(identifier) {
+            if (control.otherSourcesOnly)
+                appHub.removeInstalledFlatpak(identifier, control.selectedInstalledScope === "system")
+            else
+                control.flatpakAction(identifier)
+        }
         onBackRequested: control.closeDetails()
         onSimilarRequested: function(item) { control.openDetails(item) }
 
@@ -295,7 +307,7 @@ Maui.Page {
         target: appHub
 
         function onFlathubAppDetailsReady(details) {
-            if (!control.detailVisible || !control.detailItem || !details)
+            if (control.otherSourcesOnly || !control.detailVisible || !control.detailItem || !details)
                 return
 
             const currentIdentifier = control.detailItem.identifier ? String(control.detailItem.identifier) : ""
@@ -1129,14 +1141,24 @@ Maui.Page {
 
             Maui.SectionHeader {
                 Layout.fillWidth: true
-                text1: qsTr("Manage Flatpaks")
-                text2: qsTr("Browse and manage installed Flatpak applications.")
+                text1: control.otherSourcesOnly ? qsTr("Other Remotes") : qsTr("Manage Flatpaks")
+                text2: control.otherSourcesOnly ? qsTr("Manage applications installed from other remotes.") : qsTr("Browse and manage installed Flatpak applications.")
+                label2.wrapMode: Text.Wrap
+            }
+
+            Maui.FlexSectionItem {
+                Layout.fillWidth: true
+                visible: control.otherSourcesOnly
+                flat: false
+                iconSource: "dialog-warning"
+                label1.text: qsTr("Outside Nitrux support")
+                label2.text: qsTr("Nitrux does not vet or support third-party catalogs or the applications they distribute.")
                 label2.wrapMode: Text.Wrap
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                visible: appHub.flathubUpdatesModel.count > 0
+                visible: !control.otherSourcesOnly && appHub.flathubUpdatesModel.count > 0
                 color: Maui.Theme.alternateBackgroundColor
                 radius: Maui.Style.radiusV
                 border.color: Maui.Theme.backgroundColor
@@ -1193,7 +1215,7 @@ Maui.Page {
 
             Rectangle {
                 Layout.fillWidth: true
-                visible: appHub.flathubRuntimeUpdatesModel.count > 0
+                visible: !control.otherSourcesOnly && appHub.flathubRuntimeUpdatesModel.count > 0
                 Layout.topMargin: appHub.flathubUpdatesModel.count > 0 ? Math.max(0, Maui.Style.space.big - installedScroll.spacing) : 0
                 color: Maui.Theme.alternateBackgroundColor
                 radius: Maui.Style.radiusV
@@ -1253,6 +1275,7 @@ Maui.Page {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                visible: !control.otherSourcesOnly
                 Layout.topMargin: (appHub.flathubUpdatesModel.count > 0 || appHub.flathubRuntimeUpdatesModel.count > 0) ? Math.max(0, 16 - installedScroll.spacing) : 0
                 Layout.preferredHeight: installedBrowser.holder.visible ? Math.max(implicitHeight, installedScroll.availableHeight - y) : implicitHeight
                 color: Maui.Theme.alternateBackgroundColor
@@ -1352,9 +1375,12 @@ Maui.Page {
             }
 
             Rectangle {
+                readonly property bool otherSources: control.otherSourcesOnly
+                readonly property var installedSource: otherSources ? appHub.otherFlatpakModel : appHub.systemFlatpakModel
+                id: sourceCard
                 Layout.fillWidth: true
                 Layout.topMargin: Math.max(0, Maui.Style.space.big - installedScroll.spacing)
-                visible: appHub.systemFlatpakModel.count > 0
+                visible: otherSources || installedSource.count > 0
                 color: Maui.Theme.alternateBackgroundColor
                 radius: Maui.Style.radiusV
                 border.color: Maui.Theme.backgroundColor
@@ -1369,35 +1395,43 @@ Maui.Page {
 
                     Maui.SectionHeader {
                         Layout.fillWidth: true
-                        text1: qsTr("System Applications (%1)").arg(appHub.systemFlatpakModel.count)
-                        text2: qsTr("Flatpaks installed system-wide.")
+                        text1: (sourceCard.otherSources ? qsTr("Applications from Other Sources (%1)") : qsTr("System Applications (%1)")).arg(sourceCard.installedSource.count)
+                        text2: sourceCard.otherSources ? qsTr("Installed Flatpaks from repositories outside Flathub.") : qsTr("Flatpaks installed system-wide.")
                         label2.wrapMode: Text.Wrap
                     }
 
-                    Maui.ListBrowser {
-                        id: systemInstalledBrowser
+                    Maui.Holder {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: contentHeight
-                        verticalScrollBarPolicy: ScrollBar.AlwaysOff
-                        padding: 0
-                        clip: true
-                        model: appHub.systemFlatpakModel
-                        flickable.interactive: false
+                        visible: sourceCard.otherSources && sourceCard.installedSource.count === 0
+                        title: qsTr("No Applications from Other Sources")
+                    }
+
+                    Repeater {
+                        model: sourceCard.installedSource
 
                         delegate: Maui.ListBrowserDelegate {
                             id: systemInstalledDelegate
-                            width: ListView.view.width
+                            Layout.fillWidth: true
                             mouseArea.preventStealing: true
                             mouseArea.z: -1
-                            isCurrentItem: control.selectedInstalledScope === "system" && control.selectedInstalledIdentifier === model.identifier
-                            onClicked: control.openDetails(model)
+                            isCurrentItem: control.selectedInstalledScope === model.integration && control.selectedInstalledIdentifier === model.identifier
+                            onClicked: {
+                                if (control.otherSourcesOnly) {
+                                    control.selectedInstalledScope = model.integration
+                                    control.selectedInstalledIdentifier = model.identifier
+                                }
+                                control.openDetails(model)
+                            }
                             iconSource: model.icon
                             iconSizeHint: Maui.Style.iconSizes.big
                             template.leftLabels.spacing: Maui.Style.space.small
                             label1.text: model.name
                             label1.font.weight: Font.DemiBold
                             label1.elide: Text.ElideRight
-                            label2.text: qsTr("%1 • %2").arg(model.version.length > 0 ? model.version : qsTr("Version unavailable")).arg(control.sizeText(model.size))
+                            label2.text: {
+                                const details = qsTr("%1 • %2").arg(model.version.length > 0 ? model.version : qsTr("Version unavailable")).arg(control.sizeText(model.size))
+                                return sourceCard.otherSources ? qsTr("%1 • %2").arg(details).arg(model.integration === "system" ? qsTr("System") : qsTr("User")) : details
+                            }
                             label2.elide: Text.ElideRight
 
                             ToolButton {
@@ -1414,7 +1448,7 @@ Maui.Page {
                                 ToolTip.text: text
                                 onClicked: {
                                     flatpakAddonsDialog.applicationName = model.name
-                                    appHub.loadFlatpakAddons(model.identifier, true)
+                                    appHub.loadFlatpakAddons(model.identifier, model.integration === "system", control.otherSourcesOnly)
                                     flatpakAddonsDialog.open()
                                 }
                             }
@@ -1431,18 +1465,10 @@ Maui.Page {
                                 enabled: !appHub.busy
                                 ToolTip.visible: hovered
                                 ToolTip.text: text
-                                onClicked: appHub.removeInstalledFlatpak(model.identifier, true)
+                                onClicked: appHub.removeInstalledFlatpak(model.identifier, model.integration === "system")
                             }
                         }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.NoButton
-                            propagateComposedEvents: true
-                            scrollGestureEnabled: true
-                            z: 100
-                            onWheel: (wheel) => installedScroll.forwardListWheel(wheel)
-                        }
                     }
                 }
             }

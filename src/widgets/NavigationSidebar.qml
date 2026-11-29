@@ -15,6 +15,7 @@ Loader {
     Keys.enabled: false
     focus: false
 
+    property bool showOtherRemotes: false
     property int currentSection: 0
     property var groups: [
         {
@@ -22,7 +23,7 @@ Loader {
             items: [
                 { label: qsTr("NX AppHub"), icon: "appfinder-nx-apphub", section: 1 },
                 { label: qsTr("Flathub"), icon: "appfinder-flathub", section: 0 }
-            ]
+            ].concat(control.showOtherRemotes ? [{ label: qsTr("Other Remotes"), icon: "folder-remote", section: 3 }] : [])
         },
         {
             title: qsTr("Containers"),

@@ -8,6 +8,7 @@ import QtCore
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.mauikit.controls as Maui
+import org.mauikit.filebrowsing as FB
 
 import "widgets"
 import "widgets/views"
@@ -24,6 +25,8 @@ Maui.ApplicationWindow {
     color: "transparent"
     background: null
 
+    property string requestedRemote: ""
+    property bool otherInstalledView: false
     property int currentSection: 1
     property string searchText: ""
     property bool compactSearchOpen: false
@@ -34,6 +37,14 @@ Maui.ApplicationWindow {
     Settings {
         id: settings
         category: "AppFinder"
+        property bool showOtherRemotes: false
+        onShowOtherRemotesChanged: {
+            if (!showOtherRemotes) {
+                root.requestedRemote = ""
+                if (root.currentSection === 3)
+                    root.applySection(0)
+            }
+        }
         property bool sidebarVisible: true
         property bool refreshOnStartup: true
         property bool startInInstalledView: false
@@ -42,12 +53,13 @@ Maui.ApplicationWindow {
 
     readonly property string currentTitle: currentSection === 0 ? qsTr("Flathub")
                                            : currentSection === 1 ? qsTr("NX AppHub")
-                                                                  : qsTr("Distrobox")
+                                                                  : currentSection === 3 ? qsTr("Other Remotes") : qsTr("Distrobox")
 
     readonly property var actionBarActions: [
         flathubExploreAction,
         flathubCategoriesAction,
         flathubInstalledAction,
+        browseFlatpakRefAction,
         flathubUpdateAllAction,
         appHubExploreAction,
         appHubBuilderAction,
@@ -100,6 +112,48 @@ Maui.ApplicationWindow {
         Maui.Controls.status: Maui.Controls.Negative
         enabled: actionVisible && appHub.distroboxModel.count > 0 && !appHub.busy
         onTriggered: contentLoader.item.openDeleteAllContainersDialog()
+    }
+
+    Action {
+        id: otherRemotesExploreAction
+        text: qsTr("Explore Other Remotes")
+        icon.name: "go-home"
+        checkable: true
+        checked: !root.otherInstalledView
+        onTriggered: root.otherInstalledView = false
+    }
+
+    Action {
+        id: otherRemotesInstalledAction
+        text: qsTr("Applications from Other Sources")
+        icon.name: "appfinder-library"
+        checkable: true
+        checked: root.otherInstalledView
+        onTriggered: root.otherInstalledView = true
+    }
+
+    Action {
+        id: browseFlatpakRefAction
+        property bool actionVisible: root.currentSection === 3 || (flathubExploreAction.checked && !contentLoader.item.searchActive)
+        text: qsTr("Open Flatpak File")
+        icon.name: "document-open"
+        enabled: actionVisible && settings.showOtherRemotes && !appHub.busy
+        onTriggered: flatpakRefPicker.createObject(root).open()
+    }
+
+    Component {
+        id: flatpakRefPicker
+
+        FB.FileDialog {
+            mode: FB.FileDialog.Modes.Open
+            singleSelection: true
+            browser.settings.filters: ["*.flatpakref", "*.flatpakrepo"]
+            onUrlsSelected: function(urls) {
+                if (urls.length)
+                    refDialog.showReference(appHub.prepareFlatpakFile(urls[0]))
+            }
+            onClosed: destroy()
+        }
     }
 
     Action {
@@ -276,6 +330,10 @@ Maui.ApplicationWindow {
     }
 
     function applySection(section) {
+        if (section === 3 && !settings.showOtherRemotes)
+            return
+        if (section !== 3)
+            otherInstalledView = false
         currentSection = section
         if (section <= 2)
             appHub.currentSection = section
@@ -318,9 +376,151 @@ Maui.ApplicationWindow {
     }
 
     Component.onCompleted: {
+        if (openedFlatpakRef.identifier || openedFlatpakRef.error)
+            refDialog.showReference(openedFlatpakRef)
         appHub.flatpakSortMode = settings.flatpakSortMode
         if (settings.refreshOnStartup)
             appHub.refresh()
+    }
+
+    Maui.InfoDialog {
+        id: refDialog
+        property var reference: ({})
+        property string phase: "confirm"
+        property string failure: ""
+
+        function showReference(details) {
+            reference = details
+            failure = details.error || ""
+            phase = failure ? "error" : details.repository && details.knownRemote ? "success" : "confirm"
+            open()
+        }
+
+        readonly property bool repository: reference.repository === true
+        title: repository ? qsTr("Add Flatpak Remote") : qsTr("Install Flatpak")
+        modal: true
+        template.label2.textFormat: Text.PlainText
+        message: {
+            if (phase === "error")
+                return failure
+            if (phase === "success") {
+                if (repository)
+                    return reference.knownRemote ? qsTr("This remote is already configured.") : qsTr("Remote added.")
+                return qsTr("%1 was installed.").arg(reference.name)
+            }
+            return ""
+        }
+        closePolicy: phase === "installing" ? Popup.NoAutoClose : Popup.CloseOnEscape
+        standardButtons: Dialog.Cancel | Dialog.Apply
+
+        Component.onCompleted: {
+            const apply = standardButton(Dialog.Apply)
+            apply.text = Qt.binding(() => {
+                if (phase === "success")
+                    return repository ? qsTr("View Remote") : qsTr("View in Manage Flatpaks")
+                if (phase === "installing")
+                    return repository ? qsTr("Adding…") : qsTr("Installing…")
+                return repository ? qsTr("Add Remote") : qsTr("Install")
+            })
+            apply.visible = Qt.binding(() => phase !== "error"
+                && (phase !== "success" || reference.flathub || settings.showOtherRemotes))
+            apply.enabled = Qt.binding(() => phase === "success" || (phase === "confirm" && !appHub.busy))
+            const cancel = standardButton(Dialog.Cancel)
+            cancel.text = Qt.binding(() => phase === "confirm" ? qsTr("Cancel") : qsTr("Close"))
+            cancel.visible = Qt.binding(() => phase !== "installing")
+        }
+
+        onApplied: {
+            if (refDialog.phase === "success") {
+                refDialog.close()
+                root.searchText = ""
+                if (refDialog.repository) {
+                    const official = refDialog.reference.flathub === true
+                    if (!official)
+                        root.requestedRemote = refDialog.reference.identifier
+                    root.selectSection(official ? 0 : 3)
+                    if (!official && root.currentSection === 3 && root.requestedRemote)
+                        contentLoader.item.openRequestedRemote()
+                    return
+                }
+                if (!refDialog.reference.flathub) {
+                    root.otherInstalledView = true
+                    root.selectSection(3)
+                    return
+                }
+                settings.startInInstalledView = true
+                root.selectSection(0)
+                if (root.currentSection === 0)
+                    flathubInstalledAction.trigger()
+            } else {
+                refDialog.phase = "installing"
+                appHub.applyFlatpakFile()
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Maui.Style.space.medium
+            visible: refDialog.phase === "confirm" || refDialog.phase === "installing"
+
+            Maui.FlexSectionItem {
+                Layout.fillWidth: true
+                iconSource: refDialog.repository ? "folder-remote" : "application-x-flatpak"
+                label1.text: refDialog.reference.name || ""
+                label1.textFormat: Text.PlainText
+                label1.wrapMode: Text.Wrap
+                label2.text: refDialog.repository ? qsTr("Add for the current user · %1").arg(refDialog.reference.identifier || "")
+                                                  : qsTr("Install for the current user · %1").arg(refDialog.reference.identifier || "")
+                label2.textFormat: Text.PlainText
+                label2.wrapMode: Text.Wrap
+            }
+
+            Maui.FlexSectionItem {
+                Layout.fillWidth: true
+                label1.text: !refDialog.repository && !refDialog.reference.knownRemote
+                             ? qsTr("Remote that Flatpak may add") : qsTr("Remote")
+                label2.text: refDialog.reference.url || ""
+                label2.textFormat: Text.PlainText
+                label2.wrapMode: Text.Wrap
+            }
+
+            Maui.FlexSectionItem {
+                Layout.fillWidth: true
+                visible: !refDialog.repository && !!refDialog.reference.runtimeRepo
+                label1.text: qsTr("Runtime remote that Flatpak may add")
+                label2.text: refDialog.reference.runtimeRepo || ""
+                label2.textFormat: Text.PlainText
+                label2.wrapMode: Text.Wrap
+            }
+
+            Maui.FlexSectionItem {
+                Layout.fillWidth: true
+                visible: refDialog.repository
+                iconSource: "dialog-warning"
+                label1.text: qsTr("Outside Nitrux support")
+                label2.text: qsTr("Nitrux does not vet or support third-party remotes or their applications.")
+                label2.wrapMode: Text.Wrap
+            }
+
+            RowLayout {
+                visible: refDialog.phase === "installing"
+                ActionBusyIndicator { running: refDialog.phase === "installing" }
+                Label {
+                    text: refDialog.repository ? qsTr("Adding remote…") : appHub.flatpakUpdateProgress >= 0
+                          ? qsTr("Installing… %1%").arg(appHub.flatpakUpdateProgress) : qsTr("Installing…")
+                }
+            }
+        }
+
+        Connections {
+            target: appHub
+            function onFlatpakOperationFinished(identifier, action, success, error) {
+                if (refDialog.phase === "installing" && identifier === refDialog.reference.identifier && action === (refDialog.repository ? "add-repository" : "install")) {
+                    refDialog.failure = error
+                    refDialog.phase = success ? "success" : "error"
+                }
+            }
+        }
     }
 
     Maui.WindowBlur {
@@ -357,6 +557,7 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 anchors.rightMargin: 0
                 currentSection: root.currentSection
+                showOtherRemotes: settings.showOtherRemotes
                 onSectionSelected: function(section) { root.selectSection(section) }
             }
         }
@@ -427,6 +628,20 @@ Maui.ApplicationWindow {
                     ToolTip.visible: hovered
                     ToolTip.text: text
                     onClicked: contentLoader.item.closeDetails()
+                },
+
+                ToolButton {
+                    visible: root.currentSection === 3 && contentLoader.item && !!contentLoader.item.selected
+                    enabled: !appHub.busy
+                    text: qsTr("All Remotes")
+                    display: ToolButton.IconOnly
+                    icon.name: "go-previous"
+                    ToolTip.visible: hovered
+                    ToolTip.text: text
+                    onClicked: {
+                        contentLoader.item.selected = null
+                        contentLoader.item.feedback = ""
+                    }
                 },
 
                 ToolButton {
@@ -646,15 +861,16 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 sourceComponent: root.currentSection === 0 ? flathubPage
                                  : root.currentSection === 1 ? appHubPage
+                                 : root.currentSection === 3 ? otherRemotesPage
                                                               : distroboxPage
             }
             AppFinderActionBar {
                 id: actionBar
-                visible: !page.detailsVisible
+                visible: !page.detailsVisible && (root.currentSection !== 3 || !contentLoader.item || !contentLoader.item.selected)
                 z: 1
                 anchors.fill: parent
                 dragTarget: actionBar
-                actions: root.actionBarActions
+                actions: root.currentSection === 3 ? [otherRemotesExploreAction, otherRemotesInstalledAction, browseFlatpakRefAction] : root.actionBarActions
             }
         }
     }
@@ -664,6 +880,208 @@ Maui.ApplicationWindow {
         interval: 250
         repeat: false
         onTriggered: root.submitSearch()
+    }
+
+    Component {
+        id: otherRemotesPage
+
+        Maui.Page {
+            id: remotesPage
+            readonly property bool detailVisible: !!installedLoader.item && installedLoader.item.detailVisible
+            function closeDetails() { installedLoader.item.closeDetails() }
+            property var selected: null
+            property var applications: []
+            property string feedback: ""
+            property var installedApps: ({})
+            property string pendingRef: ""
+            background: null
+            headBar.visible: false
+
+            function browse(remote) {
+                root.otherInstalledView = false
+                selected = remote
+                applications = []
+                feedback = qsTr("Loading catalog…")
+                appHub.browseRemote(remote.name, remote.systemWide)
+            }
+
+            function openRequestedRemote() {
+                for (const remote of appHub.flatpakRepositories) {
+                    if (remote.name === root.requestedRemote && !remote.systemWide) {
+                        root.requestedRemote = ""
+                        browse(remote)
+                        return
+                    }
+                }
+            }
+
+            Component.onCompleted: {
+                appHub.refreshOtherRemotes()
+                openRequestedRemote()
+            }
+
+            Connections {
+                target: appHub
+                function onRemoteCatalogReady(name, apps, error) {
+                    if (remotesPage.selected && remotesPage.selected.name === name) {
+                        remotesPage.installedApps = appHub.installedRemoteApps(remotesPage.selected.systemWide)
+                        remotesPage.applications = apps
+                        remotesPage.feedback = error || (apps.length ? "" : qsTr("This catalog contains no applications for this architecture."))
+                    }
+                }
+                function onFlatpakOperationFinished(identifier, action, success, error) {
+                    if (remotesPage.pendingRef !== identifier || !remotesPage.selected)
+                        return
+                    remotesPage.pendingRef = ""
+                    remotesPage.installedApps = appHub.installedRemoteApps(remotesPage.selected.systemWide)
+                    if (!success) {
+                        const title = action === "install" ? qsTr("Installation failed")
+                                    : action === "remove" ? qsTr("Removal failed") : qsTr("Update failed")
+                        Maui.App.rootComponent.notify("dialog-error", title, error || qsTr("The Flatpak operation failed."))
+                    }
+                }
+            }
+
+            Loader {
+                id: installedLoader
+                anchors.fill: parent
+                active: root.otherInstalledView
+                visible: active
+                sourceComponent: FlathubPage {
+                    otherSourcesOnly: true
+                    initialInstalledView: true
+                    Component.onCompleted: {
+                        remotesPage.selected = null
+                        remotesPage.feedback = ""
+                        appHub.refreshOtherInstalledApps()
+                    }
+                }
+            }
+
+            Maui.ScrollColumn {
+                visible: !root.otherInstalledView
+                id: remotesScroll
+                anchors.fill: parent
+                padding: Maui.Style.contentMargins
+                spacing: Maui.Style.space.big
+
+                Maui.SectionHeader {
+                    Layout.fillWidth: true
+                    text1: remotesPage.selected ? remotesPage.selected.name : qsTr("Other Remotes")
+                    text2: remotesPage.selected ? remotesPage.selected.url : qsTr("Browse applications from third-party Flatpak remotes.")
+                    label1.textFormat: Text.PlainText
+                    label2.textFormat: Text.PlainText
+                    label2.wrapMode: Text.Wrap
+                }
+
+                Maui.FlexSectionItem {
+                    Layout.fillWidth: true
+                    flat: false
+                    iconSource: "dialog-warning"
+                    label1.text: qsTr("Outside Nitrux support")
+                    label2.text: qsTr("Nitrux does not vet or support third-party catalogs or the applications they distribute.")
+                    label2.wrapMode: Text.Wrap
+                }
+
+                Rectangle {
+                    id: catalogCard
+                    Layout.fillWidth: true
+                    implicitHeight: catalogLayout.implicitHeight + Maui.Style.contentMargins * 2
+                    color: Maui.Theme.alternateBackgroundColor
+                    radius: Maui.Style.radiusV
+                    border.color: Maui.Theme.backgroundColor
+
+                    ColumnLayout {
+                        id: catalogLayout
+                        anchors.fill: parent
+                        anchors.margins: Maui.Style.contentMargins
+                        spacing: Maui.Style.space.small
+
+                        Maui.SectionHeader {
+                            Layout.fillWidth: true
+                            text1: remotesPage.selected ? qsTr("Available Applications (%1)").arg(catalogBrowser.count)
+                                                        : qsTr("Added Remotes (%1)").arg(catalogBrowser.count)
+                            text2: remotesPage.feedback
+                            label2.textFormat: Text.PlainText
+                            label2.wrapMode: Text.Wrap
+                        }
+
+                        Maui.ListBrowser {
+                            id: catalogBrowser
+                            Layout.fillWidth: true
+                            readonly property real viewportHeight: remotesScroll.availableHeight - catalogCard.y
+                                                                   - catalogLayout.anchors.margins * 2 - y
+                            Layout.preferredHeight: holder.visible ? holder.implicitHeight
+                                                  : Math.min(contentHeight, Math.max(Maui.Style.rowHeight, viewportHeight))
+                            flickable.reuseItems: false
+                            autoSelectFirstItem: false
+                            clip: true
+                            padding: 0
+                            model: remotesPage.selected ? remotesPage.applications : appHub.flatpakRepositories
+                            holder.visible: !remotesPage.selected && count === 0
+                            holder.title: qsTr("No Other Remotes")
+                            holder.body: qsTr("Open a .flatpakrepo file to add a Flatpak catalog.")
+
+                            delegate: Maui.ListBrowserDelegate {
+                                id: catalogRow
+                                required property var modelData
+                                readonly property var installation: remotesPage.installedApps[modelData.ref]
+                                readonly property bool fromRemote: !!installation && !!remotesPage.selected
+                                                                   && installation.origin === remotesPage.selected.name
+                                readonly property bool hasUpdate: fromRemote && !!installation.commit && !!modelData.commit
+                                                                  && !installation.commit.startsWith(modelData.commit)
+                                                                  && !modelData.commit.startsWith(installation.commit)
+                                width: ListView.view.width
+                                mouseArea.enabled: !modelData.ref
+                                isCurrentItem: false
+                                iconSource: modelData.ref ? "application-x-flatpak" : "folder-remote"
+                                iconSizeHint: Maui.Style.iconSizes.big
+                                template.leftLabels.spacing: Maui.Style.space.small
+                                label1.text: modelData.name
+                                label1.textFormat: Text.PlainText
+                                label1.font.weight: Font.DemiBold
+                                label1.elide: Text.ElideRight
+                                label2.text: modelData.ref || qsTr("%1 • %2").arg(modelData.systemWide ? qsTr("System") : qsTr("User")).arg(modelData.url)
+                                label2.textFormat: Text.PlainText
+                                label2.elide: Text.ElideRight
+                                enabled: !appHub.busy
+                                onClicked: {
+                                    if (!remotesPage.selected)
+                                        remotesPage.browse(modelData)
+                                }
+
+                                Repeater {
+                                    model: !catalogRow.modelData.ref ? [] : !catalogRow.installation ? ["install"]
+                                           : !catalogRow.fromRemote ? ["installed"] : catalogRow.hasUpdate ? ["update", "remove"] : ["remove"]
+                                    delegate: Button {
+                                        required property string modelData
+                                        readonly property bool running: appHub.busy && remotesPage.pendingRef === catalogRow.modelData.ref
+                                                                        && appHub.operationAction === "flatpak-" + modelData
+                                        enabled: modelData !== "installed" && !appHub.busy
+                                        text: running ? appHub.operationLabel : modelData === "install" ? qsTr("Install")
+                                              : modelData === "update" ? qsTr("Update") : modelData === "remove" ? qsTr("Remove") : qsTr("Installed")
+                                        display: Button.TextOnly
+                                        Maui.Controls.status: modelData === "install" ? Maui.Controls.Positive
+                                                              : modelData === "remove" ? Maui.Controls.Negative : Maui.Controls.Normal
+                                        contentItem: ActionOperationLabel {
+                                            text: parent.text
+                                            textFont: parent.font
+                                            textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
+                                            busy: parent.running
+                                        }
+                                        onClicked: {
+                                            remotesPage.pendingRef = catalogRow.modelData.ref
+                                            appHub.applyRemoteAppAction(remotesPage.selected.name, remotesPage.selected.systemWide,
+                                                                        catalogRow.modelData.ref, catalogRow.modelData.name, modelData)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Component {

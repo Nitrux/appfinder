@@ -77,7 +77,9 @@ set(QT_NO_PRIVATE_MODULE_WARNING ON CACHE BOOL
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Core Gui Network Qml Quick Widgets)
 find_package(KF6 6.13.0 REQUIRED COMPONENTS CoreAddons I18n)
-find_package(MauiKit4 4.0.5 REQUIRED)
+find_package(MauiKit4 4.0.5 REQUIRED COMPONENTS FileBrowsing)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GLIB REQUIRED IMPORTED_TARGET glib-2.0)
 find_package(yaml-cpp REQUIRED)
 if(BUILD_TESTING)
     find_package(Qt6 6.9 REQUIRED COMPONENTS Test)

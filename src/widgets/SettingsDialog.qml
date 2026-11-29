@@ -55,4 +55,74 @@ Maui.SettingsDialog {
             }
         }
     }
+
+    Maui.SectionGroup {
+        title: qsTr("Third-Party Catalogs")
+        description: qsTr("View added Flatpak remotes and choose whether to show them in the sidebar.")
+
+        Maui.ListDelegate {
+            Layout.fillWidth: true
+            label: qsTr("Other Remotes")
+            template.content: Maui.Icon {
+                source: "go-next"
+                implicitWidth: Maui.Style.iconSizes.small
+                implicitHeight: implicitWidth
+            }
+            onClicked: control.addPage(otherSourcesPage)
+        }
+    }
+
+    Component {
+        id: otherSourcesPage
+
+        Maui.SettingsPage {
+            title: qsTr("Other Sources")
+            Component.onCompleted: appHub.refreshOtherRemotes()
+
+            Maui.SectionGroup {
+                Maui.FlexSectionItem {
+                    label1.text: qsTr("Show Other Remotes in the sidebar")
+                    label2.text: qsTr("Nitrux does not vet or support third-party catalogs or the applications they distribute.")
+                    label2.wrapMode: Text.WordWrap
+
+                    Switch {
+                        checked: control.appSettings.showOtherRemotes
+                        onToggled: control.appSettings.showOtherRemotes = checked
+                    }
+                }
+            }
+
+            Maui.SectionGroup {
+                title: qsTr("Added Sources")
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Maui.Style.space.medium
+
+                    Repeater {
+                        model: appHub.flatpakRepositories
+
+                        delegate: Maui.ListDelegate {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            template.iconSource: "folder-remote"
+                            template.iconSizeHint: Maui.Style.iconSizes.small
+                            template.label1.text: modelData.name
+                            template.label1.textFormat: Text.PlainText
+                            template.label2.text: qsTr("%1 • %2").arg(modelData.systemWide ? qsTr("System") : qsTr("User")).arg(modelData.url)
+                            template.label2.textFormat: Text.PlainText
+                            template.label2.wrapMode: Text.Wrap
+                        }
+                    }
+
+                    Label {
+                        visible: appHub.flatpakRepositories.length === 0
+                        text: qsTr("No other Flatpak remotes have been added.")
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+        }
+    }
 }

@@ -13,10 +13,12 @@
 
 #include <memory>
 #include <QHash>
+#include <QMap>
 #include <QList>
 #include <QProcess>
 #include <QSet>
 #include <QTemporaryDir>
+#include <QTemporaryFile>
 #include <QString>
 #include <QStringList>
 
@@ -34,6 +36,8 @@ class AppHubBackend final : public QObject
     Q_PROPERTY(AppModel *flathubModel READ flathubModel CONSTANT)
     Q_PROPERTY(AppModel *flathubUpdatesModel READ flathubUpdatesModel CONSTANT)
     Q_PROPERTY(AppModel *flathubRuntimeUpdatesModel READ flathubRuntimeUpdatesModel CONSTANT)
+    Q_PROPERTY(QVariantList flatpakRepositories MEMBER m_flatpakRepositories NOTIFY flatpakRepositoriesChanged)
+    Q_PROPERTY(AppModel *otherFlatpakModel MEMBER m_otherFlatpakModel CONSTANT)
     Q_PROPERTY(AppModel *systemFlatpakModel READ systemFlatpakModel CONSTANT)
     Q_PROPERTY(AppModel *flatpakAddonsModel READ flatpakAddonsModel CONSTANT)
     Q_PROPERTY(AppModel *flathubFeaturedModel READ flathubFeaturedModel CONSTANT)
@@ -157,6 +161,14 @@ public:
     Q_INVOKABLE QVariantMap appHubItemDetails(const QString &identifier) const;
     Q_INVOKABLE bool appHubOsTargetMatches(const QString &target) const;
     Q_INVOKABLE void loadFlathubAppDetails(const QString &identifier);
+    Q_INVOKABLE QVariantMap prepareFlatpakFile(const QUrl &url);
+    Q_INVOKABLE void applyFlatpakFile();
+    Q_INVOKABLE void refreshOtherRemotes();
+    Q_INVOKABLE void refreshOtherInstalledApps();
+    Q_INVOKABLE void browseRemote(const QString &name, bool systemWide);
+    Q_INVOKABLE QVariantMap installedRemoteApps(bool systemWide) const;
+    Q_INVOKABLE void applyRemoteAppAction(const QString &name, bool systemWide, const QString &ref,
+                                          const QString &displayName, const QString &action);
     Q_INVOKABLE void installFlatpak(const QString &identifier);
     Q_INVOKABLE void launchFlatpak(const QString &identifier);
     Q_INVOKABLE void updateFlatpak(const QString &identifier);
@@ -164,7 +176,7 @@ public:
     Q_INVOKABLE void updateAllFlatpaks();
     Q_INVOKABLE void removeFlatpak(const QString &identifier);
     Q_INVOKABLE void removeInstalledFlatpak(const QString &identifier, bool systemWide);
-    Q_INVOKABLE void loadFlatpakAddons(const QString &identifier, bool systemWide);
+    Q_INVOKABLE void loadFlatpakAddons(const QString &identifier, bool systemWide, bool useInstalledOrigin = false);
     Q_INVOKABLE void installFlatpakAddon(const QString &ref);
     Q_INVOKABLE void removeFlatpakAddon(const QString &ref);
     Q_INVOKABLE void appHubAction(const QString &identifier);
@@ -207,6 +219,8 @@ signals:
     void flathubCollectionHasMoreChanged();
     void flathubCategoryRevisionChanged();
     void flathubBrowseStateChanged();
+    void flatpakRepositoriesChanged();
+    void remoteCatalogReady(const QString &name, const QVariantList &apps, const QString &error);
     void flatpakSortModeChanged();
     void flatpakUpdateStateChanged();
     void flathubAppDetailsReady(const QVariantMap &details);
@@ -238,6 +252,8 @@ private:
         None,
         FlatpakSearch,
         AppHubSync,
+        FlatpakRepositoryAdd,
+        FlatpakCatalog,
         FlatpakInstall,
         FlatpakUpdate,
         FlatpakRemove,
@@ -304,7 +320,8 @@ private:
     QString notificationName(const QString &identifier) const;
     void showOperationNotification(Operation operation, const QString &identifier) const;
 
-    void refreshFlatpakInstalled();
+    QMap<QString, QUrl> flatpakRemotes(bool systemWide) const;
+    void refreshFlatpakInstalled(bool otherSourcesOnly = false);
     void refreshFlatpakUpdates();
     void refreshFlatpakAddons();
     void refreshFlathubFeatured();
@@ -375,6 +392,7 @@ private:
     AppModel *m_flathubModel;
     AppModel *m_flathubUpdatesModel;
     AppModel *m_flathubRuntimeUpdatesModel;
+    AppModel *m_otherFlatpakModel;
     AppModel *m_systemFlatpakModel;
     AppModel *m_flatpakAddonsModel;
     AppModel *m_flathubFeaturedModel;
@@ -431,7 +449,12 @@ private:
     QString m_operationDisplayName;
     QString m_pendingDistroboxOpen;
     QString m_flatpakAddonsApplication;
+    QString m_flatpakAddonsOrigin;
     bool m_flatpakAddonsSystemWide = false;
+    std::unique_ptr<QTemporaryFile> m_flatpakRef;
+    QString m_flatpakRefId;
+    bool m_repositoryFile = false;
+    QVariantList m_flatpakRepositories;
     bool m_flatpakInstallNeedsRemote = false;
     QString m_flatpakUpdateIdentifier;
     bool m_flatpakUpdateSystemWide = false;

@@ -45,6 +45,7 @@ qt_add_qml_module(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
+        PkgConfig::GLIB
         MauiKit4
         KF6::CoreAddons
         KF6::I18n

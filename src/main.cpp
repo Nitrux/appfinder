@@ -118,6 +118,12 @@ int main(int argc, char *argv[])
     engine.setNetworkAccessManagerFactory(&networkAccessManagerFactory);
     engine.rootContext()->setContextObject(new KLocalizedQmlContext(&engine));
     engine.rootContext()->setContextProperty(QStringLiteral("appHub"), &backend);
+    const QStringList arguments = application.arguments();
+    QVariantMap flatpakRef;
+    if (arguments.size() == 2 && (arguments.at(1).endsWith(QLatin1String(".flatpakref"), Qt::CaseInsensitive)
+                                  || arguments.at(1).endsWith(QLatin1String(".flatpakrepo"), Qt::CaseInsensitive)))
+        flatpakRef = backend.prepareFlatpakFile(QUrl::fromLocalFile(arguments.at(1)));
+    engine.rootContext()->setContextProperty(QStringLiteral("openedFlatpakRef"), flatpakRef);
     const QUrl url(QStringLiteral("qrc:/org/nitrux/appfinder/main.qml"));
     engine.load(url);
 

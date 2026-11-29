@@ -2,7 +2,8 @@
 Name=AppFinder
 Comment=Manage Flatpaks, NX AppHub AppBoxes, and Distrobox containers
 TryExec=appfinder
-Exec=appfinder
+MimeType=application/vnd.flatpak.ref;application/vnd.flatpak.repo;
+Exec=appfinder %f
 Terminal=false
 Type=Application
 Categories=Qt;KDE;System;PackageManager;

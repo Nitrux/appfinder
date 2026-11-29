@@ -10,6 +10,7 @@ qt_add_executable(userbundlestoretest
 
 target_link_libraries(userbundlestoretest
     PRIVATE
+        PkgConfig::GLIB
         Qt6::Core
         Qt6::Gui
         Qt6::Network
