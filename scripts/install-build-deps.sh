@@ -26,33 +26,34 @@ $APT_COMMAND install -y --no-install-recommends \
     automake \
     autotools-dev \
     build-essential \
-    cmake \
-    extra-cmake-modules \
     clang \
-    pkg-config \
+    cmake \
     curl \
     devscripts \
     equivs \
+    extra-cmake-modules \
     gettext \
     git \
     gnupg \
     gnupg2 \
     libkf6coreaddons-dev \
     libkf6i18n-dev \
+    libkf6kio-dev \
     libkf6notifications-dev \
     libkf6windowsystem-dev \
+    libxcb-icccm4-dev \
+    libxcb-shape0-dev \
     libxkbcommon-dev \
     libyaml-cpp-dev \
     lintian \
+    pkg-config \
     qt6-base-dev \
     qt6-base-dev-tools \
     qt6-declarative-dev \
     qt6-declarative-dev-tools \
     qt6-multimedia-dev \
     qt6-svg-dev \
-    qt6-wayland-dev \
-    libxcb-icccm4-dev \
-    libxcb-shape0-dev
+    qt6-wayland-dev
 
 
 # -- Add package from our repository.
@@ -73,4 +74,4 @@ EOF
 
 $APT_COMMAND update -q
 $APT_COMMAND install -y --no-install-recommends \
-    mauikit-filebrowsing
+	mauikit-filebrowsing
