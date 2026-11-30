@@ -59,7 +59,6 @@ Maui.ApplicationWindow {
         flathubExploreAction,
         flathubCategoriesAction,
         flathubInstalledAction,
-        browseFlatpakRefAction,
         flathubUpdateAllAction,
         appHubExploreAction,
         appHubBuilderAction,
@@ -134,10 +133,9 @@ Maui.ApplicationWindow {
 
     Action {
         id: browseFlatpakRefAction
-        property bool actionVisible: root.currentSection === 3 || (flathubExploreAction.checked && !contentLoader.item.searchActive)
         text: qsTr("Open Flatpak File")
         icon.name: "document-open"
-        enabled: actionVisible && settings.showOtherRemotes && !appHub.busy
+        enabled: settings.showOtherRemotes && !appHub.busy
         onTriggered: flatpakRefPicker.createObject(root).open()
     }
 
@@ -496,7 +494,7 @@ Maui.ApplicationWindow {
             Maui.FlexSectionItem {
                 Layout.fillWidth: true
                 visible: refDialog.repository
-                iconSource: "dialog-warning"
+                iconSource: "emblem-warning"
                 label1.text: qsTr("Outside Nitrux support")
                 label2.text: qsTr("Nitrux does not vet or support third-party remotes or their applications.")
                 label2.wrapMode: Text.Wrap
@@ -977,7 +975,7 @@ Maui.ApplicationWindow {
                 Maui.FlexSectionItem {
                     Layout.fillWidth: true
                     flat: false
-                    iconSource: "dialog-warning"
+                    iconSource: "emblem-warning"
                     label1.text: qsTr("Outside Nitrux support")
                     label2.text: qsTr("Nitrux does not vet or support third-party catalogs or the applications they distribute.")
                     label2.wrapMode: Text.Wrap

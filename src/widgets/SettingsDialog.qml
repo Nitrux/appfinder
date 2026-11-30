@@ -63,6 +63,7 @@ Maui.SettingsDialog {
         Maui.ListDelegate {
             Layout.fillWidth: true
             label: qsTr("Other Remotes")
+            label2: qsTr("Manage added Flatpak remotes and sidebar visibility.")
             template.content: Maui.Icon {
                 source: "go-next"
                 implicitWidth: Maui.Style.iconSizes.small

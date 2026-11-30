@@ -1150,7 +1150,7 @@ Maui.Page {
                 Layout.fillWidth: true
                 visible: control.otherSourcesOnly
                 flat: false
-                iconSource: "dialog-warning"
+                iconSource: "emblem-warning"
                 label1.text: qsTr("Outside Nitrux support")
                 label2.text: qsTr("Nitrux does not vet or support third-party catalogs or the applications they distribute.")
                 label2.wrapMode: Text.Wrap
