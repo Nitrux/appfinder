@@ -564,6 +564,7 @@ Maui.ApplicationWindow {
         anchors.fill: parent
         sideBar.preferredWidth: Maui.Style.units.gridUnit * 12
         sideBar.minimumWidth: Maui.Style.units.gridUnit * 12
+        sideBar.animationDuration: Maui.Style.units.longDuration
         sideBar.autoShow: settings.sidebarVisible
         sideBar.autoHide: true
         sideBar.floats: sideBar.collapsed
