@@ -255,90 +255,110 @@ Maui.Page {
 
                 Maui.InfoDialog {
                     id: containerInformationPopup
+                    padding: 0
+                    spacing: Maui.Style.space.small
+                    width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+                    height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+                    Binding {
+                        target: containerInformationPopup.contentItem
+                        property: "rightPadding"
+                        value: Maui.Style.contentMargins + containerInformationPopup.contentItem.effectiveScrollBarWidth
+                    }
+                    Binding {
+                        target: containerInformationPopup.footer
+                        property: "padding"
+                        value: Maui.Style.contentMargins
+                    }
                     title: qsTr("Container Information")
 
-                    ColumnLayout {
+                    Maui.FlexSectionItem {
+                        leftPadding: 0
+                        rightPadding: 0
                         Layout.fillWidth: true
-                        spacing: Maui.Style.space.small
+                        flat: true
+                        wide: true
+                        label1.text: qsTr("Image")
+                        label2.text: qsTr("Base image used by the container.")
+                        label2.wrapMode: Text.Wrap
 
-                        Maui.FlexSectionItem {
+                        Label {
                             Layout.fillWidth: true
-                            flat: true
-                            wide: true
-                            label1.text: qsTr("Image")
-                            label2.text: qsTr("Base image used by the container.")
-                            label2.wrapMode: Text.Wrap
-
-                            Label {
-                                Layout.fillWidth: true
-                                Layout.minimumWidth: 0
-                                text: model.baseImage.length > 0 ? model.baseImage : qsTr("Unavailable")
-                                horizontalAlignment: Text.AlignRight
-                                wrapMode: Text.NoWrap
-                                elide: Text.ElideMiddle
-                            }
-                        }
-
-                        Maui.FlexSectionItem {
-                            Layout.fillWidth: true
-                            flat: true
-                            visible: model.uptime.length > 0
-                            label1.text: qsTr("Uptime")
-                            label2.text: qsTr("Time elapsed since the container started.")
-                            label2.wrapMode: Text.Wrap
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: model.uptime
-                                horizontalAlignment: Text.AlignRight
-                            }
-                        }
-
-                        Maui.FlexSectionItem {
-                            Layout.fillWidth: true
-                            flat: true
-                            visible: model.size.length > 0
-                            label1.text: qsTr("Size")
-                            label2.text: qsTr("Container storage usage.")
-                            label2.wrapMode: Text.Wrap
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: model.size
-                                horizontalAlignment: Text.AlignRight
-                            }
-                        }
-
-                        Maui.FlexSectionItem {
-                            Layout.fillWidth: true
-                            flat: true
-                            visible: model.created.length > 0
-                            label1.text: qsTr("Created")
-                            label2.text: qsTr("Date the container was created.")
-                            label2.wrapMode: Text.Wrap
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: model.created
-                                horizontalAlignment: Text.AlignRight
-                            }
-                        }
-
-                        Maui.FlexSectionItem {
-                            Layout.fillWidth: true
-                            flat: true
-                            visible: model.architecture.length > 0
-                            label1.text: qsTr("Architecture")
-                            label2.text: qsTr("Container CPU architecture.")
-                            label2.wrapMode: Text.Wrap
-
-                            Label {
-                                Layout.fillWidth: true
-                                text: model.architecture
-                                horizontalAlignment: Text.AlignRight
-                            }
+                            Layout.minimumWidth: 0
+                            text: model.baseImage.length > 0 ? model.baseImage : qsTr("Unavailable")
+                            horizontalAlignment: Text.AlignRight
+                            wrapMode: Text.NoWrap
+                            elide: Text.ElideMiddle
                         }
                     }
+
+                    Maui.FlexSectionItem {
+                        leftPadding: 0
+                        rightPadding: 0
+                        Layout.fillWidth: true
+                        flat: true
+                        visible: model.uptime.length > 0
+                        label1.text: qsTr("Uptime")
+                        label2.text: qsTr("Time elapsed since the container started.")
+                        label2.wrapMode: Text.Wrap
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.uptime
+                            horizontalAlignment: Text.AlignRight
+                        }
+                    }
+
+                    Maui.FlexSectionItem {
+                        leftPadding: 0
+                        rightPadding: 0
+                        Layout.fillWidth: true
+                        flat: true
+                        visible: model.size.length > 0
+                        label1.text: qsTr("Size")
+                        label2.text: qsTr("Container storage usage.")
+                        label2.wrapMode: Text.Wrap
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.size
+                            horizontalAlignment: Text.AlignRight
+                        }
+                    }
+
+                    Maui.FlexSectionItem {
+                        leftPadding: 0
+                        rightPadding: 0
+                        Layout.fillWidth: true
+                        flat: true
+                        visible: model.created.length > 0
+                        label1.text: qsTr("Created")
+                        label2.text: qsTr("Date the container was created.")
+                        label2.wrapMode: Text.Wrap
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.created
+                            horizontalAlignment: Text.AlignRight
+                        }
+                    }
+
+                    Maui.FlexSectionItem {
+                        leftPadding: 0
+                        rightPadding: 0
+                        Layout.fillWidth: true
+                        flat: true
+                        visible: model.architecture.length > 0
+                        label1.text: qsTr("Architecture")
+                        label2.text: qsTr("Container CPU architecture.")
+                        label2.wrapMode: Text.Wrap
+
+                        Label {
+                            Layout.fillWidth: true
+                            text: model.architecture
+                            horizontalAlignment: Text.AlignRight
+                        }
+                    }
+
                 }
 
                 RowLayout {
@@ -619,6 +639,20 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: createDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: createDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + createDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: createDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         property bool customHomeEnabled: false
         property bool advancedOptionsEnabled: false
         property bool rootfulEnabled: false
@@ -626,33 +660,55 @@ Maui.Page {
         property bool nvidiaEnabled: false
         title: qsTr("New Container")
         standardButtons: Dialog.Ok | Dialog.Cancel
-        Component.onCompleted: standardButton(Dialog.Ok).text = qsTr("Create")
+        Component.onCompleted: {
+            const createButton = standardButton(Dialog.Ok)
+            createButton.text = qsTr("Create")
+            createButton.enabled = Qt.binding(() => containerNameField.acceptableInput && containerImageField.text.trim().length > 0)
+        }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             label1.text: qsTr("Container name")
             label2.text: qsTr("Name used to identify the container.")
             label2.wrapMode: Text.Wrap
 
             Maui.TextField {
                 id: containerNameField
+                validator: RegularExpressionValidator { regularExpression: /^\s*[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\s*$/ }
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                Maui.Controls.status: acceptableInput ? Maui.Controls.Normal : Maui.Controls.Negative
+                Maui.Controls.subtitle: acceptableInput ? "" : qsTr("Use a name starting with a letter or digit, followed by letters, digits, dots, underscores, plus signs, or hyphens.")
                 Layout.fillWidth: true
                 placeholderText: qsTr("my-container")
             }
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             label1.text: qsTr("Base image")
             label2.text: qsTr("Image used as the container's operating system and package base.")
             label2.wrapMode: Text.Wrap
 
             Maui.TextField {
                 id: containerImageField
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
+                Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a container image.")
                 Layout.fillWidth: true
                 placeholderText: qsTr("ubuntu:24.04")
             }
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             label1.text: qsTr("Create rootful container")
             label2.text: qsTr("Create the container with real root privileges.")
             label2.wrapMode: Text.Wrap
@@ -663,18 +719,21 @@ Maui.Page {
             }
         }
 
-        Label {
+        Maui.FlexSectionItem {
             visible: createDialog.rootfulEnabled
             Layout.fillWidth: true
-            Layout.leftMargin: Maui.Style.contentMargins
-            Layout.rightMargin: Maui.Style.contentMargins
-            text: qsTr("Warning: Rootful containers can modify host-owned resources. Enable this only when required.")
-            color: Maui.Theme.negativeBackgroundColor
-            font.pointSize: Maui.Style.fontSizes.small
-            wrapMode: Text.Wrap
+            flat: false
+            iconSource: "emblem-warning"
+            label1.text: qsTr("Rootful container")
+            label1.color: Maui.Theme.negativeTextColor
+            label2.text: qsTr("Rootful containers can modify host-owned resources. Enable this only when required.")
+            label2.wrapMode: Text.Wrap
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             label1.text: qsTr("Show advanced options")
             label2.text: qsTr("Configure additional container creation options.")
             label2.wrapMode: Text.Wrap
@@ -686,6 +745,9 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Use custom home directory")
             label2.text: qsTr("Mount a host directory as the container home.")
@@ -698,6 +760,10 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled && createDialog.customHomeEnabled
             label1.text: qsTr("Home directory")
             label2.text: qsTr("Host directory used as the container home.")
@@ -710,6 +776,10 @@ Maui.Page {
             }
         }
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Additional flags")
             label2.text: qsTr("Extra flags passed to the container manager command.")
@@ -723,6 +793,10 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Additional packages")
             label2.text: qsTr("Packages installed during initial container setup.")
@@ -736,6 +810,10 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Pre-init hooks")
             label2.text: qsTr("Commands executed at the start of container initialization.")
@@ -749,6 +827,10 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Init hooks")
             label2.text: qsTr("Commands executed at the end of container initialization.")
@@ -762,6 +844,9 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Use init system")
             label2.text: qsTr("Use a separate init system inside the container.")
@@ -774,6 +859,10 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled && createDialog.initEnabled
             label1.text: qsTr("Init packages")
             label2.text: qsTr("Packages required by the container image for its init system.")
@@ -787,6 +876,9 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("NVIDIA integration")
             label2.text: qsTr("Try to integrate the host NVIDIA drivers in the container.")
@@ -799,6 +891,10 @@ Maui.Page {
         }
 
         Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
             visible: createDialog.advancedOptionsEnabled
             label1.text: qsTr("Platform")
             label2.text: qsTr("Platform to use for the container image, e.g., as linux/amd64.")
@@ -880,6 +976,20 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: createOutputDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: createOutputDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + createOutputDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: createOutputDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         property bool operationFinished: false
         property bool operationSucceeded: false
         property string operationError: ""
@@ -895,35 +1005,47 @@ Maui.Page {
         template.iconSource: "utilities-terminal"
         standardButtons: Dialog.Close
 
-        Maui.SectionHeader {
+        Maui.SectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             Layout.fillWidth: true
-            text1: qsTr("Command Output")
-            text2: createOutputDialog.operationFinished
+            label1.text: qsTr("Command Output")
+            label2.text: createOutputDialog.operationFinished
                    ? qsTr("The operation has finished.")
                    : qsTr("distrobox-create is still running.")
             label2.wrapMode: Text.Wrap
         }
 
-        ScrollView {
+        TextArea {
+            font: Maui.Style.monospacedFont
             Layout.fillWidth: true
-            Layout.preferredHeight: Maui.Style.units.gridUnit * 18
-            clip: true
-
-            TextArea {
-                width: parent.width
-                readOnly: true
-                selectByMouse: true
-                textFormat: TextEdit.PlainText
-                wrapMode: TextEdit.WrapAnywhere
-                text: appHub.operationLog.length > 0
-                      ? appHub.operationLog
-                      : qsTr("Waiting for distrobox-create output…")
-            }
+            readOnly: true
+            selectByMouse: true
+            textFormat: TextEdit.PlainText
+            wrapMode: TextEdit.WrapAnywhere
+            text: appHub.operationLog.length > 0
+                  ? appHub.operationLog
+                  : qsTr("Waiting for distrobox-create output…")
         }
     }
 
     Maui.InfoDialog {
         id: deleteAllContainersDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: deleteAllContainersDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + deleteAllContainersDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: deleteAllContainersDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         title: qsTr("Delete All Containers")
         message: qsTr("This will stop and permanently delete all Distrobox containers. Container data may be lost.")
         template.iconSource: "dialog-warning"
@@ -938,6 +1060,42 @@ Maui.Page {
 
     Maui.InputDialog {
         id: cloneDialog
+        Binding {
+            target: cloneDialog.textEntry.Maui.Controls
+            property: "title"
+            value: qsTr("Container name")
+        }
+        textEntry.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+        textEntry.validator: RegularExpressionValidator { regularExpression: /^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$/ }
+        Binding {
+            target: cloneDialog.textEntry.Maui.Controls
+            property: "status"
+            value: cloneDialog.textEntry.acceptableInput ? Maui.Controls.Normal : Maui.Controls.Negative
+        }
+        Binding {
+            target: cloneDialog.textEntry.Maui.Controls
+            property: "subtitle"
+            value: cloneDialog.textEntry.acceptableInput ? "" : qsTr("Enter a name starting with a letter or digit.")
+        }
+        Component.onCompleted: {
+            const cloneButton = standardButton(Dialog.Ok)
+            cloneButton.text = qsTr("Clone")
+            cloneButton.enabled = Qt.binding(() => textEntry.acceptableInput)
+        }
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: cloneDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + cloneDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: cloneDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         property string sourceName: ""
         title: qsTr("Clone Container")
         message: qsTr("Choose a name for the cloned Distrobox container.")

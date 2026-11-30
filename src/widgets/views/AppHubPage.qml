@@ -786,132 +786,221 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: appHubRestoreDialog
+        message: applicationName + "\n" + qsTr("Select a backup version to restore.")
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: appHubRestoreDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + appHubRestoreDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: appHubRestoreDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         property string applicationIdentifier: ""
         property string applicationName: ""
         title: qsTr("Restore AppBox")
 
-        Maui.SectionGroup {
-            title: appHubRestoreDialog.applicationName
-            description: qsTr("Select a backup version to restore.")
-            Repeater {
-                model: appHub.appHubBackupsModel
-                delegate: Maui.FlexSectionItem {
-                    flat: false
-                    iconSource: model.icon
-                    iconSizeHint: Maui.Style.iconSizes.big
-                    label1.text: qsTr("Version %1").arg(model.version)
-                    label1.font.weight: Font.DemiBold
-                    label1.elide: Text.ElideRight
-                    label2.text: model.created.length > 0 ? qsTr("Backup created %1").arg(model.created) : qsTr("Available backup")
-                    label2.elide: Text.ElideRight
-                    ToolButton {
-                        text: qsTr("Restore")
-                        icon.name: "document-revert"
-                        display: ToolButton.IconOnly
-                        enabled: !appHub.busy
-                        ToolTip.visible: hovered
-                        ToolTip.text: text
-                        onClicked: {
-                            appHub.restoreAppHubBackup(appHubRestoreDialog.applicationIdentifier, model.identifier)
-                            appHubRestoreDialog.close()
-                        }
+        Repeater {
+            model: appHub.appHubBackupsModel
+            delegate: Maui.FlexSectionItem {
+                flat: false
+                iconSource: model.icon
+                iconSizeHint: Maui.Style.iconSizes.big
+                label1.text: qsTr("Version %1").arg(model.version)
+                label1.font.weight: Font.DemiBold
+                label1.elide: Text.ElideRight
+                label2.text: model.created.length > 0 ? qsTr("Backup created %1").arg(model.created) : qsTr("Available backup")
+                label2.elide: Text.ElideRight
+                ToolButton {
+                    text: qsTr("Restore")
+                    icon.name: "document-revert"
+                    display: ToolButton.IconOnly
+                    enabled: !appHub.busy
+                    ToolTip.visible: hovered
+                    ToolTip.text: text
+                    onClicked: {
+                        appHub.restoreAppHubBackup(appHubRestoreDialog.applicationIdentifier, model.identifier)
+                        appHubRestoreDialog.close()
                     }
                 }
             }
-            Maui.FlexSectionItem {
-                visible: appHub.appHubBackupsModel.count === 0
-                flat: true
-                label1.text: qsTr("No Backups Available")
-                label2.text: qsTr("This AppBox does not have a backup to restore.")
-                label2.wrapMode: Text.Wrap
-            }
         }
+        Maui.FlexSectionItem {
+            leftPadding: 0
+            rightPadding: 0
+            visible: appHub.appHubBackupsModel.count === 0
+            flat: true
+            label1.text: qsTr("No Backups Available")
+            label2.text: qsTr("This AppBox does not have a backup to restore.")
+            label2.wrapMode: Text.Wrap
+        }
+
     }
 
     Maui.InfoDialog {
         id: newProjectDialog
+        Component.onCompleted: {
+            const generateButton = standardButton(Dialog.Ok)
+            generateButton.text = qsTr("Generate")
+            generateButton.enabled = Qt.binding(() => packageField.text.trim().length > 0
+                && projectIdField.acceptableInput && releaseField.text.trim().length > 0
+                && distributionField.currentIndex >= 0 && generationIntegrationField.currentIndex >= 0)
+        }
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: newProjectDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + newProjectDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: newProjectDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         title: qsTr("New Personal Bundle")
         message: qsTr("Generate a local recipe from package metadata. The result is a personal bundle, not a managed AppBox.")
         standardButtons: Dialog.Ok | Dialog.Cancel
         property bool projectIdEdited: false
 
-        Maui.SectionGroup {
-            title: qsTr("Template Options")
-            description: qsTr("The project ID remains fixed even if the bundle name changes later.")
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Package name")
-                Maui.TextField {
-                    id: packageField
-                    Layout.fillWidth: true
-                    placeholderText: qsTr("Package name")
-                    onTextEdited: {
-                        if (!newProjectDialog.projectIdEdited)
-                            projectIdField.text = text.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "")
-                    }
-                }
-            }
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Project ID")
-                label2.text: qsTr("Lowercase letters, digits, dots, underscores, and hyphens")
-                Maui.TextField {
-                    id: projectIdField
-                    Layout.fillWidth: true
-                    placeholderText: qsTr("Fixed project ID")
-                    maximumLength: 128
-                    validator: RegularExpressionValidator { regularExpression: /^[a-z0-9][a-z0-9._-]{0,127}$/ }
-                    onTextEdited: newProjectDialog.projectIdEdited = true
-                }
-            }
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Distribution")
-                ComboBox {
-                    id: distributionField
-                    Layout.fillWidth: true
-                    model: ["debian", "ubuntu", "devuan", "kde-neon", "nitrux"]
-                }
-            }
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Release")
-                Maui.TextField {
-                    id: releaseField
-                    Layout.fillWidth: true
-                    placeholderText: qsTr("Distribution release")
-                    text: "testing"
-                }
-            }
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Architecture")
-                Maui.TextField {
-                    Layout.fillWidth: true
-                    readOnly: true
-                    text: appHub.userBundleArchitecture
-                }
-            }
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Components")
-                Maui.TextField {
-                    id: componentsField
-                    Layout.fillWidth: true
-                    placeholderText: qsTr("Repository components separated by spaces")
-                    text: "main"
-                }
-            }
-
-            Maui.FlexSectionItem {
-                label1.text: qsTr("Integration")
-                ComboBox {
-                    id: generationIntegrationField
-                    Layout.fillWidth: true
-                    model: control.integrationTypes
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Package name")
+            label2.text: qsTr("Package used to generate the recipe.")
+            label2.wrapMode: Text.Wrap
+            Maui.TextField {
+                id: packageField
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
+                Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a package name.")
+                Layout.fillWidth: true
+                placeholderText: qsTr("Package name")
+                onTextEdited: {
+                    if (!newProjectDialog.projectIdEdited)
+                        projectIdField.text = text.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "")
                 }
             }
         }
+
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Project ID")
+            label2.text: qsTr("Fixed even if the bundle name changes. Use lowercase letters, digits, dots, underscores, and hyphens.")
+            Maui.TextField {
+                id: projectIdField
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                Maui.Controls.status: acceptableInput ? Maui.Controls.Normal : Maui.Controls.Negative
+                Maui.Controls.subtitle: acceptableInput ? "" : qsTr("Enter a project ID starting with a lowercase letter or digit.")
+                Layout.fillWidth: true
+                placeholderText: qsTr("Fixed project ID")
+                maximumLength: 128
+                validator: RegularExpressionValidator { regularExpression: /^[a-z0-9][a-z0-9._-]{0,127}$/ }
+                onTextEdited: newProjectDialog.projectIdEdited = true
+            }
+        }
+
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Distribution")
+            label2.text: qsTr("Distribution that provides the packages.")
+            label2.wrapMode: Text.Wrap
+            ComboBox {
+                id: distributionField
+                Layout.fillWidth: true
+                model: ["debian", "ubuntu", "devuan", "kde-neon", "nitrux"]
+            }
+        }
+
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Release")
+            label2.text: qsTr("Release of the selected distribution.")
+            label2.wrapMode: Text.Wrap
+            Maui.TextField {
+                id: releaseField
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
+                Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a distribution release.")
+                Layout.fillWidth: true
+                placeholderText: qsTr("Distribution release")
+                text: "testing"
+            }
+        }
+
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Architecture")
+            label2.text: qsTr("Target architecture for the generated bundle.")
+            label2.wrapMode: Text.Wrap
+            Maui.TextField {
+                Layout.fillWidth: true
+                readOnly: true
+                text: appHub.userBundleArchitecture
+            }
+        }
+
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Components")
+            label2.text: qsTr("Repository components searched for packages.")
+            label2.wrapMode: Text.Wrap
+            Maui.TextField {
+                id: componentsField
+                Layout.fillWidth: true
+                placeholderText: qsTr("Repository components separated by spaces")
+                text: "main"
+            }
+        }
+
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            label1.text: qsTr("Integration")
+            label2.text: qsTr("How the bundle is exposed on the desktop or in the terminal.")
+            label2.wrapMode: Text.Wrap
+            ComboBox {
+                id: generationIntegrationField
+                readonly property var optionLabels: ({gui: qsTr("Graphical application"), cli: qsTr("Command-line application"), wm: qsTr("Window manager")})
+                displayText: optionLabels[currentText] || currentText
+                delegate: ItemDelegate {
+                    required property string modelData
+                    required property int index
+                    width: generationIntegrationField.popup.availableWidth
+                    text: generationIntegrationField.optionLabels[modelData] || modelData
+                    highlighted: generationIntegrationField.highlightedIndex === index
+                }
+                Layout.fillWidth: true
+                model: control.integrationTypes
+            }
+        }
+
 
         onOpened: {
             packageField.clear()
@@ -934,6 +1023,20 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: collectionEditorDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: collectionEditorDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + collectionEditorDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: collectionEditorDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         title: control.collectionEditorTitle()
         standardButtons: Dialog.Cancel | Dialog.Apply
 
@@ -951,93 +1054,105 @@ Maui.Page {
                    && (control.collectionEditorType !== "ppa" || collectionSecondaryField.text.trim().length > 0)
         }
 
-        ColumnLayout {
+        Maui.FlexSectionItem {
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            visible: control.collectionEditorType === "repository"
             Layout.fillWidth: true
-            spacing: Maui.Style.space.small
+            flat: true
+            label1.text: qsTr("Distribution")
+            label2.text: qsTr("Repository family used to resolve packages.")
+            label2.wrapMode: Text.Wrap
 
-            Maui.FlexSectionItem {
-                visible: control.collectionEditorType === "repository"
+            ComboBox {
+                id: collectionDistroField
                 Layout.fillWidth: true
-                flat: true
-                label1.text: qsTr("Distribution")
-                label2.text: qsTr("Repository family used to resolve packages.")
-                label2.wrapMode: Text.Wrap
-
-                ComboBox {
-                    id: collectionDistroField
-                    Layout.fillWidth: true
-                    model: control.repositoryDistros
-                }
-            }
-
-            Maui.FlexSectionItem {
-                Layout.fillWidth: true
-                flat: true
-                label1.text: control.collectionEditorType === "repository" ? qsTr("Release")
-                             : control.collectionEditorType === "ppa" ? qsTr("PPA ID")
-                             : control.collectionEditorType === "dependency" ? qsTr("Package")
-                             : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("Variable")
-                             : control.collectionEditorType === "rpath" ? qsTr("RPATH")
-                             : qsTr("Command")
-                label2.text: control.collectionEditorType === "repository" ? qsTr("Distribution release used by this source.")
-                             : control.collectionEditorType === "ppa" ? qsTr("Identifier used to reference this optional PPA from dependencies.")
-                             : control.collectionEditorType === "dependency" ? qsTr("Required package included in the bundle.")
-                             : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("Environment variable name.")
-                             : control.collectionEditorType === "rpath" ? qsTr("Additional runtime library search path.")
-                             : qsTr("Command executed before the build starts.")
-                label2.wrapMode: Text.Wrap
-
-                Maui.TextField {
-                    id: collectionPrimaryField
-                    Layout.fillWidth: true
-                    placeholderText: control.collectionEditorType === "repository" ? qsTr("Release")
-                                     : control.collectionEditorType === "ppa" ? qsTr("PPA ID")
-                                     : control.collectionEditorType === "dependency" ? qsTr("Package name")
-                                     : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("VARIABLE_NAME")
-                                     : control.collectionEditorType === "rpath" ? qsTr("/path/to/libraries")
-                                     : qsTr("Command")
-                }
-            }
-
-            Maui.FlexSectionItem {
-                visible: control.collectionEditorType === "repository" || control.collectionEditorType === "ppa" || (control.collectionEditorType === "dependency" && control.ppaAvailable && ppaModel.count > 0) || control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment"
-                Layout.fillWidth: true
-                flat: true
-                label1.text: control.collectionEditorType === "repository" ? qsTr("Components")
-                             : control.collectionEditorType === "ppa" ? qsTr("PPA")
-                             : control.collectionEditorType === "dependency" ? qsTr("PPA ID")
-                             : qsTr("Value")
-                label2.text: control.collectionEditorType === "repository" ? qsTr("Repository components separated by spaces.")
-                             : control.collectionEditorType === "ppa" ? qsTr("Launchpad PPA name.")
-                             : control.collectionEditorType === "dependency" ? qsTr("Optional PPA ID that provides this dependency.")
-                             : qsTr("Value exported for this variable.")
-                label2.wrapMode: Text.Wrap
-
-                Maui.TextField {
-                    id: collectionSecondaryField
-                    Layout.fillWidth: true
-                    placeholderText: control.collectionEditorType === "repository" ? qsTr("main")
-                                     : control.collectionEditorType === "ppa" ? qsTr("ppa:owner/name")
-                                     : control.collectionEditorType === "dependency" ? qsTr("Optional PPA ID")
-                                     : qsTr("Value")
-                }
-            }
-
-            Maui.FlexSectionItem {
-                visible: control.collectionEditorType === "ppa" || (control.collectionEditorType === "repository" && collectionDistroField.currentText === "debian-snapshot")
-                Layout.fillWidth: true
-                flat: true
-                label1.text: control.collectionEditorType === "ppa" ? qsTr("Release") : qsTr("Snapshot")
-                label2.text: control.collectionEditorType === "ppa" ? qsTr("Distribution release used by this optional PPA.") : qsTr("Debian snapshot timestamp.")
-                label2.wrapMode: Text.Wrap
-
-                Maui.TextField {
-                    id: collectionTertiaryField
-                    Layout.fillWidth: true
-                    placeholderText: control.collectionEditorType === "ppa" ? qsTr("Release") : qsTr("YYYYMMDDThhmmssZ")
-                }
+                model: control.repositoryDistros
             }
         }
+
+        Maui.FlexSectionItem {
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            Layout.fillWidth: true
+            flat: true
+            label1.text: control.collectionEditorType === "repository" ? qsTr("Release")
+                         : control.collectionEditorType === "ppa" ? qsTr("PPA ID")
+                         : control.collectionEditorType === "dependency" ? qsTr("Package")
+                         : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("Variable")
+                         : control.collectionEditorType === "rpath" ? qsTr("RPATH")
+                         : qsTr("Command")
+            label2.text: control.collectionEditorType === "repository" ? qsTr("Distribution release used by this source.")
+                         : control.collectionEditorType === "ppa" ? qsTr("Identifier used to reference this optional PPA from dependencies.")
+                         : control.collectionEditorType === "dependency" ? qsTr("Required package included in the bundle.")
+                         : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("Environment variable name.")
+                         : control.collectionEditorType === "rpath" ? qsTr("Additional runtime library search path.")
+                         : qsTr("Command executed before the build starts.")
+            label2.wrapMode: Text.Wrap
+
+            Maui.TextField {
+                id: collectionPrimaryField
+                Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
+                Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a value for this field.")
+                Layout.fillWidth: true
+                placeholderText: control.collectionEditorType === "repository" ? qsTr("Release")
+                                 : control.collectionEditorType === "ppa" ? qsTr("PPA ID")
+                                 : control.collectionEditorType === "dependency" ? qsTr("Package name")
+                                 : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("VARIABLE_NAME")
+                                 : control.collectionEditorType === "rpath" ? qsTr("/path/to/libraries")
+                                 : qsTr("Command")
+            }
+        }
+
+        Maui.FlexSectionItem {
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            visible: control.collectionEditorType === "repository" || control.collectionEditorType === "ppa" || (control.collectionEditorType === "dependency" && control.ppaAvailable && ppaModel.count > 0) || control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment"
+            Layout.fillWidth: true
+            flat: true
+            label1.text: control.collectionEditorType === "repository" ? qsTr("Components")
+                         : control.collectionEditorType === "ppa" ? qsTr("PPA")
+                         : control.collectionEditorType === "dependency" ? qsTr("PPA ID")
+                         : qsTr("Value")
+            label2.text: control.collectionEditorType === "repository" ? qsTr("Repository components separated by spaces.")
+                         : control.collectionEditorType === "ppa" ? qsTr("Launchpad PPA name.")
+                         : control.collectionEditorType === "dependency" ? qsTr("Optional PPA ID that provides this dependency.")
+                         : qsTr("Value exported for this variable.")
+            label2.wrapMode: Text.Wrap
+
+            Maui.TextField {
+                id: collectionSecondaryField
+                Maui.Controls.status: (control.collectionEditorType === "repository" || control.collectionEditorType === "ppa") && text.trim().length === 0 ? Maui.Controls.Negative : Maui.Controls.Normal
+                Maui.Controls.subtitle: (control.collectionEditorType === "repository" || control.collectionEditorType === "ppa") && text.trim().length === 0 ? qsTr("Enter a value for this field.") : ""
+                Layout.fillWidth: true
+                placeholderText: control.collectionEditorType === "repository" ? qsTr("main")
+                                 : control.collectionEditorType === "ppa" ? qsTr("ppa:owner/name")
+                                 : control.collectionEditorType === "dependency" ? qsTr("Optional PPA ID")
+                                 : qsTr("Value")
+            }
+        }
+
+        Maui.FlexSectionItem {
+            leftPadding: 0
+            rightPadding: 0
+            wide: false
+            visible: control.collectionEditorType === "ppa" || (control.collectionEditorType === "repository" && collectionDistroField.currentText === "debian-snapshot")
+            Layout.fillWidth: true
+            flat: true
+            label1.text: control.collectionEditorType === "ppa" ? qsTr("Release") : qsTr("Snapshot")
+            label2.text: control.collectionEditorType === "ppa" ? qsTr("Distribution release used by this optional PPA.") : qsTr("Debian snapshot timestamp.")
+            label2.wrapMode: Text.Wrap
+
+            Maui.TextField {
+                id: collectionTertiaryField
+                Layout.fillWidth: true
+                placeholderText: control.collectionEditorType === "ppa" ? qsTr("Release") : qsTr("YYYYMMDDThhmmssZ")
+            }
+        }
+
 
         onApplied: control.applyCollectionEditor()
 
@@ -1049,6 +1164,20 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: unsavedDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: unsavedDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + unsavedDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: unsavedDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         title: qsTr("Unsaved Changes")
         message: qsTr("Save the current personal-bundle recipe before leaving it?")
         standardButtons: Dialog.Save | Dialog.Discard | Dialog.Cancel
@@ -1075,16 +1204,48 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: messageDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: messageDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + messageDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: messageDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         standardButtons: Dialog.Close
     }
 
     Maui.InfoDialog {
         id: replaceApplicationDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: replaceApplicationDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + replaceApplicationDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: replaceApplicationDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         property string projectId: ""
         title: qsTr("Replace")
         message: qsTr("An AppImage with the same name already exists in Applications. Replace it with this build?")
         standardButtons: Dialog.Apply | Dialog.Cancel
-        Component.onCompleted: standardButton(Dialog.Apply).text = qsTr("Replace")
+        Component.onCompleted: {
+            const replaceButton = standardButton(Dialog.Apply)
+            replaceButton.text = qsTr("Replace")
+            replaceButton.Maui.Controls.status = Maui.Controls.Negative
+        }
         onApplied: {
             const selectedProjectId = replaceApplicationDialog.projectId
             replaceApplicationDialog.close()
@@ -1094,16 +1255,33 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: buildOutputDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: buildOutputDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + buildOutputDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: buildOutputDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         title: qsTr("AppHub Output")
         standardButtons: control.buildOutputFinished || !appHub.busy ? Dialog.Close : Dialog.Cancel
 
-        Maui.SectionHeader {
+        Maui.SectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             Layout.fillWidth: true
-            text1: qsTr("Building %1 with nx-apphub-cli").arg(control.buildOutputProject)
+            label1.text: qsTr("Building %1 with nx-apphub-cli").arg(control.buildOutputProject)
             template.content: ActionBusyIndicator {
                 running: buildOutputDialog.visible && !control.buildOutputFinished
             }
-            text2: appHub.busy ? qsTr("nx-apphub-cli is still running.") : qsTr("The operation has finished.")
+            label2.text: appHub.busy ? qsTr("nx-apphub-cli is still running.") : qsTr("The operation has finished.")
             label2.wrapMode: Text.Wrap
         }
 
@@ -1115,30 +1293,19 @@ Maui.Page {
             close()
         }
 
-        ScrollView {
-            id: buildOutputScrollView
-            ScrollBar.vertical.x: locale.textDirection === Qt.RightToLeft
-                                  ? -ScrollBar.vertical.leftPadding
-                                  : width - ScrollBar.vertical.width + ScrollBar.vertical.rightPadding
+        TextArea {
             Layout.fillWidth: true
-            Layout.preferredHeight: Maui.Style.units.gridUnit * 18
-            contentWidth: availableWidth
-            clip: true
-
-            TextArea {
-                width: buildOutputScrollView.availableWidth
-                font: Maui.Style.monospacedFont
-                rightPadding: Maui.Style.space.tiny
-                readOnly: true
-                selectByMouse: true
-                textFormat: TextEdit.PlainText
-                wrapMode: TextEdit.WrapAnywhere
-                text: appHub.operationLog.length > 0
-                      ? appHub.operationLog
-                      : (control.buildOutputError.length > 0
-                         ? control.buildOutputError
-                         : qsTr("Waiting for nx-apphub-cli output…"))
-            }
+            font: Maui.Style.monospacedFont
+            rightPadding: Maui.Style.space.tiny
+            readOnly: true
+            selectByMouse: true
+            textFormat: TextEdit.PlainText
+            wrapMode: TextEdit.WrapAnywhere
+            text: appHub.operationLog.length > 0
+                  ? appHub.operationLog
+                  : (control.buildOutputError.length > 0
+                     ? control.buildOutputError
+                     : qsTr("Waiting for nx-apphub-cli output…"))
         }
     }
 

@@ -383,6 +383,21 @@ Maui.ApplicationWindow {
 
     Maui.InfoDialog {
         id: refDialog
+        template.iconSource: phase === "error" ? "emblem-error" : phase === "success" ? "emblem-success" : ""
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: refDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + refDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: refDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         property var reference: ({})
         property string phase: "confirm"
         property string failure: ""
@@ -456,59 +471,68 @@ Maui.ApplicationWindow {
             }
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Maui.Style.space.medium
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
             visible: refDialog.phase === "confirm" || refDialog.phase === "installing"
+            Layout.fillWidth: true
+            iconSource: refDialog.repository ? "folder-remote" : "application-x-flatpak"
+            label1.text: refDialog.reference.name || ""
+            label1.textFormat: Text.PlainText
+            label1.wrapMode: Text.Wrap
+            label2.text: refDialog.repository ? qsTr("Add for the current user · %1").arg(refDialog.reference.identifier || "")
+                                              : qsTr("Install for the current user · %1").arg(refDialog.reference.identifier || "")
+            label2.textFormat: Text.PlainText
+            label2.wrapMode: Text.Wrap
+        }
 
-            Maui.FlexSectionItem {
-                Layout.fillWidth: true
-                iconSource: refDialog.repository ? "folder-remote" : "application-x-flatpak"
-                label1.text: refDialog.reference.name || ""
-                label1.textFormat: Text.PlainText
-                label1.wrapMode: Text.Wrap
-                label2.text: refDialog.repository ? qsTr("Add for the current user · %1").arg(refDialog.reference.identifier || "")
-                                                  : qsTr("Install for the current user · %1").arg(refDialog.reference.identifier || "")
-                label2.textFormat: Text.PlainText
-                label2.wrapMode: Text.Wrap
-            }
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            visible: refDialog.phase === "confirm" || refDialog.phase === "installing"
+            Layout.fillWidth: true
+            label1.text: !refDialog.repository && !refDialog.reference.knownRemote
+                         ? qsTr("Remote that Flatpak may add") : qsTr("Remote")
+            label2.text: refDialog.reference.url || ""
+            label2.textFormat: Text.PlainText
+            label2.wrapMode: Text.Wrap
+        }
 
-            Maui.FlexSectionItem {
-                Layout.fillWidth: true
-                label1.text: !refDialog.repository && !refDialog.reference.knownRemote
-                             ? qsTr("Remote that Flatpak may add") : qsTr("Remote")
-                label2.text: refDialog.reference.url || ""
-                label2.textFormat: Text.PlainText
-                label2.wrapMode: Text.Wrap
-            }
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            Layout.fillWidth: true
+            visible: (refDialog.phase === "confirm" || refDialog.phase === "installing") && (!refDialog.repository && !!refDialog.reference.runtimeRepo)
+            label1.text: qsTr("Runtime remote that Flatpak may add")
+            label2.text: refDialog.reference.runtimeRepo || ""
+            label2.textFormat: Text.PlainText
+            label2.wrapMode: Text.Wrap
+        }
 
-            Maui.FlexSectionItem {
-                Layout.fillWidth: true
-                visible: !refDialog.repository && !!refDialog.reference.runtimeRepo
-                label1.text: qsTr("Runtime remote that Flatpak may add")
-                label2.text: refDialog.reference.runtimeRepo || ""
-                label2.textFormat: Text.PlainText
-                label2.wrapMode: Text.Wrap
-            }
+        Maui.FlexSectionItem {
+            flat: true
+            leftPadding: 0
+            rightPadding: 0
+            Layout.fillWidth: true
+            visible: (refDialog.phase === "confirm" || refDialog.phase === "installing") && (refDialog.repository)
+            iconSource: "emblem-warning"
+            label1.text: qsTr("Outside Nitrux support")
+            label2.text: qsTr("Nitrux does not vet or support third-party remotes or their applications.")
+            label2.wrapMode: Text.Wrap
+        }
 
-            Maui.FlexSectionItem {
-                Layout.fillWidth: true
-                visible: refDialog.repository
-                iconSource: "emblem-warning"
-                label1.text: qsTr("Outside Nitrux support")
-                label2.text: qsTr("Nitrux does not vet or support third-party remotes or their applications.")
-                label2.wrapMode: Text.Wrap
-            }
-
-            RowLayout {
-                visible: refDialog.phase === "installing"
-                ActionBusyIndicator { running: refDialog.phase === "installing" }
-                Label {
-                    text: refDialog.repository ? qsTr("Adding remote…") : appHub.flatpakUpdateProgress >= 0
-                          ? qsTr("Installing… %1%").arg(appHub.flatpakUpdateProgress) : qsTr("Installing…")
-                }
+        RowLayout {
+            visible: (refDialog.phase === "confirm" || refDialog.phase === "installing") && (refDialog.phase === "installing")
+            ActionBusyIndicator { running: refDialog.phase === "installing" }
+            Label {
+                text: refDialog.repository ? qsTr("Adding remote…") : appHub.flatpakUpdateProgress >= 0
+                      ? qsTr("Installing… %1%").arg(appHub.flatpakUpdateProgress) : qsTr("Installing…")
             }
         }
+
 
         Connections {
             target: appHub

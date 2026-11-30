@@ -175,65 +175,78 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: flatpakAddonsDialog
+        message: applicationName + "\n" + qsTr("Install or remove optional components for this Flatpak.")
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding {
+            target: flatpakAddonsDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + flatpakAddonsDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding {
+            target: flatpakAddonsDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
 
         property string applicationName: ""
 
         title: qsTr("Manage Add-Ons")
 
-        Maui.SectionGroup {
-            title: flatpakAddonsDialog.applicationName
-            description: qsTr("Install or remove optional components for this Flatpak.")
+        Repeater {
+            model: appHub.flatpakAddonsModel
 
-            Repeater {
-                model: appHub.flatpakAddonsModel
+            delegate: Maui.FlexSectionItem {
+                id: addonDelegate
 
-                delegate: Maui.FlexSectionItem {
-                    id: addonDelegate
+                readonly property bool addonInstalled: model.status === "Installed"
 
-                    readonly property bool addonInstalled: model.status === "Installed"
+                flat: false
+                iconSource: model.icon
+                iconSizeHint: Maui.Style.iconSizes.big
+                label1.text: model.name
+                label1.font.weight: Font.DemiBold
+                label1.elide: Text.ElideRight
+                label2.text: model.size.length > 0
+                             ? qsTr("%1 • %2").arg(model.summary).arg(control.sizeText(model.size))
+                             : model.summary
+                label2.elide: Text.ElideRight
 
-                    flat: false
-                    iconSource: model.icon
-                    iconSizeHint: Maui.Style.iconSizes.big
-                    label1.text: model.name
-                    label1.font.weight: Font.DemiBold
-                    label1.elide: Text.ElideRight
-                    label2.text: model.size.length > 0
-                                 ? qsTr("%1 • %2").arg(model.summary).arg(control.sizeText(model.size))
-                                 : model.summary
-                    label2.elide: Text.ElideRight
-
-                    ToolButton {
-                        text: addonDelegate.addonInstalled ? qsTr("Remove") : qsTr("Install")
-                        icon.name: addonDelegate.addonInstalled ? "edit-delete" : "download"
-                        display: ToolButton.IconOnly
-                        enabled: !appHub.busy
-                        ToolTip.visible: hovered
-                        ToolTip.text: text
-                        onClicked: {
-                            if (addonDelegate.addonInstalled)
-                                appHub.removeFlatpakAddon(model.identifier)
-                            else
-                                appHub.installFlatpakAddon(model.identifier)
-                        }
-                        ActionBusyIndicator {
-                            anchors.right: parent.right
-                            anchors.rightMargin: Maui.Style.space.tiny
-                            anchors.verticalCenter: parent.verticalCenter
-                            running: appHub.busy && appHub.operationIdentifier === model.identifier && (appHub.operationAction === "flatpak-addon-install" || appHub.operationAction === "flatpak-addon-remove")
-                        }
+                ToolButton {
+                    text: addonDelegate.addonInstalled ? qsTr("Remove") : qsTr("Install")
+                    icon.name: addonDelegate.addonInstalled ? "edit-delete" : "download"
+                    display: ToolButton.IconOnly
+                    enabled: !appHub.busy
+                    ToolTip.visible: hovered
+                    ToolTip.text: text
+                    onClicked: {
+                        if (addonDelegate.addonInstalled)
+                            appHub.removeFlatpakAddon(model.identifier)
+                        else
+                            appHub.installFlatpakAddon(model.identifier)
+                    }
+                    ActionBusyIndicator {
+                        anchors.right: parent.right
+                        anchors.rightMargin: Maui.Style.space.tiny
+                        anchors.verticalCenter: parent.verticalCenter
+                        running: appHub.busy && appHub.operationIdentifier === model.identifier && (appHub.operationAction === "flatpak-addon-install" || appHub.operationAction === "flatpak-addon-remove")
                     }
                 }
             }
-
-            Maui.FlexSectionItem {
-                visible: appHub.flatpakAddonsModel.count === 0
-                flat: true
-                label1.text: qsTr("No Add-ons Available")
-                label2.text: qsTr("This Flatpak does not publish optional components.")
-                label2.wrapMode: Text.Wrap
-            }
         }
+
+        Maui.FlexSectionItem {
+            leftPadding: 0
+            rightPadding: 0
+            visible: appHub.flatpakAddonsModel.count === 0
+            flat: true
+            label1.text: qsTr("No Add-ons Available")
+            label2.text: qsTr("This Flatpak does not publish optional components.")
+            label2.wrapMode: Text.Wrap
+        }
+
     }
 
     Loader {
