@@ -14,6 +14,13 @@ import ".."
 Maui.Page {
     id: control
 
+    Binding {
+        target: appHub
+        property: "flatpakUpdateRemovalDuration"
+        value: Maui.Style.units.longDuration
+        when: !control.otherSourcesOnly
+    }
+
     property string query: ""
     property bool detailVisible: false
     property var detailItem: null
@@ -146,6 +153,11 @@ Maui.Page {
     Connections {
         target: appHub
 
+        function onFlatpakRollbackReady(identifier, systemWide) {
+            if (flatpakRollbackDialog.identifier === identifier && flatpakRollbackDialog.systemWide === systemWide)
+                flatpakRollbackDialog.open()
+        }
+
         function onFlatpakOperationFinished(identifier, action, success, error) {
             if (action === "add-repository")
                 return
@@ -166,11 +178,31 @@ Maui.Page {
 
             const title = action === "install" ? qsTr("Installation failed")
                         : action === "remove" ? qsTr("Removal failed")
+                        : action === "rollback" || action === "rollback-prepare" ? qsTr("Rollback failed")
                                               : qsTr("Update failed")
             const body = String(error || "").trim()
             Maui.App.rootComponent.notify("dialog-error", title,
                                           body.length > 0 ? body : qsTr("The Flatpak operation failed."))
         }
+    }
+
+    Maui.InfoDialog {
+        id: flatpakRollbackDialog
+        property string identifier: ""
+        property string applicationName: ""
+        property bool systemWide: false
+
+        title: qsTr("Roll Back Flatpak")
+        message: qsTr("Restore the previous build of %1?").arg(applicationName)
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        onAccepted: {
+            appHub.rollbackFlatpak(identifier, systemWide)
+            close()
+        }
+        onRejected: close()
+        onClosed: identifier = ""
     }
 
     Maui.InfoDialog {
@@ -1196,6 +1228,7 @@ Maui.Page {
 
                         delegate: Maui.ListBrowserDelegate {
                             id: updateDelegate
+                            mouseArea.z: -1
 
                             readonly property bool updating: appHub.flatpakUpdateIdentifier === model.identifier && !appHub.flatpakUpdateSystemWide
 
@@ -1220,6 +1253,24 @@ Maui.Page {
                                     busy: updateDelegate.updating
                                 }
                                 onClicked: appHub.updateFlatpak(model.identifier)
+                            }
+
+                            NumberAnimation {
+                                id: updateDelegateRemoval
+                                target: updateDelegate
+                                property: "opacity"
+                                to: 0
+                                duration: Maui.Style.units.longDuration
+                                easing.type: Easing.InOutQuad
+                            }
+
+                            Connections {
+                                target: appHub
+                                function onFlatpakOperationFinished(identifier, action, success, error) {
+                                    if (success && action === "update" && updateDelegate.updating
+                                            && identifier === model.identifier)
+                                        updateDelegateRemoval.start()
+                                }
                             }
                         }
                     }
@@ -1254,6 +1305,7 @@ Maui.Page {
 
                         delegate: Maui.ListBrowserDelegate {
                             id: runtimeUpdateDelegate
+                            mouseArea.z: -1
 
                             readonly property bool updating: appHub.flatpakUpdateIdentifier === model.identifier
                                                             && appHub.flatpakUpdateSystemWide === (model.integration === "system")
@@ -1279,6 +1331,24 @@ Maui.Page {
                                     busy: runtimeUpdateDelegate.updating
                                 }
                                 onClicked: appHub.updateFlatpakRuntime(model.identifier, model.integration === "system")
+                            }
+
+                            NumberAnimation {
+                                id: runtimeUpdateDelegateRemoval
+                                target: runtimeUpdateDelegate
+                                property: "opacity"
+                                to: 0
+                                duration: Maui.Style.units.longDuration
+                                easing.type: Easing.InOutQuad
+                            }
+
+                            Connections {
+                                target: appHub
+                                function onFlatpakOperationFinished(identifier, action, success, error) {
+                                    if (success && action === "update" && runtimeUpdateDelegate.updating
+                                            && identifier === model.identifier)
+                                        runtimeUpdateDelegateRemoval.start()
+                                }
                             }
                         }
                     }
@@ -1356,6 +1426,33 @@ Maui.Page {
                                     flatpakAddonsDialog.applicationName = model.name
                                     appHub.loadFlatpakAddons(model.identifier, false)
                                     flatpakAddonsDialog.open()
+                                }
+                            }
+
+                            ToolButton {
+                                text: qsTr("Roll Back")
+                                icon.name: "edit-undo"
+                                icon.color: control.contrastingForeground(down || checked
+                                                                          ? Maui.Theme.highlightColor
+                                                                          : (hovered
+                                                                             ? Maui.Theme.hoverColor
+                                                                             : userInstalledDelegate.effectiveBackgroundColor))
+                                display: ToolButton.IconOnly
+                                enabled: !appHub.busy
+                                ToolTip.visible: hovered
+                                ToolTip.text: text
+                                onClicked: {
+                                    flatpakRollbackDialog.identifier = model.identifier
+                                    flatpakRollbackDialog.applicationName = model.name
+                                    flatpakRollbackDialog.systemWide = false
+                                    appHub.prepareFlatpakRollback(model.identifier, false)
+                                }
+                                ActionBusyIndicator {
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: Maui.Style.space.tiny
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    running: appHub.busy && appHub.operationIdentifier === model.identifier
+                                             && (appHub.operationAction === "flatpak-rollback-prepare" || appHub.operationAction === "flatpak-rollback")
                                 }
                             }
 
@@ -1463,6 +1560,33 @@ Maui.Page {
                                     flatpakAddonsDialog.applicationName = model.name
                                     appHub.loadFlatpakAddons(model.identifier, model.integration === "system", control.otherSourcesOnly)
                                     flatpakAddonsDialog.open()
+                                }
+                            }
+
+                            ToolButton {
+                                text: qsTr("Roll Back")
+                                icon.name: "edit-undo"
+                                icon.color: control.contrastingForeground(down || checked
+                                                                          ? Maui.Theme.highlightColor
+                                                                          : (hovered
+                                                                             ? Maui.Theme.hoverColor
+                                                                             : systemInstalledDelegate.effectiveBackgroundColor))
+                                display: ToolButton.IconOnly
+                                enabled: !appHub.busy
+                                ToolTip.visible: hovered
+                                ToolTip.text: text
+                                onClicked: {
+                                    flatpakRollbackDialog.identifier = model.identifier
+                                    flatpakRollbackDialog.applicationName = model.name
+                                    flatpakRollbackDialog.systemWide = model.integration === "system"
+                                    appHub.prepareFlatpakRollback(model.identifier, model.integration === "system")
+                                }
+                                ActionBusyIndicator {
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: Maui.Style.space.tiny
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    running: appHub.busy && appHub.operationIdentifier === model.identifier
+                                             && (appHub.operationAction === "flatpak-rollback-prepare" || appHub.operationAction === "flatpak-rollback")
                                 }
                             }
 

@@ -16,6 +16,12 @@ import ".."
 Maui.Page {
     id: control
 
+    Binding {
+        target: appHub
+        property: "appHubRemovalDuration"
+        value: Maui.Style.units.longDuration
+    }
+
     enum ViewMode {
         Recipes,
         Builder,
@@ -2074,6 +2080,11 @@ Maui.Page {
 
                         delegate: Maui.ListBrowserDelegate {
                             id: installedDelegate
+                            mouseArea.z: -1
+                            readonly property bool removing: appHub.busy && appHub.operationAction === "apphub-remove"
+                                                             && appHub.operationIdentifier === model.identifier
+                            readonly property bool restoring: appHub.busy && appHub.operationAction === "apphub-restore"
+                                                              && appHub.operationIdentifier === model.identifier
                             width: ListView.view.width
                             isCurrentItem: control.selectedInstalledAppBox === model.identifier
                             onClicked: control.openDetails(model)
@@ -2088,7 +2099,7 @@ Maui.Page {
 
                             ToolButton {
                                 visible: appHub.appHubHasBackups(model.identifier)
-                                text: qsTr("Restore Backup")
+                                text: installedDelegate.restoring ? appHub.operationLabel : qsTr("Restore Backup")
                                 icon.name: "document-revert"
                                 icon.color: control.contrastingForeground(down || checked
                                                                               ? Maui.Theme.highlightColor
@@ -2105,10 +2116,16 @@ Maui.Page {
                                     appHub.loadAppHubBackups(model.identifier)
                                     appHubRestoreDialog.open()
                                 }
+                                ActionBusyIndicator {
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: Maui.Style.space.tiny
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    running: installedDelegate.restoring
+                                }
                             }
 
                             ToolButton {
-                                text: qsTr("Remove")
+                                text: installedDelegate.removing ? appHub.operationLabel : qsTr("Remove")
                                 icon.name: "edit-delete"
                                 icon.color: control.contrastingForeground(down || checked
                                                                               ? Maui.Theme.highlightColor
@@ -2118,12 +2135,31 @@ Maui.Page {
                                 display: ToolButton.IconOnly
                                 ToolTip.visible: hovered
                                 ToolTip.text: text
+                                enabled: !appHub.busy
                                 onClicked: appHub.appHubAction(model.identifier)
                                 ActionBusyIndicator {
                                     anchors.right: parent.right
                                     anchors.rightMargin: Maui.Style.space.tiny
                                     anchors.verticalCenter: parent.verticalCenter
-                                    running: appHub.busy && appHub.operationAction === "apphub-remove" && appHub.operationIdentifier === model.identifier
+                                    running: installedDelegate.removing
+                                }
+                            }
+
+                            NumberAnimation {
+                                id: installedAppBoxRemoval
+                                target: installedDelegate
+                                property: "opacity"
+                                to: 0
+                                duration: Maui.Style.units.longDuration
+                                easing.type: Easing.InOutQuad
+                            }
+
+                            Connections {
+                                target: appHub
+                                function onAppHubOperationFinished(identifier, action, success, error) {
+                                    if (success && action === "remove" && installedDelegate.removing
+                                            && identifier === model.identifier)
+                                        installedAppBoxRemoval.start()
                                 }
                             }
                         }

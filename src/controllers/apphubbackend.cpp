@@ -31,6 +31,7 @@
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QTimer>
+#include <QThread>
 #include <QUrl>
 
 #include <glib.h>
@@ -55,6 +56,12 @@ constexpr qsizetype MaxFeaturedIconBytes = 2 * 1024 * 1024;
 constexpr int MaxNetworkRetries = 3;
 constexpr int NetworkRetryBaseDelayMs = 1000;
 constexpr int NetworkRequestTimeoutMs = 15000;
+
+bool isFlatpakCommit(const QString &commit)
+{
+    static const QRegularExpression pattern(QStringLiteral("^[0-9a-f]{64}$"));
+    return pattern.match(commit).hasMatch();
+}
 
 int networkRetryDelay(int attempt)
 {
@@ -1017,6 +1024,9 @@ QString AppHubBackend::operationAction() const
     case Operation::FlatpakRepositoryAdd: return QStringLiteral("flatpak-repository-add");
     case Operation::FlatpakInstall: return QStringLiteral("flatpak-install");
     case Operation::FlatpakUpdate: return QStringLiteral("flatpak-update");
+    case Operation::FlatpakRollbackInfo:
+    case Operation::FlatpakRollbackParent: return QStringLiteral("flatpak-rollback-prepare");
+    case Operation::FlatpakRollback: return QStringLiteral("flatpak-rollback");
     case Operation::FlatpakRemove: return QStringLiteral("flatpak-remove");
     case Operation::FlatpakAddonInstall: return QStringLiteral("flatpak-addon-install");
     case Operation::FlatpakAddonRemove: return QStringLiteral("flatpak-addon-remove");
@@ -1056,6 +1066,9 @@ QString AppHubBackend::operationLabel() const
     case Operation::FlatpakRepositoryAdd: return tr("Adding repository");
     case Operation::FlatpakInstall: return tr("Installing");
     case Operation::FlatpakUpdate: return tr("Updating");
+    case Operation::FlatpakRollbackInfo:
+    case Operation::FlatpakRollbackParent: return tr("Looking for the previous build");
+    case Operation::FlatpakRollback: return tr("Rolling back");
     case Operation::FlatpakRemove: return tr("Removing");
     case Operation::FlatpakAddonInstall: return tr("Installing add-on");
     case Operation::FlatpakAddonRemove: return tr("Removing add-on");
@@ -1213,7 +1226,7 @@ bool AppHubBackend::startOperation(const QString &program,
                                    const QString &workingDirectory,
                                    bool usePseudoTerminal)
 {
-    if (m_process->state() != QProcess::NotRunning) {
+    if (m_process->state() != QProcess::NotRunning || m_flatpakRefreshActive || m_appHubRefreshActive) {
         setStatusMessage(QStringLiteral("Another operation is still running."));
         return false;
     }
@@ -1239,7 +1252,7 @@ bool AppHubBackend::startOperation(const QString &program,
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert(QStringLiteral("LC_ALL"), QStringLiteral("C.UTF-8"));
     environment.insert(QStringLiteral("LANG"), QStringLiteral("C.UTF-8"));
-    if (operation == Operation::FlatpakInstall || operation == Operation::FlatpakUpdate)
+    if (operation == Operation::FlatpakInstall || operation == Operation::FlatpakUpdate || operation == Operation::FlatpakRollback)
         environment.insert(QStringLiteral("FLATPAK_FANCY_OUTPUT"), QStringLiteral("0"));
     m_process->setProcessEnvironment(environment);
     m_process->setProcessChannelMode(QProcess::SeparateChannels);
@@ -1379,6 +1392,13 @@ void AppHubBackend::emitFlatpakOperationResult(Operation operation,
     case Operation::FlatpakUpdate:
         action = QStringLiteral("update");
         break;
+    case Operation::FlatpakRollbackInfo:
+    case Operation::FlatpakRollbackParent:
+        action = QStringLiteral("rollback-prepare");
+        break;
+    case Operation::FlatpakRollback:
+        action = QStringLiteral("rollback");
+        break;
     case Operation::FlatpakRemove:
         action = QStringLiteral("remove");
         break;
@@ -1509,6 +1529,9 @@ void AppHubBackend::showOperationNotification(Operation operation, const QString
         title = identifier == QStringLiteral("all-flatpaks")
             ? tr("Flatpaks were updated.")
             : tr("%1 was updated.").arg(subject);
+        break;
+    case Operation::FlatpakRollback:
+        title = tr("%1 was rolled back.").arg(subject);
         break;
     case Operation::FlatpakRemove:
         title = tr("%1 was removed.").arg(subject);
@@ -1938,11 +1961,8 @@ void AppHubBackend::loadFlathubAppDetails(const QString &identifier)
                  });
 }
 
-QMap<QString, QUrl> AppHubBackend::flatpakRemotes(bool systemWide) const
+static QMap<QString, QUrl> parseFlatpakRemotes(const QByteArray &output)
 {
-    const QByteArray output = runCommand(QStringLiteral("flatpak"),
-        {QStringLiteral("remotes"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
-         QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")});
     QMap<QString, QUrl> remotes;
     for (const QByteArray &line : output.split('\n')) {
         const auto fields = line.split('\t');
@@ -1951,6 +1971,14 @@ QMap<QString, QUrl> AppHubBackend::flatpakRemotes(bool systemWide) const
                            QUrl(QString::fromUtf8(fields.last()).trimmed()).adjusted(QUrl::StripTrailingSlash));
     }
     return remotes;
+}
+
+QMap<QString, QUrl> AppHubBackend::flatpakRemotes(bool systemWide) const
+{
+    const QByteArray output = runCommand(QStringLiteral("flatpak"),
+        {QStringLiteral("remotes"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
+         QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")});
+    return parseFlatpakRemotes(output);
 }
 
 static bool isFlathubRepository(const QString &name, const QUrl &url)
@@ -2154,6 +2182,71 @@ void AppHubBackend::launchFlatpak(const QString &identifier)
 
     if (!QProcess::startDetached(executable, {QStringLiteral("run"), identifier}))
         setStatusMessage(QStringLiteral("Could not open %1.").arg(identifier));
+}
+
+void AppHubBackend::prepareFlatpakRollback(const QString &identifier, bool systemWide)
+{
+    if (m_busy) {
+        emitFlatpakOperationResult(Operation::FlatpakRollbackInfo, identifier, false,
+                                   tr("Another operation is still running."));
+        return;
+    }
+    m_flatpakRollbackIdentifier.clear();
+    m_flatpakRollbackRef.clear();
+    m_flatpakRollbackCommit.clear();
+    m_flatpakRollbackCurrentCommit.clear();
+    const auto &installed = systemWide ? m_systemInstalledFlatpaks : m_userInstalledFlatpaks;
+    if (!isSafeIdentifier(identifier) || !installed.contains(identifier)) {
+        emitFlatpakOperationResult(Operation::FlatpakRollbackInfo, identifier, false,
+                                   tr("Invalid or uninstalled Flatpak identifier."));
+        return;
+    }
+    m_flatpakRollbackIdentifier = identifier;
+    m_flatpakRollbackSystemWide = systemWide;
+    if (!startOperation(QStringLiteral("flatpak"),
+                        {QStringLiteral("info"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
+                         QStringLiteral("--show-ref"), QStringLiteral("--show-origin"), QStringLiteral("--show-commit"),
+                         QStringLiteral("--"), identifier}, Operation::FlatpakRollbackInfo, identifier)) {
+        emitFlatpakOperationResult(Operation::FlatpakRollbackInfo, identifier, false, statusMessage());
+        return;
+    }
+    setStatusMessage(tr("Looking for the previous build of %1…").arg(identifier));
+}
+
+void AppHubBackend::rollbackFlatpak(const QString &identifier, bool systemWide)
+{
+    if (m_busy) {
+        emitFlatpakOperationResult(Operation::FlatpakRollback, identifier, false,
+                                   tr("Another operation is still running."));
+        return;
+    }
+    const auto &installed = systemWide ? m_systemInstalledFlatpaks : m_userInstalledFlatpaks;
+    if (identifier != m_flatpakRollbackIdentifier || systemWide != m_flatpakRollbackSystemWide
+        || !installed.contains(identifier) || m_flatpakRollbackRef.isEmpty()
+        || !isFlatpakCommit(m_flatpakRollbackCommit)) {
+        emitFlatpakOperationResult(Operation::FlatpakRollback, identifier, false,
+                                   tr("No previous build is available for this Flatpak."));
+        return;
+    }
+    const QString flatpak = findExecutable(QStringLiteral("flatpak"));
+    if (flatpak.isEmpty()) {
+        emitFlatpakOperationResult(Operation::FlatpakRollback, identifier, false, tr("flatpak is not installed."));
+        return;
+    }
+    QStringList arguments {QStringLiteral("update"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
+                           QStringLiteral("-y"), QStringLiteral("--app"),
+                           QStringLiteral("--commit=%1").arg(m_flatpakRollbackCommit),
+                           QStringLiteral("--"), m_flatpakRollbackRef};
+    // Flatpak requires root permissions to deploy a specific system commit.
+    if (systemWide)
+        arguments.prepend(flatpak);
+    if (!startOperation(systemWide ? QStringLiteral("pkexec") : flatpak, arguments,
+                        Operation::FlatpakRollback, identifier)) {
+        emitFlatpakOperationResult(Operation::FlatpakRollback, identifier, false, statusMessage());
+        return;
+    }
+    m_flatpakRollbackCommit.clear();
+    setStatusMessage(tr("Rolling back %1…").arg(identifier));
 }
 
 void AppHubBackend::updateFlatpak(const QString &identifier)
@@ -3358,15 +3451,129 @@ void AppHubBackend::refreshOtherInstalledApps()
     refreshFlatpakInstalled(true);
 }
 
+void AppHubBackend::refreshFlatpakAfterUpdate(const std::function<void()> &finished)
+{
+    const QList<QStringList> commands {
+        {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
+        {QStringLiteral("list"), QStringLiteral("--system"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
+        {QStringLiteral("remotes"), QStringLiteral("--user"), QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")},
+        {QStringLiteral("remotes"), QStringLiteral("--system"), QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")},
+        {QStringLiteral("remote-ls"),
+         QStringLiteral("--user"),
+         QStringLiteral("--app"),
+         QStringLiteral("--updates"),
+         QStringLiteral("--arch=%1").arg(architecture()),
+         QStringLiteral("--columns=application,name,version,download-size"),
+         QStringLiteral("flathub")},
+        {QStringLiteral("remote-ls"),
+         QStringLiteral("--user"),
+         QStringLiteral("--runtime"),
+         QStringLiteral("--updates"),
+         QStringLiteral("--arch=%1").arg(architecture()),
+         QStringLiteral("--columns=application,name,version,download-size"),
+         QStringLiteral("flathub")},
+        {QStringLiteral("remote-ls"),
+         QStringLiteral("--system"),
+         QStringLiteral("--runtime"),
+         QStringLiteral("--updates"),
+         QStringLiteral("--arch=%1").arg(architecture()),
+         QStringLiteral("--columns=application,name,version,download-size"),
+         QStringLiteral("flathub")}
+    };
+    m_flatpakRefreshActive = true;
+    runFlatpakRefreshCommands(commands, {}, finished);
+}
+
+void AppHubBackend::runFlatpakRefreshCommands(QList<QStringList> commands, QList<QByteArray> outputs,
+                                              const std::function<void()> &finished)
+{
+    if (commands.isEmpty()) {
+        const auto applySnapshot = [this, outputs, finished] {
+            applyFlatpakInstalled(outputs.at(0), outputs.at(1), parseFlatpakRemotes(outputs.at(2)),
+                                  parseFlatpakRemotes(outputs.at(3)), false);
+            applyFlatpakUpdates(outputs.at(4), outputs.at(5), outputs.at(6));
+            m_flatpakRefreshActive = false;
+            finished();
+        };
+        if (m_operation == Operation::FlatpakUpdate) {
+            emitFlatpakOperationResult(m_operation, m_operationIdentifier, true);
+            QTimer::singleShot(qMax(0, m_flatpakUpdateRemovalDuration), this, applySnapshot);
+        } else {
+            if (m_operation == Operation::FlatpakRollback)
+                emitFlatpakOperationResult(m_operation, m_operationIdentifier, true);
+            applySnapshot();
+        }
+        return;
+    }
+
+    auto *process = new QProcess(this);
+    auto *timer = new QTimer(process);
+    timer->setSingleShot(true);
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("LC_ALL"), QStringLiteral("C.UTF-8"));
+    environment.insert(QStringLiteral("LANG"), QStringLiteral("C.UTF-8"));
+    process->setProcessEnvironment(environment);
+    auto output = std::make_shared<QByteArray>();
+    auto bytesRead = std::make_shared<qsizetype>(0);
+    auto timedOut = std::make_shared<bool>(false);
+    connect(timer, &QTimer::timeout, process, [process, timedOut] {
+        *timedOut = true;
+        process->kill();
+    });
+    const auto readOutput = [process, output, bytesRead] {
+        const QByteArray chunk = process->readAllStandardOutput();
+        *bytesRead += chunk.size() + process->readAllStandardError().size();
+        if (*bytesRead > MaxProcessOutputBytes)
+            process->kill();
+        else
+            output->append(chunk);
+    };
+    connect(process, &QProcess::readyReadStandardOutput, process, readOutput);
+    connect(process, &QProcess::readyReadStandardError, process, readOutput);
+    const QStringList arguments = commands.takeFirst();
+    auto complete = [this, process, timer, commands, outputs, finished, output, bytesRead, timedOut, readOutput]
+                          (int exitCode, QProcess::ExitStatus exitStatus) mutable {
+        timer->stop();
+        readOutput();
+        outputs.append(!*timedOut && *bytesRead <= MaxProcessOutputBytes
+                       && exitStatus == QProcess::NormalExit && exitCode == 0 ? *output : QByteArray());
+        process->deleteLater();
+        runFlatpakRefreshCommands(commands, outputs, finished);
+    };
+    connect(process, &QProcess::finished, this, complete);
+    connect(process, &QProcess::errorOccurred, this, [complete](QProcess::ProcessError error) mutable {
+        if (error == QProcess::FailedToStart)
+            complete(-1, QProcess::CrashExit);
+    });
+    timer->start(10000);
+    process->start(findExecutable(QStringLiteral("flatpak")), arguments);
+}
+
 void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
+{
+    const QByteArray userOutput = runCommand(
+        QStringLiteral("flatpak"),
+        {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")});
+    const QByteArray systemOutput = runCommand(
+        QStringLiteral("flatpak"),
+        {QStringLiteral("list"), QStringLiteral("--system"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")});
+
+    applyFlatpakInstalled(userOutput, systemOutput, flatpakRemotes(false), flatpakRemotes(true), otherSourcesOnly);
+    if (!otherSourcesOnly)
+        refreshFlatpakUpdates();
+}
+
+void AppHubBackend::applyFlatpakInstalled(const QByteArray &userOutput, const QByteArray &systemOutput,
+                                         const QMap<QString, QUrl> &userRemotes, const QMap<QString, QUrl> &systemRemotes,
+                                         bool otherSourcesOnly)
 {
     m_installedFlatpaks.clear();
     m_userInstalledFlatpaks.clear();
     m_systemInstalledFlatpaks.clear();
 
     QList<AppModel::Item> otherApplications;
-    const auto installedItems = [this, &otherApplications](const QByteArray &output, bool systemWide) {
-        const auto remotes = flatpakRemotes(systemWide);
+    const auto installedItems = [this, &otherApplications, &userRemotes, &systemRemotes](const QByteArray &output, bool systemWide) {
+        const auto &remotes = systemWide ? systemRemotes : userRemotes;
         QList<AppModel::Item> items;
         for (const QByteArray &line : output.split(10)) {
             const QStringList fields = QString::fromLocal8Bit(line).split(QLatin1String("\t"));
@@ -3413,13 +3620,6 @@ void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
         return items;
     };
 
-    const QByteArray userOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")});
-    const QByteArray systemOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("list"), QStringLiteral("--system"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")});
-
     const auto userApps = installedItems(userOutput, false);
     const auto systemApps = installedItems(systemOutput, true);
     m_otherFlatpakModel->setItems(sortedInstalledFlatpaks(otherApplications));
@@ -3431,7 +3631,6 @@ void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
         m_flathubLoadedQuery = m_query;
     m_flathubModel->setItems(filterItems(sortedInstalledFlatpaks(userApps)));
     m_systemFlatpakModel->setItems(filterItems(sortedInstalledFlatpaks(systemApps)));
-    refreshFlatpakUpdates();
 }
 
 void AppHubBackend::refreshFlatpakUpdates()
@@ -3445,6 +3644,30 @@ void AppHubBackend::refreshFlatpakUpdates()
          QStringLiteral("--arch=%1").arg(architecture()),
          QStringLiteral("--columns=application,name,version,download-size"),
          QStringLiteral("flathub")});
+    const QByteArray userRuntimeOutput = runCommand(
+        QStringLiteral("flatpak"),
+        {QStringLiteral("remote-ls"),
+         QStringLiteral("--user"),
+         QStringLiteral("--runtime"),
+         QStringLiteral("--updates"),
+         QStringLiteral("--arch=%1").arg(architecture()),
+         QStringLiteral("--columns=application,name,version,download-size"),
+         QStringLiteral("flathub")});
+    const QByteArray systemRuntimeOutput = runCommand(
+        QStringLiteral("flatpak"),
+        {QStringLiteral("remote-ls"),
+         QStringLiteral("--system"),
+         QStringLiteral("--runtime"),
+         QStringLiteral("--updates"),
+         QStringLiteral("--arch=%1").arg(architecture()),
+         QStringLiteral("--columns=application,name,version,download-size"),
+         QStringLiteral("flathub")});
+    applyFlatpakUpdates(output, userRuntimeOutput, systemRuntimeOutput);
+}
+
+void AppHubBackend::applyFlatpakUpdates(const QByteArray &output, const QByteArray &userRuntimeOutput,
+                                       const QByteArray &systemRuntimeOutput)
+{
     QList<AppModel::Item> items;
 
     for (const QByteArray &line : output.split('\n')) {
@@ -3535,24 +3758,6 @@ void AppHubBackend::refreshFlatpakUpdates()
         return runtimeItems;
     };
 
-    const QByteArray userRuntimeOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("remote-ls"),
-         QStringLiteral("--user"),
-         QStringLiteral("--runtime"),
-         QStringLiteral("--updates"),
-         QStringLiteral("--arch=%1").arg(architecture()),
-         QStringLiteral("--columns=application,name,version,download-size"),
-         QStringLiteral("flathub")});
-    const QByteArray systemRuntimeOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("remote-ls"),
-         QStringLiteral("--system"),
-         QStringLiteral("--runtime"),
-         QStringLiteral("--updates"),
-         QStringLiteral("--arch=%1").arg(architecture()),
-         QStringLiteral("--columns=application,name,version,download-size"),
-         QStringLiteral("flathub")});
     QList<AppModel::Item> runtimeItems = parseRuntimeUpdates(userRuntimeOutput, false);
     runtimeItems.append(parseRuntimeUpdates(systemRuntimeOutput, true));
     std::stable_sort(runtimeItems.begin(), runtimeItems.end(), [](const AppModel::Item &left, const AppModel::Item &right) {
@@ -4236,7 +4441,44 @@ void AppHubBackend::parseFlathubBrowseFeatured(const QByteArray &output)
 
 void AppHubBackend::refreshAppHubCatalog()
 {
-    m_allAppHubItems = loadAppHubItems();
+    if (m_operation == Operation::AppHubRemove || m_operation == Operation::AppHubRestore || m_appHubRefreshActive)
+        return;
+    applyAppHubCatalog(loadAppHubItems());
+}
+
+void AppHubBackend::finishInstalledAppBoxOperation(Operation operation, const QString &identifier)
+{
+    m_appHubRefreshActive = true;
+    const QString repositoryPath = appHubRepositoryPath();
+    const QString installPath = appHubInstallDirectory();
+    const QString appArchitecture = architecture();
+    auto items = std::make_shared<QList<AppModel::Item>>();
+    auto *thread = QThread::create([repositoryPath, installPath, appArchitecture, items] {
+        *items = loadAppHubItems(repositoryPath, installPath, appArchitecture);
+    });
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    connect(thread, &QThread::finished, this, [this, operation, identifier, items] {
+        emitAppHubOperationResult(operation, identifier, true);
+        const auto complete = [this, items] {
+            applyAppHubCatalog(*items);
+            m_appHubRefreshActive = false;
+            m_operation = Operation::None;
+            emit operationStateChanged();
+            clearFlatpakUpdateState();
+            setBusy(false);
+            setStatusMessage(QStringLiteral("NX AppHub operation completed."));
+        };
+        if (operation == Operation::AppHubRemove)
+            QTimer::singleShot(qMax(0, m_appHubRemovalDuration), this, complete);
+        else
+            complete();
+    });
+    thread->start();
+}
+
+void AppHubBackend::applyAppHubCatalog(const QList<AppModel::Item> &items)
+{
+    m_allAppHubItems = items;
 
     QList<AppModel::Item> featuredItems = m_allAppHubItems;
     for (qsizetype index = featuredItems.size() - 1; index > 0; --index) {
@@ -4536,9 +4778,14 @@ void AppHubBackend::refreshAppHubCategories()
 
 QList<AppModel::Item> AppHubBackend::loadAppHubItems() const
 {
-    const QString repositoryPath = appHubRepositoryPath();
+    return loadAppHubItems(appHubRepositoryPath(), appHubInstallDirectory(), architecture());
+}
+
+QList<AppModel::Item> AppHubBackend::loadAppHubItems(const QString &repositoryPath, const QString &installPath,
+                                                 const QString &appArchitecture)
+{
     const QString appsPath = QDir(repositoryPath).filePath(QStringLiteral("apps"));
-    const QString architecturePath = QDir(appsPath).filePath(architecture());
+    const QString architecturePath = QDir(appsPath).filePath(appArchitecture);
     const QFileInfo repositoryInfo(repositoryPath);
     const QFileInfo appsInfo(appsPath);
     const QFileInfo architectureInfo(architecturePath);
@@ -4602,12 +4849,13 @@ QList<AppModel::Item> AppHubBackend::loadAppHubItems() const
         const QString version = appHubValue(yaml, QStringLiteral("version"));
         const QString osTarget = appHubValue(yaml, QStringLiteral("os-target"));
 
-        const bool installed = appHubItemInstalled(application);
+        const bool installed = !QDir(installPath).entryList(
+            {QStringLiteral("%1-*-%2.AppBox").arg(application, appArchitecture)}, QDir::Files).isEmpty();
         AppModel::Item item;
         item.name = name;
         item.summary = summary;
         item.version = version;
-        item.architecture = architecture();
+        item.architecture = appArchitecture;
         item.identifier = application;
         item.category = category;
         item.actionText = installed ? QStringLiteral("Remove") : QStringLiteral("Activate");
@@ -4957,7 +5205,7 @@ QString AppHubBackend::architecture() const
     return hostArchitecture;
 }
 
-QString AppHubBackend::appHubValue(const QString &yaml, const QString &key) const
+QString AppHubBackend::appHubValue(const QString &yaml, const QString &key)
 {
     const QRegularExpression expression(QStringLiteral("^\\s{2}%1\\s*:\\s*(.+)$").arg(QRegularExpression::escape(key)),
                                         QRegularExpression::MultilineOption);
@@ -4965,7 +5213,7 @@ QString AppHubBackend::appHubValue(const QString &yaml, const QString &key) cons
     return match.hasMatch() ? cleanValue(match.captured(1)) : QString();
 }
 
-QString AppHubBackend::integrationType(const QString &yaml) const
+QString AppHubBackend::integrationType(const QString &yaml)
 {
     bool inIntegration = false;
     for (const QString &line : yaml.split(QChar('\n'))) {
@@ -4981,7 +5229,7 @@ QString AppHubBackend::integrationType(const QString &yaml) const
     return {};
 }
 
-QString AppHubBackend::markdownSection(const QString &markdown, const QString &heading) const
+QString AppHubBackend::markdownSection(const QString &markdown, const QString &heading)
 {
     const QRegularExpression expression(
         QStringLiteral("^##\\s+%1\\s*$([\\s\\S]*?)(?=^##\\s+|\\z)").arg(QRegularExpression::escape(heading)),
@@ -5129,9 +5377,10 @@ void AppHubBackend::startNextFlatpakUpdate()
     }
 
     m_flatpakUpdateAllActive = false;
-    refreshFlatpakInstalled();
-    setBusy(false);
-    setStatusMessage(QStringLiteral("Flatpak updates completed."));
+    refreshFlatpakAfterUpdate([this] {
+        setBusy(false);
+        setStatusMessage(QStringLiteral("Flatpak updates completed."));
+    });
 }
 
 void AppHubBackend::restoreUserBundleArtifact()
@@ -5324,11 +5573,17 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         emit flatpakUpdateStateChanged();
         emit operationStateChanged();
     }
-    m_operation = Operation::None;
-    emit operationStateChanged();
-    clearFlatpakUpdateState();
-    if (!m_flatpakUpdateAllActive)
-        setBusy(false);
+    const bool finishingFlatpakUpdate = (operation == Operation::FlatpakUpdate || operation == Operation::FlatpakRollback)
+        && exitStatus == QProcess::NormalExit && exitCode == 0 && !m_processOutputTooLarge;
+    const bool finishingInstalledAppBox = (operation == Operation::AppHubRemove || operation == Operation::AppHubRestore)
+        && exitStatus == QProcess::NormalExit && exitCode == 0 && !m_processOutputTooLarge;
+    if (!finishingFlatpakUpdate && !finishingInstalledAppBox) {
+        m_operation = Operation::None;
+        emit operationStateChanged();
+        clearFlatpakUpdateState();
+        if (!m_flatpakUpdateAllActive)
+            setBusy(false);
+    }
 
     if (supersededFlatpakSearch) {
         if (m_currentSection == Flathub)
@@ -5362,6 +5617,8 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
             emit userBundleBuilt(identifier, false, {}, failure);
         }
         emitFlatpakOperationResult(operation, identifier, false, failure);
+        if (operation == Operation::AppHubRemove || operation == Operation::AppHubRestore)
+            refreshAppHubCatalog();
         emitAppHubOperationResult(operation, identifier, false, failure);
         emitDistroboxOperationResult(operation, identifier, false, failure);
         if (operation == Operation::FlatpakSearch && !m_query.isEmpty() && m_flatpakSearchRetryAttempt < MaxNetworkRetries) {
@@ -5420,6 +5677,37 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         emit remoteCatalogReady(identifier, apps, {});
         break;
     }
+    case Operation::FlatpakRollbackInfo: {
+        const QStringList fields = QString::fromUtf8(processOutput).trimmed().split(QRegularExpression(QStringLiteral("\\s+")));
+        const QStringList ref = fields.value(0).split(QLatin1Char('/'));
+        if (fields.size() != 3 || ref.size() != 4 || ref.value(0) != QLatin1String("app")
+            || ref.value(1) != identifier || !isSafeIdentifier(ref.value(2)) || !isSafeIdentifier(ref.value(3))
+            || !isSafeIdentifier(fields.value(1)) || !isFlatpakCommit(fields.value(2))) {
+            emitFlatpakOperationResult(operation, identifier, false, tr("Could not read the installed Flatpak build."));
+            break;
+        }
+        m_flatpakRollbackRef = fields.at(0);
+        m_flatpakRollbackCurrentCommit = fields.at(2);
+        if (!startOperation(QStringLiteral("flatpak"),
+                            {QStringLiteral("remote-info"), m_flatpakRollbackSystemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
+                             QStringLiteral("--commit=%1").arg(m_flatpakRollbackCurrentCommit), QStringLiteral("--show-parent"),
+                             QStringLiteral("--"), fields.at(1), m_flatpakRollbackRef},
+                            Operation::FlatpakRollbackParent, identifier))
+            emitFlatpakOperationResult(Operation::FlatpakRollbackParent, identifier, false, statusMessage());
+        return;
+    }
+    case Operation::FlatpakRollbackParent: {
+        const QString parent = QString::fromUtf8(processOutput).trimmed();
+        if (!isFlatpakCommit(parent) || parent == m_flatpakRollbackCurrentCommit) {
+            m_flatpakRollbackCommit.clear();
+            emitFlatpakOperationResult(operation, identifier, false, tr("No previous build is available for this Flatpak."));
+            break;
+        }
+        m_flatpakRollbackCommit = parent;
+        setStatusMessage(tr("Previous Flatpak build found."));
+        emit flatpakRollbackReady(identifier, m_flatpakRollbackSystemWide);
+        break;
+    }
     case Operation::FlatpakRepositoryAdd:
         refreshOtherRemotes();
         setStatusMessage(tr("Repository added."));
@@ -5432,10 +5720,19 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         emitFlatpakOperationResult(operation, identifier, true);
         break;
     case Operation::FlatpakUpdate:
-        refreshFlatpakInstalled();
-        setStatusMessage(QStringLiteral("Flathub operation completed."));
-        emitFlatpakOperationResult(operation, identifier, true);
-        break;
+    case Operation::FlatpakRollback:
+        refreshFlatpakAfterUpdate([this, operation] {
+            m_operation = Operation::None;
+            emit operationStateChanged();
+            clearFlatpakUpdateState();
+            setStatusMessage(operation == Operation::FlatpakRollback
+                                 ? tr("Flatpak rollback completed.") : QStringLiteral("Flathub operation completed."));
+            if (m_flatpakUpdateAllActive)
+                startNextFlatpakUpdate();
+            else
+                setBusy(false);
+        });
+        return;
     case Operation::FlatpakAddonInstall:
     case Operation::FlatpakAddonRemove:
         refreshFlatpakAddons();
@@ -5443,12 +5740,14 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         showOperationNotification(operation, identifier);
         break;
     case Operation::AppHubInstall:
-    case Operation::AppHubRemove:
-    case Operation::AppHubRestore:
         refreshAppHubCatalog();
         setStatusMessage(QStringLiteral("NX AppHub operation completed."));
         emitAppHubOperationResult(operation, identifier, true);
         break;
+    case Operation::AppHubRemove:
+    case Operation::AppHubRestore:
+        finishInstalledAppBoxOperation(operation, identifier);
+        return;
     case Operation::DistroboxRootfulList: {
         QString error;
         if (!applyRootfulDistroboxSnapshot(processOutput, &error)) {

@@ -12,6 +12,7 @@
 #include <QVariantMap>
 
 #include <memory>
+#include <functional>
 #include <QHash>
 #include <QMap>
 #include <QList>
@@ -50,6 +51,8 @@ class AppHubBackend final : public QObject
     Q_PROPERTY(QString flatpakUpdateIdentifier READ flatpakUpdateIdentifier NOTIFY flatpakUpdateStateChanged)
     Q_PROPERTY(bool flatpakUpdateSystemWide READ flatpakUpdateSystemWide NOTIFY flatpakUpdateStateChanged)
     Q_PROPERTY(int flatpakUpdateProgress READ flatpakUpdateProgress NOTIFY flatpakUpdateStateChanged)
+    Q_PROPERTY(int flatpakUpdateRemovalDuration MEMBER m_flatpakUpdateRemovalDuration)
+    Q_PROPERTY(int appHubRemovalDuration MEMBER m_appHubRemovalDuration)
     Q_PROPERTY(AppModel *appHubModel READ appHubModel CONSTANT)
     Q_PROPERTY(AppModel *appHubFeaturedModel READ appHubFeaturedModel CONSTANT)
     Q_PROPERTY(AppModel *appHubBackupsModel READ appHubBackupsModel CONSTANT)
@@ -171,6 +174,8 @@ public:
                                           const QString &displayName, const QString &action);
     Q_INVOKABLE void installFlatpak(const QString &identifier);
     Q_INVOKABLE void launchFlatpak(const QString &identifier);
+    Q_INVOKABLE void prepareFlatpakRollback(const QString &identifier, bool systemWide);
+    Q_INVOKABLE void rollbackFlatpak(const QString &identifier, bool systemWide);
     Q_INVOKABLE void updateFlatpak(const QString &identifier);
     Q_INVOKABLE void updateFlatpakRuntime(const QString &identifier, bool systemWide);
     Q_INVOKABLE void updateAllFlatpaks();
@@ -223,6 +228,7 @@ signals:
     void remoteCatalogReady(const QString &name, const QVariantList &apps, const QString &error);
     void flatpakSortModeChanged();
     void flatpakUpdateStateChanged();
+    void flatpakRollbackReady(const QString &identifier, bool systemWide);
     void flathubAppDetailsReady(const QVariantMap &details);
     void flatpakOperationFinished(const QString &identifier, const QString &action, bool success, const QString &error);
     void appHubOperationFinished(const QString &identifier, const QString &action, bool success, const QString &error);
@@ -256,6 +262,9 @@ private:
         FlatpakCatalog,
         FlatpakInstall,
         FlatpakUpdate,
+        FlatpakRollbackInfo,
+        FlatpakRollbackParent,
+        FlatpakRollback,
         FlatpakRemove,
         FlatpakAddonInstall,
         FlatpakAddonRemove,
@@ -323,6 +332,14 @@ private:
     QMap<QString, QUrl> flatpakRemotes(bool systemWide) const;
     void refreshFlatpakInstalled(bool otherSourcesOnly = false);
     void refreshFlatpakUpdates();
+    void refreshFlatpakAfterUpdate(const std::function<void()> &finished);
+    void runFlatpakRefreshCommands(QList<QStringList> commands, QList<QByteArray> outputs,
+                                   const std::function<void()> &finished);
+    void applyFlatpakInstalled(const QByteArray &userOutput, const QByteArray &systemOutput,
+                              const QMap<QString, QUrl> &userRemotes, const QMap<QString, QUrl> &systemRemotes,
+                              bool otherSourcesOnly);
+    void applyFlatpakUpdates(const QByteArray &output, const QByteArray &userRuntimeOutput,
+                            const QByteArray &systemRuntimeOutput);
     void refreshFlatpakAddons();
     void refreshFlathubFeatured();
     void cancelFlathubFeaturedRequests();
@@ -348,6 +365,8 @@ private:
     void cancelFlathubBrowseRequests(bool cancelFeatured);
     void initializeFlathub();
     void refreshAppHubCatalog();
+    void applyAppHubCatalog(const QList<AppModel::Item> &items);
+    void finishInstalledAppBoxOperation(Operation operation, const QString &identifier);
     void refreshDistrobox();
     QString distroboxHelper() const;
     bool isRootfulDistrobox(const QString &name) const;
@@ -366,6 +385,8 @@ private:
     void watchUserBundleDirectory();
     QString appHubInstallDirectory() const;
     QList<AppModel::Item> loadAppHubItems() const;
+    static QList<AppModel::Item> loadAppHubItems(const QString &repositoryPath, const QString &installPath,
+                                               const QString &appArchitecture);
     QList<AppModel::Item> appHubBackupItems(const QString &identifier) const;
     QList<AppModel::Item> loadDistroboxItems(const QByteArray &output) const;
     QList<AppModel::Item> loadDistroboxImageItems(const QByteArray &output, const QString &containerMode) const;
@@ -373,9 +394,9 @@ private:
 
     QString appHubRepositoryPath() const;
     QString architecture() const;
-    QString appHubValue(const QString &yaml, const QString &key) const;
-    QString integrationType(const QString &yaml) const;
-    QString markdownSection(const QString &markdown, const QString &heading) const;
+    static QString appHubValue(const QString &yaml, const QString &key);
+    static QString integrationType(const QString &yaml);
+    static QString markdownSection(const QString &markdown, const QString &heading);
     bool appHubItemInstalled(const QString &name) const;
     bool matches(const AppModel::Item &item) const;
     QString findExecutable(const QString &program) const;
@@ -456,11 +477,20 @@ private:
     bool m_repositoryFile = false;
     QVariantList m_flatpakRepositories;
     bool m_flatpakInstallNeedsRemote = false;
+    QString m_flatpakRollbackIdentifier;
+    QString m_flatpakRollbackRef;
+    QString m_flatpakRollbackCurrentCommit;
+    QString m_flatpakRollbackCommit;
+    bool m_flatpakRollbackSystemWide = false;
     QString m_flatpakUpdateIdentifier;
     bool m_flatpakUpdateSystemWide = false;
     QList<FlatpakUpdateRequest> m_pendingFlatpakUpdates;
     bool m_flatpakUpdateAllActive = false;
+    bool m_flatpakRefreshActive = false;
+    bool m_appHubRefreshActive = false;
+    int m_appHubRemovalDuration = 0;
     int m_flatpakUpdateProgress = -1;
+    int m_flatpakUpdateRemovalDuration = 0;
     Operation m_operation = Operation::None;
     DistroboxRepairStep m_distroboxRepairStep = DistroboxRepairStep::None;
     bool m_distroboxRepairWasRunning = false;

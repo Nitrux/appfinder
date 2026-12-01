@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QDir>
 #include <QSignalSpy>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -106,6 +107,8 @@ private slots:
     void detectsBuiltArtifact();
     void preflight();
     void backendUsesProjectWorkingDirectories();
+    void flatpakRollback_data();
+    void flatpakRollback();
 };
 
 void UserBundleStoreTest::xdgRoot()
@@ -439,5 +442,113 @@ exit 1
         qputenv("XDG_DATA_HOME", oldDataHome);
     qputenv("PATH", oldPath);
 }
+void UserBundleStoreTest::flatpakRollback_data()
+{
+    QTest::addColumn<bool>("systemWide");
+    QTest::addColumn<QByteArray>("info");
+    QTest::addColumn<QByteArray>("parent");
+    QTest::addColumn<bool>("available");
+    const QByteArray current(64, 'a');
+    const QByteArray parent(64, 'b');
+    const QByteArray info = "app/org.example.App/x86_64/test-branch example-origin " + current;
+    QTest::newRow("user") << false << info << parent << true;
+    QTest::newRow("system") << true << info << parent << true;
+    QTest::newRow("no-parent") << false << info << QByteArray("-") << false;
+    QTest::newRow("invalid-parent") << false << info << QByteArray("invalid") << false;
+    QTest::newRow("same-commit") << false << info << current << false;
+    QTest::newRow("wrong-application") << false
+        << QByteArray("app/org.example.Other/x86_64/test-branch example-origin " + current) << parent << false;
+    QTest::newRow("invalid-info") << false << QByteArray("invalid") << parent << false;
+}
+
+void UserBundleStoreTest::flatpakRollback()
+{
+    QFETCH(bool, systemWide);
+    QFETCH(QByteArray, info);
+    QFETCH(QByteArray, parent);
+    QFETCH(bool, available);
+    QTemporaryDir temporary;
+    QVERIFY(temporary.isValid());
+    const QString bin = QDir(temporary.path()).filePath(QStringLiteral("bin"));
+    QVERIFY(QDir().mkpath(bin));
+    const QString logPath = QDir(temporary.path()).filePath(QStringLiteral("commands"));
+    QByteArray script = R"SH(#!/bin/sh
+printf '%s\t' "$@" >> '@LOG@'
+printf '\n' >> '@LOG@'
+case "$1" in
+    list) printf 'org.example.App\tExample\texample-origin\t1.0\tx86_64\t1 MB\n' ;;
+    remotes) printf 'example-origin\thttps://example.org/repo\n' ;;
+    info) printf '%s\n' '@INFO@' ;;
+    remote-info) printf '%s\n' '@PARENT@' ;;
+    update|remote-ls) exit 0 ;;
+    *) exit 1 ;;
+esac
+)SH";
+    script.replace("@LOG@", logPath.toUtf8());
+    script.replace("@INFO@", info);
+    script.replace("@PARENT@", parent);
+    const QString flatpak = QDir(bin).filePath(QStringLiteral("flatpak"));
+    const QString pkexec = QDir(bin).filePath(QStringLiteral("pkexec"));
+    QVERIFY(writeFile(flatpak, script));
+    QVERIFY(writeFile(pkexec, QByteArray("#!/bin/sh\nprintf 'pkexec\\n' >> '") + logPath.toUtf8() + "'\nexec \"$@\"\n"));
+    const auto executablePermissions = QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner;
+    QVERIFY(QFile::setPermissions(flatpak, executablePermissions));
+    QVERIFY(QFile::setPermissions(pkexec, executablePermissions));
+    // Prevent notifications from reaching the desktop during this test.
+    const QString notify = QDir(bin).filePath(QStringLiteral("notify-send"));
+    QVERIFY(writeFile(notify, "#!/bin/sh\nexit 0\n"));
+    QVERIFY(QFile::setPermissions(notify, executablePermissions));
+    const QByteArray oldPath = qgetenv("PATH");
+    const QByteArray oldDataHome = qgetenv("XDG_DATA_HOME");
+    const auto restoreEnvironment = qScopeGuard([oldPath, oldDataHome] {
+        qputenv("PATH", oldPath);
+        if (oldDataHome.isNull())
+            qunsetenv("XDG_DATA_HOME");
+        else
+            qputenv("XDG_DATA_HOME", oldDataHome);
+    });
+    qputenv("PATH", bin.toUtf8());
+    qputenv("XDG_DATA_HOME", temporary.path().toUtf8());
+    AppHubBackend backend;
+    backend.refreshOtherInstalledApps();
+    QSignalSpy ready(&backend, &AppHubBackend::flatpakRollbackReady);
+    QSignalSpy finished(&backend, &AppHubBackend::flatpakOperationFinished);
+    backend.prepareFlatpakRollback(QStringLiteral("org.example.App"), systemWide);
+    if (available) {
+        QVERIFY(!ready.isEmpty() || ready.wait());
+        QCOMPARE(ready.first().at(0).toString(), QStringLiteral("org.example.App"));
+        QCOMPARE(ready.first().at(1).toBool(), systemWide);
+        // A confirmation for another installation must never deploy the selected commit.
+        backend.rollbackFlatpak(QStringLiteral("org.example.App"), !systemWide);
+        QCOMPARE(finished.count(), 1);
+        QVERIFY(!finished.takeFirst().at(2).toBool());
+        backend.rollbackFlatpak(QStringLiteral("org.example.App"), systemWide);
+        QVERIFY(!finished.isEmpty() || finished.wait());
+        QCOMPARE(finished.first().at(1).toString(), QStringLiteral("rollback"));
+        QVERIFY(finished.first().at(2).toBool());
+        QTRY_VERIFY(!backend.busy());
+    } else {
+        QVERIFY(!finished.isEmpty() || finished.wait());
+        QVERIFY(ready.isEmpty());
+        QVERIFY(!finished.first().at(2).toBool());
+        backend.rollbackFlatpak(QStringLiteral("org.example.App"), systemWide);
+        QVERIFY(!finished.last().at(2).toBool());
+    }
+    QFile log(logPath);
+    QVERIFY(log.open(QIODevice::ReadOnly));
+    const QByteArray commands = log.readAll();
+    if (available) {
+        const QByteArray scope = systemWide ? "--system" : "--user";
+        QVERIFY(commands.contains("remote-info\t" + scope + "\t--commit=" + QByteArray(64, 'a')
+                                  + "\t--show-parent\t--\texample-origin\tapp/org.example.App/x86_64/test-branch\t"));
+        QVERIFY(commands.contains("update\t" + scope + "\t-y\t--app\t--commit=" + parent
+                                  + "\t--\tapp/org.example.App/x86_64/test-branch\t"));
+        QCOMPARE(commands.contains("pkexec\n"), systemWide);
+    } else {
+        QVERIFY(!commands.contains("update\t"));
+        QVERIFY(!commands.contains("pkexec\n"));
+    }
+}
+
 QTEST_GUILESS_MAIN(UserBundleStoreTest)
 #include "userbundlestoretest.moc"
