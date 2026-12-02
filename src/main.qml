@@ -29,7 +29,6 @@ Maui.ApplicationWindow {
     property bool otherInstalledView: false
     property int currentSection: 1
     property string searchText: ""
-    property bool compactSearchOpen: false
     property bool closeApproved: false
     readonly property bool searchAvailable: currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
     readonly property alias appSettings: settings
@@ -246,7 +245,6 @@ Maui.ApplicationWindow {
         checked: root.currentSection === 1 && contentLoader.item !== null && contentLoader.item.viewMode === AppHubPage.Builder
         onTriggered: {
             root.searchText = ""
-            root.compactSearchOpen = false
             appHub.search("")
             if (contentLoader.item)
                 contentLoader.item.requestViewMode(AppHubPage.Builder)
@@ -602,16 +600,8 @@ Maui.ApplicationWindow {
                                                    && typeof contentLoader.item.detailVisible !== "undefined"
                                                    && contentLoader.item.detailVisible
 
-            split: compactSearch && root.compactSearchOpen && root.searchAvailable
-            splitSection: Maui.PageLayout.Section.Middle
-            splitIn: ToolBar.Header
             altHeader: Maui.Handy.isMobile
             Maui.Controls.showCSD: true
-
-            onCompactSearchChanged: {
-                if (!compactSearch)
-                    root.compactSearchOpen = false
-            }
 
             headBar.visible: true
             headBar.forceCenterMiddleContent: !page.compactSearch
@@ -743,43 +733,19 @@ Maui.ApplicationWindow {
             middleContent: [
                 Maui.SearchField {
                     id: globalSearch
-                    Layout.preferredWidth: Maui.Style.units.gridUnit * 18
+                    Layout.fillWidth: page.compactSearch
+                    Layout.preferredWidth: Math.min(Maui.Style.units.gridUnit * 18,
+                                                    Math.max(leftPadding + rightPadding,
+                                                             page.headBar.layout.width
+                                                             - page.headBar.leftLayout.implicitWidth
+                                                             - page.headBar.rightLayout.implicitWidth
+                                                             - page.headBar.layout.spacing * 2))
                     Layout.maximumWidth: Maui.Style.units.gridUnit * 26
                     Layout.alignment: Qt.AlignCenter
-                    visible: root.searchAvailable && !page.compactSearch && !page.detailsVisible
+                    visible: root.searchAvailable && !page.detailsVisible
                     enabled: visible
                     placeholderText: qsTr("Search %1...").arg(root.currentTitle)
                     text: root.searchText
-
-                    onTextChanged: {
-                        root.searchText = text
-                        searchTimer.restart()
-                    }
-                    onAccepted: {
-                        searchTimer.stop()
-                        root.submitSearch()
-                    }
-                    onCleared: {
-                        root.searchText = ""
-                        searchTimer.stop()
-                        root.submitSearch()
-                    }
-                },
-
-                Maui.SearchField {
-                    id: compactGlobalSearch
-                    Layout.fillWidth: true
-                    Layout.maximumWidth: Maui.Style.units.gridUnit * 26
-                    Layout.alignment: Qt.AlignCenter
-                    visible: page.compactSearch && root.compactSearchOpen && root.searchAvailable && !page.detailsVisible
-                    enabled: visible
-                    placeholderText: qsTr("Search %1...").arg(root.currentTitle)
-                    text: root.searchText
-
-                    onVisibleChanged: {
-                        if (visible)
-                            forceActiveFocus()
-                    }
 
                     onTextChanged: {
                         root.searchText = text
@@ -798,18 +764,6 @@ Maui.ApplicationWindow {
             ]
 
             headBar.rightContent: [
-                ToolButton {
-                    visible: root.searchAvailable && page.compactSearch && !page.detailsVisible
-                    text: qsTr("Search %1...").arg(root.currentTitle)
-                    display: AbstractButton.IconOnly
-                    checkable: true
-                    checked: root.compactSearchOpen
-                    icon.name: "edit-find"
-                    ToolTip.visible: hovered
-                    ToolTip.text: text
-                    onClicked: root.compactSearchOpen = !root.compactSearchOpen
-                },
-
                 ToolSeparator {
                     id: toolbarSeparator
                     visible: root.currentSection === 0 && !page.detailsVisible && !page.compactSearch
