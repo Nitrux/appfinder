@@ -183,7 +183,7 @@ Maui.Page {
                                                 Maui.Controls.status: Maui.Controls.Negative
                                                 enabled: !appHub.busy
                                                 onClicked: appHub.stopDistrobox(model.name)
-                                                contentItem: ActionOperationLabel { text: parent.text; busy: appHub.busy && appHub.operationAction === "distrobox-stop" && appHub.operationIdentifier === model.name }
+                                                contentItem: ActionOperationLabel { text: parent.text; textColor: parent.icon.color; busy: appHub.busy && appHub.operationAction === "distrobox-stop" && appHub.operationIdentifier === model.name }
                                             }
                                         }
                                     }
@@ -483,7 +483,7 @@ Maui.Page {
                                 Maui.Controls.status: Maui.Controls.Negative
                                 enabled: !appHub.busy
                                 onClicked: appHub.stopDistrobox(model.name)
-                                                contentItem: ActionOperationLabel { text: parent.text; busy: appHub.busy && appHub.operationAction === "distrobox-stop" && appHub.operationIdentifier === model.name }
+                                                contentItem: ActionOperationLabel { text: parent.text; textColor: parent.icon.color; busy: appHub.busy && appHub.operationAction === "distrobox-stop" && appHub.operationIdentifier === model.name }
                             }
 
                             Item { Layout.fillWidth: true }
@@ -536,7 +536,7 @@ Maui.Page {
                                 Maui.Controls.status: Maui.Controls.Negative
                                 enabled: !appHub.busy
                                 onClicked: appHub.stopDistrobox(model.name)
-                                                contentItem: ActionOperationLabel { text: parent.text; busy: appHub.busy && appHub.operationAction === "distrobox-stop" && appHub.operationIdentifier === model.name }
+                                                contentItem: ActionOperationLabel { text: parent.text; textColor: parent.icon.color; busy: appHub.busy && appHub.operationAction === "distrobox-stop" && appHub.operationIdentifier === model.name }
                             }
 
                             Button {
@@ -675,14 +675,29 @@ Maui.Page {
             label2.text: qsTr("Name used to identify the container.")
             label2.wrapMode: Text.Wrap
 
-            Maui.TextField {
-                id: containerNameField
-                validator: RegularExpressionValidator { regularExpression: /^\s*[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\s*$/ }
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                Maui.Controls.status: acceptableInput ? Maui.Controls.Normal : Maui.Controls.Negative
-                Maui.Controls.subtitle: acceptableInput ? "" : qsTr("Use a name starting with a letter or digit, followed by letters, digits, dots, underscores, plus signs, or hyphens.")
+            ColumnLayout {
                 Layout.fillWidth: true
-                placeholderText: qsTr("my-container")
+                spacing: Maui.Style.defaultSpacing
+
+                Maui.TextField {
+                    id: containerNameField
+                    validator: RegularExpressionValidator { regularExpression: /^\s*[A-Za-z0-9][A-Za-z0-9._+-]{0,127}\s*$/ }
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                    Maui.Controls.status: acceptableInput ? Maui.Controls.Normal : Maui.Controls.Negative
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("my-container")
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: !containerNameField.acceptableInput
+                    text: qsTr("Use a name starting with a letter or digit, followed by letters, digits, dots, underscores, plus signs, or hyphens.")
+                    font.pointSize: Maui.Style.fontSizes.small
+                    color: Maui.Theme.negativeBackgroundColor
+                    opacity: 0.6
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideRight
+                }
             }
         }
 
@@ -695,13 +710,28 @@ Maui.Page {
             label2.text: qsTr("Image used as the container's operating system and package base.")
             label2.wrapMode: Text.Wrap
 
-            Maui.TextField {
-                id: containerImageField
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
-                Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a container image.")
+            ColumnLayout {
                 Layout.fillWidth: true
-                placeholderText: qsTr("ubuntu:24.04")
+                spacing: Maui.Style.defaultSpacing
+
+                Maui.TextField {
+                    id: containerImageField
+                    inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                    Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("ubuntu:24.04")
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    visible: containerImageField.text.trim().length === 0
+                    text: qsTr("Enter a container image.")
+                    font.pointSize: Maui.Style.fontSizes.small
+                    color: Maui.Theme.negativeBackgroundColor
+                    opacity: 0.6
+                    wrapMode: Text.NoWrap
+                    elide: Text.ElideRight
+                }
             }
         }
 

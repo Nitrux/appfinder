@@ -630,12 +630,25 @@ Maui.ApplicationWindow {
                 ToolButton {
                     text: qsTr("Toggle Sidebar")
                     display: AbstractButton.IconOnly
-                    checkable: true
                     icon.name: sidebar.sideBar.visible ? "sidebar-collapse" : "sidebar-expand"
-                    checked: sidebar.sideBar.visible
+                    id: _sidebarToggleButton
+                    checked: sidebarOpen
+                    property bool sidebarOpen: sidebar.sideBar.visible
+
+                    Connections {
+                        target: sidebar.sideBar
+                        function onOpened() { _sidebarToggleButton.sidebarOpen = true }
+                        function onClosed() { _sidebarToggleButton.sidebarOpen = false }
+                    }
                     ToolTip.visible: hovered
                     ToolTip.text: qsTr("Toggle navigation")
-                    onClicked: sidebar.sideBar.toggle()
+                    onClicked: {
+                        const nextVisible = !sidebar.sideBar.visible
+                        if (nextVisible)
+                            sidebar.sideBar.open()
+                        else
+                            sidebar.sideBar.close()
+                    }
                 },
 
                 ToolSeparator {

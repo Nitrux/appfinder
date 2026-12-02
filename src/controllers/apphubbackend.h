@@ -331,10 +331,11 @@ private:
 
     QMap<QString, QUrl> flatpakRemotes(bool systemWide) const;
     void refreshFlatpakInstalled(bool otherSourcesOnly = false);
-    void refreshFlatpakUpdates();
-    void refreshFlatpakAfterUpdate(const std::function<void()> &finished);
+    void refreshFlatpakAfterUpdate(const std::function<void()> &finished, bool afterOperation = true);
     void runFlatpakRefreshCommands(QList<QStringList> commands, QList<QByteArray> outputs,
-                                   const std::function<void()> &finished);
+                                   const std::function<void()> &finished, bool afterOperation);
+    void runRefreshCommands(const QString &program, QList<QStringList> commands, QList<QByteArray> outputs,
+                            const std::function<void(const QList<QByteArray> &)> &finished);
     void applyFlatpakInstalled(const QByteArray &userOutput, const QByteArray &systemOutput,
                               const QMap<QString, QUrl> &userRemotes, const QMap<QString, QUrl> &systemRemotes,
                               bool otherSourcesOnly);
@@ -487,6 +488,7 @@ private:
     QList<FlatpakUpdateRequest> m_pendingFlatpakUpdates;
     bool m_flatpakUpdateAllActive = false;
     bool m_flatpakRefreshActive = false;
+    bool m_distroboxRefreshActive = false;
     bool m_appHubRefreshActive = false;
     int m_appHubRemovalDuration = 0;
     int m_flatpakUpdateProgress = -1;

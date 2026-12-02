@@ -11,6 +11,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 
 #include <yaml-cpp/yaml.h>
 
@@ -107,6 +108,8 @@ private slots:
     void detectsBuiltArtifact();
     void preflight();
     void backendUsesProjectWorkingDirectories();
+    void viewLoading_data();
+    void viewLoading();
     void flatpakRollback_data();
     void flatpakRollback();
 };
@@ -442,6 +445,90 @@ exit 1
         qputenv("XDG_DATA_HOME", oldDataHome);
     qputenv("PATH", oldPath);
 }
+
+void UserBundleStoreTest::viewLoading_data()
+{
+    QTest::addColumn<bool>("distrobox");
+    QTest::addColumn<bool>("fallback");
+    QTest::newRow("flatpak") << false << false;
+    QTest::newRow("distrobox") << true << false;
+    QTest::newRow("distrobox-engine-fallback") << true << true;
+}
+
+void UserBundleStoreTest::viewLoading()
+{
+    QFETCH(bool, distrobox);
+    QFETCH(bool, fallback);
+    QTemporaryDir temporary;
+    QVERIFY(temporary.isValid());
+    const QString release = QDir(temporary.path()).filePath(QStringLiteral("release"));
+    const QString completed = QDir(temporary.path()).filePath(QStringLiteral("completed"));
+    QByteArray script = R"SH(#!/bin/sh
+attempt=0
+while [ ! -f '@RELEASE@' ] && [ "$attempt" -lt 100 ]; do
+    /bin/sleep 0.01
+    attempt=$((attempt + 1))
+done
+printf done > '@COMPLETED@'
+case "$1" in
+    list)
+        case "$0" in
+            */distrobox) @DISTROBOX@ ;;
+            *) printf 'org.example.App\tExample\texample-origin\t1.0\tx86_64\t1 MB\n' ;;
+        esac ;;
+    remotes) printf 'example-origin\thttps://example.org/repo\n' ;;
+    container)
+        if [ "$2" = list ]; then
+            printf 'abc|example:latest|example-container|Up|distrobox|/home\n'
+        else
+            printf '[]'
+        fi ;;
+    info) printf '{"host":{"security":{"rootless":true}}}' ;;
+    image) exit 0 ;;
+    *) exit 1 ;;
+esac
+)SH";
+    script.replace("@RELEASE@", release.toUtf8());
+    script.replace("@COMPLETED@", completed.toUtf8());
+    script.replace("@DISTROBOX@", fallback ? QByteArray("exit 1")
+        : QByteArray("printf 'abc|example-container|Up|example:latest\\n'"));
+    for (const QString &program : {QStringLiteral("flatpak"), QStringLiteral("distrobox"), QStringLiteral("podman")}) {
+        const QString path = QDir(temporary.path()).filePath(program);
+        QVERIFY(writeFile(path, script));
+        QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
+    }
+    const QByteArray oldPath = qgetenv("PATH");
+    const QByteArray oldDataHome = qgetenv("XDG_DATA_HOME");
+    const auto restoreEnvironment = qScopeGuard([oldPath, oldDataHome] {
+        qputenv("PATH", oldPath);
+        if (oldDataHome.isNull())
+            qunsetenv("XDG_DATA_HOME");
+        else
+            qputenv("XDG_DATA_HOME", oldDataHome);
+    });
+    qputenv("PATH", temporary.path().toUtf8());
+    qputenv("XDG_DATA_HOME", temporary.path().toUtf8());
+    AppHubBackend backend;
+    // Releasing the command requires the event loop to keep running during loading.
+    QTimer::singleShot(0, &backend, [release] { writeFile(release, "ready"); });
+    AppModel *model = nullptr;
+    if (distrobox) {
+        model = backend.distroboxModel();
+        backend.setCurrentSection(AppHubBackend::Distrobox);
+        backend.refreshDistroboxes();
+    } else {
+        model = qvariant_cast<AppModel *>(backend.property("otherFlatpakModel"));
+        backend.refreshOtherInstalledApps();
+        backend.refreshOtherInstalledApps();
+    }
+    QVERIFY(model);
+    QVERIFY(!QFileInfo::exists(completed));
+    QTRY_COMPARE(model->count(), distrobox ? 1 : 2);
+    QVERIFY(QFileInfo::exists(release));
+    QCOMPARE(model->items().first().identifier,
+             distrobox ? QStringLiteral("example-container") : QStringLiteral("org.example.App"));
+}
+
 void UserBundleStoreTest::flatpakRollback_data()
 {
     QTest::addColumn<bool>("systemWide");
@@ -511,6 +598,9 @@ esac
     qputenv("XDG_DATA_HOME", temporary.path().toUtf8());
     AppHubBackend backend;
     backend.refreshOtherInstalledApps();
+    auto *installed = qvariant_cast<AppModel *>(backend.property("otherFlatpakModel"));
+    QVERIFY(installed);
+    QTRY_COMPARE(installed->count(), 2);
     QSignalSpy ready(&backend, &AppHubBackend::flatpakRollbackReady);
     QSignalSpy finished(&backend, &AppHubBackend::flatpakOperationFinished);
     backend.prepareFlatpakRollback(QStringLiteral("org.example.App"), systemWide);

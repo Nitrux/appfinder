@@ -1226,7 +1226,7 @@ bool AppHubBackend::startOperation(const QString &program,
                                    const QString &workingDirectory,
                                    bool usePseudoTerminal)
 {
-    if (m_process->state() != QProcess::NotRunning || m_flatpakRefreshActive || m_appHubRefreshActive) {
+    if (m_process->state() != QProcess::NotRunning || m_flatpakRefreshActive || m_distroboxRefreshActive || m_appHubRefreshActive) {
         setStatusMessage(QStringLiteral("Another operation is still running."));
         return false;
     }
@@ -3451,7 +3451,7 @@ void AppHubBackend::refreshOtherInstalledApps()
     refreshFlatpakInstalled(true);
 }
 
-void AppHubBackend::refreshFlatpakAfterUpdate(const std::function<void()> &finished)
+void AppHubBackend::refreshFlatpakAfterUpdate(const std::function<void()> &finished, bool afterOperation)
 {
     const QList<QStringList> commands {
         {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
@@ -3481,13 +3481,13 @@ void AppHubBackend::refreshFlatpakAfterUpdate(const std::function<void()> &finis
          QStringLiteral("flathub")}
     };
     m_flatpakRefreshActive = true;
-    runFlatpakRefreshCommands(commands, {}, finished);
+    runFlatpakRefreshCommands(commands, {}, finished, afterOperation);
 }
 
 void AppHubBackend::runFlatpakRefreshCommands(QList<QStringList> commands, QList<QByteArray> outputs,
-                                              const std::function<void()> &finished)
+                                              const std::function<void()> &finished, bool afterOperation)
 {
-    if (commands.isEmpty()) {
+    runRefreshCommands(QStringLiteral("flatpak"), commands, outputs, [this, finished, afterOperation](const QList<QByteArray> &outputs) {
         const auto applySnapshot = [this, outputs, finished] {
             applyFlatpakInstalled(outputs.at(0), outputs.at(1), parseFlatpakRemotes(outputs.at(2)),
                                   parseFlatpakRemotes(outputs.at(3)), false);
@@ -3495,14 +3495,22 @@ void AppHubBackend::runFlatpakRefreshCommands(QList<QStringList> commands, QList
             m_flatpakRefreshActive = false;
             finished();
         };
-        if (m_operation == Operation::FlatpakUpdate) {
+        if (afterOperation && m_operation == Operation::FlatpakUpdate) {
             emitFlatpakOperationResult(m_operation, m_operationIdentifier, true);
             QTimer::singleShot(qMax(0, m_flatpakUpdateRemovalDuration), this, applySnapshot);
         } else {
-            if (m_operation == Operation::FlatpakRollback)
+            if (afterOperation && m_operation == Operation::FlatpakRollback)
                 emitFlatpakOperationResult(m_operation, m_operationIdentifier, true);
             applySnapshot();
         }
+    });
+}
+
+void AppHubBackend::runRefreshCommands(const QString &program, QList<QStringList> commands, QList<QByteArray> outputs,
+                                       const std::function<void(const QList<QByteArray> &)> &finished)
+{
+    if (commands.isEmpty()) {
+        finished(outputs);
         return;
     }
 
@@ -3531,14 +3539,14 @@ void AppHubBackend::runFlatpakRefreshCommands(QList<QStringList> commands, QList
     connect(process, &QProcess::readyReadStandardOutput, process, readOutput);
     connect(process, &QProcess::readyReadStandardError, process, readOutput);
     const QStringList arguments = commands.takeFirst();
-    auto complete = [this, process, timer, commands, outputs, finished, output, bytesRead, timedOut, readOutput]
+    auto complete = [this, program, process, timer, commands, outputs, finished, output, bytesRead, timedOut, readOutput]
                           (int exitCode, QProcess::ExitStatus exitStatus) mutable {
         timer->stop();
         readOutput();
         outputs.append(!*timedOut && *bytesRead <= MaxProcessOutputBytes
                        && exitStatus == QProcess::NormalExit && exitCode == 0 ? *output : QByteArray());
         process->deleteLater();
-        runFlatpakRefreshCommands(commands, outputs, finished);
+        runRefreshCommands(program, commands, outputs, finished);
     };
     connect(process, &QProcess::finished, this, complete);
     connect(process, &QProcess::errorOccurred, this, [complete](QProcess::ProcessError error) mutable {
@@ -3546,21 +3554,35 @@ void AppHubBackend::runFlatpakRefreshCommands(QList<QStringList> commands, QList
             complete(-1, QProcess::CrashExit);
     });
     timer->start(10000);
-    process->start(findExecutable(QStringLiteral("flatpak")), arguments);
+    process->start(findExecutable(program), arguments);
 }
 
 void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
 {
-    const QByteArray userOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")});
-    const QByteArray systemOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("list"), QStringLiteral("--system"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")});
+    if (m_flatpakRefreshActive)
+        return;
 
-    applyFlatpakInstalled(userOutput, systemOutput, flatpakRemotes(false), flatpakRemotes(true), otherSourcesOnly);
-    if (!otherSourcesOnly)
-        refreshFlatpakUpdates();
+    const auto finished = [this] {
+        if (m_currentSection == Flathub && !m_query.isEmpty())
+            search(m_query);
+    };
+    if (!otherSourcesOnly) {
+        refreshFlatpakAfterUpdate(finished, false);
+        return;
+    }
+
+    m_flatpakRefreshActive = true;
+    runRefreshCommands(QStringLiteral("flatpak"), {
+        {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
+        {QStringLiteral("list"), QStringLiteral("--system"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
+        {QStringLiteral("remotes"), QStringLiteral("--user"), QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")},
+        {QStringLiteral("remotes"), QStringLiteral("--system"), QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")}
+    }, {}, [this, finished](const QList<QByteArray> &outputs) {
+        applyFlatpakInstalled(outputs.at(0), outputs.at(1), parseFlatpakRemotes(outputs.at(2)),
+                              parseFlatpakRemotes(outputs.at(3)), true);
+        m_flatpakRefreshActive = false;
+        finished();
+    });
 }
 
 void AppHubBackend::applyFlatpakInstalled(const QByteArray &userOutput, const QByteArray &systemOutput,
@@ -3631,38 +3653,6 @@ void AppHubBackend::applyFlatpakInstalled(const QByteArray &userOutput, const QB
         m_flathubLoadedQuery = m_query;
     m_flathubModel->setItems(filterItems(sortedInstalledFlatpaks(userApps)));
     m_systemFlatpakModel->setItems(filterItems(sortedInstalledFlatpaks(systemApps)));
-}
-
-void AppHubBackend::refreshFlatpakUpdates()
-{
-    const QByteArray output = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("remote-ls"),
-         QStringLiteral("--user"),
-         QStringLiteral("--app"),
-         QStringLiteral("--updates"),
-         QStringLiteral("--arch=%1").arg(architecture()),
-         QStringLiteral("--columns=application,name,version,download-size"),
-         QStringLiteral("flathub")});
-    const QByteArray userRuntimeOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("remote-ls"),
-         QStringLiteral("--user"),
-         QStringLiteral("--runtime"),
-         QStringLiteral("--updates"),
-         QStringLiteral("--arch=%1").arg(architecture()),
-         QStringLiteral("--columns=application,name,version,download-size"),
-         QStringLiteral("flathub")});
-    const QByteArray systemRuntimeOutput = runCommand(
-        QStringLiteral("flatpak"),
-        {QStringLiteral("remote-ls"),
-         QStringLiteral("--system"),
-         QStringLiteral("--runtime"),
-         QStringLiteral("--updates"),
-         QStringLiteral("--arch=%1").arg(architecture()),
-         QStringLiteral("--columns=application,name,version,download-size"),
-         QStringLiteral("flathub")});
-    applyFlatpakUpdates(output, userRuntimeOutput, systemRuntimeOutput);
 }
 
 void AppHubBackend::applyFlatpakUpdates(const QByteArray &output, const QByteArray &userRuntimeOutput,
@@ -4494,31 +4484,50 @@ void AppHubBackend::applyAppHubCatalog(const QList<AppModel::Item> &items)
 
 void AppHubBackend::refreshDistrobox()
 {
+    if (m_distroboxRefreshActive)
+        return;
+
+    m_distroboxRefreshActive = true;
     const QString engine = containerEngine();
-    const QString format = QStringLiteral("{{.ID}}|{{.Image}}|{{.Names}}|{{.Status}}|{{.Labels}}|{{.Mounts}}");
-
-    QList<AppModel::Item> rootlessItems = loadDistroboxItems(runCommand(QStringLiteral("distrobox"), {QStringLiteral("list"), QStringLiteral("--no-color")}));
-    if (rootlessItems.isEmpty() && !engine.isEmpty())
-        rootlessItems = loadDistroboxItems(runCommand(engine, {QStringLiteral("container"), QStringLiteral("list"), QStringLiteral("--all"), QStringLiteral("--no-trunc"), QStringLiteral("--format"), format}));
-
-    if (!rootlessItems.isEmpty() && !engine.isEmpty()) {
-        QStringList inspectArguments {QStringLiteral("container"), QStringLiteral("inspect"), QStringLiteral("--size")};
-        for (const AppModel::Item &item : rootlessItems)
-            inspectArguments.append(item.identifier);
-
-        enrichDistroboxItems(rootlessItems,
-                             runCommand(engine, inspectArguments),
-                             runCommand(engine, {QStringLiteral("info"), QStringLiteral("--format"), QStringLiteral("json")}));
-    }
-
-    const QString imageFormat = QStringLiteral("{{.ID}}|{{.Repository}}|{{.Tag}}|{{.Size}}|{{.CreatedAt}}");
-    m_allDistroboxImageItems = engine.isEmpty()
-        ? QList<AppModel::Item>()
-        : loadDistroboxImageItems(runCommand(engine, {QStringLiteral("image"), QStringLiteral("list"), QStringLiteral("--no-trunc"),
-                                                      QStringLiteral("--format"), imageFormat}),
-                                  QStringLiteral("Rootless"));
-    m_allDistroboxItems = rootlessItems;
-    mergeDistroboxItems();
+    const auto loadDetails = [this, engine](QList<AppModel::Item> items) {
+        QList<QStringList> commands;
+        if (!items.isEmpty() && !engine.isEmpty()) {
+            QStringList inspectArguments {QStringLiteral("container"), QStringLiteral("inspect"), QStringLiteral("--size")};
+            for (const AppModel::Item &item : items)
+                inspectArguments.append(item.identifier);
+            commands.append(inspectArguments);
+            commands.append(QStringList {QStringLiteral("info"), QStringLiteral("--format"), QStringLiteral("json")});
+        }
+        if (!engine.isEmpty()) {
+            commands.append(QStringList {QStringLiteral("image"), QStringLiteral("list"), QStringLiteral("--no-trunc"),
+                             QStringLiteral("--format"), QStringLiteral("{{.ID}}|{{.Repository}}|{{.Tag}}|{{.Size}}|{{.CreatedAt}}")});
+        }
+        runRefreshCommands(engine, commands, {}, [this, items](const QList<QByteArray> &outputs) mutable {
+            if (!items.isEmpty() && outputs.size() >= 3)
+                enrichDistroboxItems(items, outputs.at(0), outputs.at(1));
+            m_allDistroboxImageItems = outputs.isEmpty() ? QList<AppModel::Item>()
+                : loadDistroboxImageItems(outputs.last(), QStringLiteral("Rootless"));
+            m_allDistroboxItems = items;
+            mergeDistroboxItems();
+            m_distroboxRefreshActive = false;
+            if (m_currentSection == Flathub && !m_query.isEmpty() && !m_flatpakRefreshActive)
+                search(m_query);
+        });
+    };
+    runRefreshCommands(QStringLiteral("distrobox"), {{QStringLiteral("list"), QStringLiteral("--no-color")}}, {},
+                       [this, engine, loadDetails](const QList<QByteArray> &outputs) {
+        const auto items = loadDistroboxItems(outputs.first());
+        if (!items.isEmpty() || engine.isEmpty()) {
+            loadDetails(items);
+            return;
+        }
+        runRefreshCommands(engine, {{QStringLiteral("container"), QStringLiteral("list"), QStringLiteral("--all"),
+                                    QStringLiteral("--no-trunc"), QStringLiteral("--format"),
+                                    QStringLiteral("{{.ID}}|{{.Image}}|{{.Names}}|{{.Status}}|{{.Labels}}|{{.Mounts}}")}}, {},
+                           [this, loadDetails](const QList<QByteArray> &outputs) {
+            loadDetails(loadDistroboxItems(outputs.first()));
+        });
+    });
 }
 
 void AppHubBackend::mergeDistroboxItems()
