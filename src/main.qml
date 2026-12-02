@@ -481,8 +481,8 @@ Maui.ApplicationWindow {
             label1.text: refDialog.reference.name || ""
             label1.textFormat: Text.PlainText
             label1.wrapMode: Text.Wrap
-            label2.text: refDialog.repository ? qsTr("Add for the current user · %1").arg(refDialog.reference.identifier || "")
-                                              : qsTr("Install for the current user · %1").arg(refDialog.reference.identifier || "")
+            label2.text: refDialog.repository ? qsTr("Add for the current user • %1").arg(refDialog.reference.identifier || "")
+                                              : qsTr("Install for the current user • %1").arg(refDialog.reference.identifier || "")
             label2.textFormat: Text.PlainText
             label2.wrapMode: Text.Wrap
         }

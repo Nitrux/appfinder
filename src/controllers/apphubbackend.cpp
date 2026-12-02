@@ -5001,7 +5001,7 @@ QList<AppModel::Item> AppHubBackend::loadDistroboxItems(const QByteArray &output
 
         items.append({
             name,
-            QStringLiteral("%1 · %2").arg(status, baseImage),
+            QStringLiteral("%1 • %2").arg(status, baseImage),
             {},
             {},
             name,
