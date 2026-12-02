@@ -766,7 +766,7 @@ Maui.ApplicationWindow {
             headBar.rightContent: [
                 ToolSeparator {
                     id: toolbarSeparator
-                    visible: root.currentSection === 0 && !page.detailsVisible && !page.compactSearch
+                    visible: root.currentSection === 0 && !page.detailsVisible
                     bottomPadding: Maui.Style.space.small + Maui.Style.space.tiny
                     topPadding: Maui.Style.space.small + Maui.Style.space.tiny
                 },
@@ -822,7 +822,7 @@ Maui.ApplicationWindow {
                 },
 
                 ToolSeparator {
-                    visible: (root.currentSection === 1 || root.currentSection === 2) && !page.compactSearch
+                    visible: root.currentSection === 1 || root.currentSection === 2
                     orientation: Qt.Vertical
                     topPadding: toolbarSeparator.topPadding
                     bottomPadding: toolbarSeparator.bottomPadding
