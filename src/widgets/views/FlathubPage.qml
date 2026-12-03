@@ -188,6 +188,15 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: flatpakRollbackDialog
+        implicitWidth: Maui.Style.units.gridUnit * 22
+        template.iconSource: "edit-undo"
+        template.iconSizeHint: 32
+        template.iconVisible: true
+        Binding {
+            target: flatpakRollbackDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         property string identifier: ""
         property string applicationName: ""
         property bool systemWide: false
@@ -688,6 +697,10 @@ Maui.Page {
                 holder.visible: count === 0
                 holder.title: appHub.flathubCollectionLoading ? qsTr("Loading...") : qsTr("No apps available!")
                 holder.body: appHub.flathubCollectionLoading ? qsTr("Fetching from Flathub.") : qsTr("Flathub could not be loaded.")
+                holder.content: Maui.ProgressIndicator {
+                    visible: appHub.flathubCollectionLoading
+                    width: collectionGrid.width * 0.7
+                }
 
                 delegate: Item {
                     width: GridView.view.cellWidth
@@ -1391,8 +1404,8 @@ Maui.Page {
                         flickable.interactive: false
 
                         holder.visible: count === 0
-                        holder.title: qsTr("No User Flatpaks Installed")
-                        holder.body: qsTr("Flatpaks installed for the current user will appear here.")
+                        holder.title: appHub.flatpakInstalledLoading ? qsTr("Loading Flatpaks…") : qsTr("No User Flatpaks Installed")
+                        holder.body: appHub.flatpakInstalledLoading ? qsTr("Reading installed applications…") : qsTr("Flatpaks installed for the current user will appear here.")
 
                         delegate: Maui.ListBrowserDelegate {
                             id: userInstalledDelegate

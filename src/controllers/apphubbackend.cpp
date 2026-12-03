@@ -3481,18 +3481,33 @@ void AppHubBackend::refreshFlatpakAfterUpdate(const std::function<void()> &finis
          QStringLiteral("flathub")}
     };
     m_flatpakRefreshActive = true;
+    emit flatpakRefreshStateChanged();
     runFlatpakRefreshCommands(commands, {}, finished, afterOperation);
 }
 
 void AppHubBackend::runFlatpakRefreshCommands(QList<QStringList> commands, QList<QByteArray> outputs,
                                               const std::function<void()> &finished, bool afterOperation)
 {
+    if (!afterOperation && outputs.isEmpty()) {
+        const auto updateCommands = commands.mid(4);
+        runRefreshCommands(QStringLiteral("flatpak"), commands.mid(0, 4), {}, [this, updateCommands, finished](const QList<QByteArray> &installedOutputs) {
+            applyFlatpakInstalled(installedOutputs.at(0), installedOutputs.at(1), parseFlatpakRemotes(installedOutputs.at(2)),
+                                  parseFlatpakRemotes(installedOutputs.at(3)), false);
+            m_flatpakInstalledLoading = false;
+            emit flatpakInstalledLoadingChanged();
+            runFlatpakRefreshCommands(updateCommands, installedOutputs, finished, false);
+        });
+        return;
+    }
+
     runRefreshCommands(QStringLiteral("flatpak"), commands, outputs, [this, finished, afterOperation](const QList<QByteArray> &outputs) {
-        const auto applySnapshot = [this, outputs, finished] {
-            applyFlatpakInstalled(outputs.at(0), outputs.at(1), parseFlatpakRemotes(outputs.at(2)),
-                                  parseFlatpakRemotes(outputs.at(3)), false);
+        const auto applySnapshot = [this, outputs, finished, afterOperation] {
+            if (afterOperation)
+                applyFlatpakInstalled(outputs.at(0), outputs.at(1), parseFlatpakRemotes(outputs.at(2)),
+                                      parseFlatpakRemotes(outputs.at(3)), false);
             applyFlatpakUpdates(outputs.at(4), outputs.at(5), outputs.at(6));
             m_flatpakRefreshActive = false;
+            emit flatpakRefreshStateChanged();
             finished();
         };
         if (afterOperation && m_operation == Operation::FlatpakUpdate) {
@@ -3562,6 +3577,9 @@ void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
     if (m_flatpakRefreshActive)
         return;
 
+    m_flatpakInstalledLoading = true;
+    emit flatpakInstalledLoadingChanged();
+
     const auto finished = [this] {
         if (m_currentSection == Flathub && !m_query.isEmpty())
             search(m_query);
@@ -3572,6 +3590,7 @@ void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
     }
 
     m_flatpakRefreshActive = true;
+    emit flatpakRefreshStateChanged();
     runRefreshCommands(QStringLiteral("flatpak"), {
         {QStringLiteral("list"), QStringLiteral("--user"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
         {QStringLiteral("list"), QStringLiteral("--system"), QStringLiteral("--app"), QStringLiteral("--columns=application,name,origin,version,arch,size")},
@@ -3580,7 +3599,10 @@ void AppHubBackend::refreshFlatpakInstalled(bool otherSourcesOnly)
     }, {}, [this, finished](const QList<QByteArray> &outputs) {
         applyFlatpakInstalled(outputs.at(0), outputs.at(1), parseFlatpakRemotes(outputs.at(2)),
                               parseFlatpakRemotes(outputs.at(3)), true);
+        m_flatpakInstalledLoading = false;
+        emit flatpakInstalledLoadingChanged();
         m_flatpakRefreshActive = false;
+        emit flatpakRefreshStateChanged();
         finished();
     });
 }
@@ -4488,6 +4510,7 @@ void AppHubBackend::refreshDistrobox()
         return;
 
     m_distroboxRefreshActive = true;
+    emit distroboxLoadingChanged();
     const QString engine = containerEngine();
     const auto loadDetails = [this, engine](QList<AppModel::Item> items) {
         QList<QStringList> commands;
@@ -4510,6 +4533,7 @@ void AppHubBackend::refreshDistrobox()
             m_allDistroboxItems = items;
             mergeDistroboxItems();
             m_distroboxRefreshActive = false;
+            emit distroboxLoadingChanged();
             if (m_currentSection == Flathub && !m_query.isEmpty() && !m_flatpakRefreshActive)
                 search(m_query);
         });

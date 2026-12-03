@@ -362,6 +362,59 @@ Maui.Page {
         }
     }
 
+    function resetEditor() {
+        loadingEditor = true
+        editingProject = ""
+        bundleProjectId = ""
+        artifactUrl = ""
+        launchAdvancedVisible = false
+        osTargetEnabled = false
+        launcherEnabled = false
+        appArmorProfileEnabled = false
+        sandboxHostnameEnabled = false
+        sandboxWorkingDirectoryEnabled = false
+        sandboxFileLabelEnabled = false
+        sandboxExecLabelEnabled = false
+        sandboxSeccompEnabled = false
+        metadataHomepageEnabled = false
+        bundleName = ""
+        bundleVersion = ""
+        binaryPath = ""
+        osTarget = ""
+        runtimeType = "classic"
+        launchExec = ""
+        launchPath = "/usr/bin"
+        launchLibraryPath = "/usr/lib"
+        integrationType = "gui"
+        launcher = ""
+        sandboxType = "none"
+        firejailName = ""
+        appArmorProfile = "none"
+        sandboxHostname = ""
+        sandboxWorkingDirectory = ""
+        sandboxFileLabel = ""
+        sandboxExecLabel = ""
+        sandboxSeccomp = ""
+        metadataSummary = ""
+        metadataDescription = ""
+        metadataCategory = "AppHub.Utilities"
+        metadataHomepage = ""
+        metadataLicense = ""
+
+        repositoryModel.clear()
+        ppaModel.clear()
+        dependencyModel.clear()
+        environmentModel.clear()
+        rpathModel.clear()
+        prebuildModel.clear()
+        bwrapEnvironmentModel.clear()
+        sandboxStringModel.clear()
+        for (let index = 0; index < sandboxBooleanModel.count; ++index)
+            sandboxBooleanModel.setProperty(index, "selected", false)
+        editorDirty = false
+        loadingEditor = false
+    }
+
     function requestViewMode(mode) {
         if (mode === viewMode)
             return
@@ -371,6 +424,8 @@ Maui.Page {
             unsavedDialog.open()
             return
         }
+        if (mode === AppHubPage.Builder)
+            resetEditor()
         viewMode = mode
     }
 
@@ -400,7 +455,7 @@ Maui.Page {
         pendingAction = ""
         pendingValue = -1
         if (action === "mode")
-            viewMode = value
+            requestViewMode(value)
         else if (action === "section")
             sectionLeaveApproved(value)
         else if (action === "close")
@@ -850,6 +905,11 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: newProjectDialog
+        Binding {
+            target: newProjectDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         Component.onCompleted: {
             const generateButton = standardButton(Dialog.Ok)
             generateButton.text = qsTr("Generate")
@@ -890,7 +950,7 @@ Maui.Page {
                 Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
                 Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a package name.")
                 Layout.fillWidth: true
-                placeholderText: qsTr("Package name")
+                placeholderText: qsTr("e.g. firefox")
                 onTextEdited: {
                     if (!newProjectDialog.projectIdEdited)
                         projectIdField.text = text.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "")
@@ -911,7 +971,7 @@ Maui.Page {
                 Maui.Controls.status: acceptableInput ? Maui.Controls.Normal : Maui.Controls.Negative
                 Maui.Controls.subtitle: acceptableInput ? "" : qsTr("Enter a project ID starting with a lowercase letter or digit.")
                 Layout.fillWidth: true
-                placeholderText: qsTr("Fixed project ID")
+                placeholderText: qsTr("e.g. my-browser")
                 maximumLength: 128
                 validator: RegularExpressionValidator { regularExpression: /^[a-z0-9][a-z0-9._-]{0,127}$/ }
                 onTextEdited: newProjectDialog.projectIdEdited = true
@@ -947,7 +1007,7 @@ Maui.Page {
                 Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
                 Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a distribution release.")
                 Layout.fillWidth: true
-                placeholderText: qsTr("Distribution release")
+                placeholderText: qsTr("e.g. testing")
                 text: "testing"
             }
         }
@@ -1029,6 +1089,11 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: collectionEditorDialog
+        Binding {
+            target: collectionEditorDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -1103,9 +1168,9 @@ Maui.Page {
                 Maui.Controls.status: text.trim().length > 0 ? Maui.Controls.Normal : Maui.Controls.Negative
                 Maui.Controls.subtitle: text.trim().length > 0 ? "" : qsTr("Enter a value for this field.")
                 Layout.fillWidth: true
-                placeholderText: control.collectionEditorType === "repository" ? qsTr("Release")
+                placeholderText: control.collectionEditorType === "repository" ? qsTr("e.g. testing")
                                  : control.collectionEditorType === "ppa" ? qsTr("PPA ID")
-                                 : control.collectionEditorType === "dependency" ? qsTr("Package name")
+                                 : control.collectionEditorType === "dependency" ? qsTr("e.g. libssl3")
                                  : control.collectionEditorType === "environment" || control.collectionEditorType === "bwrapEnvironment" ? qsTr("VARIABLE_NAME")
                                  : control.collectionEditorType === "rpath" ? qsTr("/path/to/libraries")
                                  : qsTr("Command")
@@ -1155,7 +1220,7 @@ Maui.Page {
             Maui.TextField {
                 id: collectionTertiaryField
                 Layout.fillWidth: true
-                placeholderText: control.collectionEditorType === "ppa" ? qsTr("Release") : qsTr("YYYYMMDDThhmmssZ")
+                placeholderText: control.collectionEditorType === "ppa" ? qsTr("e.g. noble") : qsTr("YYYYMMDDThhmmssZ")
             }
         }
 
@@ -1170,6 +1235,15 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: unsavedDialog
+        implicitWidth: Maui.Style.units.gridUnit * 22
+        template.iconSource: "dialog-warning"
+        template.iconSizeHint: 32
+        template.iconVisible: true
+        Binding {
+            target: unsavedDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -1210,6 +1284,10 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: messageDialog
+        template.iconSource: "dialog-error"
+        template.iconSizeHint: 32
+        template.iconVisible: true
+        template.visible: true
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -1229,6 +1307,15 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: replaceApplicationDialog
+        implicitWidth: Maui.Style.units.gridUnit * 22
+        template.iconSource: "dialog-warning"
+        template.iconSizeHint: 32
+        template.iconVisible: true
+        Binding {
+            target: replaceApplicationDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -1857,7 +1944,10 @@ Maui.Page {
                                     enabled: !appHub.busy
                                     ToolTip.visible: hovered
                                     ToolTip.text: text
-                                    onClicked: appHub.removeUserBundle(model.identifier)
+                                    onClicked: {
+                                        const projectId = model.identifier
+                                        Qt.callLater(() => appHub.removeUserBundle(projectId))
+                                    }
                                 }
                             }
 

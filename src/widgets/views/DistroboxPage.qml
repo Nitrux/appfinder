@@ -231,8 +231,12 @@ Maui.Page {
             model: appHub.distroboxModel
             spacing: Maui.Style.space.small
             holder.visible: count === 0
-            holder.title: qsTr("No Distrobox containers")
-            holder.body: qsTr("Create a development sandbox to manage it from this dashboard.")
+            holder.title: appHub.distroboxLoading ? qsTr("Loading Containers…") : qsTr("No Distrobox containers")
+            holder.body: appHub.distroboxLoading ? qsTr("Reading containers and their details…") : qsTr("Create a development sandbox to manage it from this dashboard.")
+            holder.content: Maui.ProgressIndicator {
+                visible: appHub.distroboxLoading
+                width: containersBrowser.width * 0.7
+            }
 
             delegate: Item {
                 id: containerCard
@@ -627,7 +631,7 @@ Maui.Page {
 
                 Maui.SectionItem {
                     Layout.fillWidth: true
-                    visible: appHub.distroboxImagesModel.count === 0
+                    visible: appHub.distroboxImagesModel.count === 0 && !appHub.distroboxLoading
                     flat: true
                     label1.text: qsTr("No Saved Container Images")
                     label2.text: qsTr("Images downloaded for Distrobox containers will appear here.")
@@ -639,6 +643,11 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: createDialog
+        Binding {
+            target: createDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -1062,6 +1071,14 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: deleteAllContainersDialog
+        implicitWidth: Maui.Style.units.gridUnit * 22
+        template.iconSizeHint: 32
+        template.iconVisible: true
+        Binding {
+            target: deleteAllContainersDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -1090,6 +1107,15 @@ Maui.Page {
 
     Maui.InputDialog {
         id: cloneDialog
+        textEntry.icon.source: template.iconSource
+        template.iconSource: "edit-copy"
+        template.iconSizeHint: 32
+        template.iconVisible: true
+        Binding {
+            target: cloneDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         Binding {
             target: cloneDialog.textEntry.Maui.Controls
             property: "title"
@@ -1129,7 +1155,7 @@ Maui.Page {
         property string sourceName: ""
         title: qsTr("Clone Container")
         message: qsTr("Choose a name for the cloned Distrobox container.")
-        textEntry.placeholderText: qsTr("New container name")
+        textEntry.placeholderText: qsTr("my-container-copy")
         onFinished: function(text) {
             appHub.cloneDistrobox(sourceName, text)
         }

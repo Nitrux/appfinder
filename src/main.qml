@@ -7,6 +7,7 @@ import QtQuick
 import QtCore
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import org.mauikit.controls as Maui
 import org.mauikit.filebrowsing as FB
 
@@ -381,6 +382,11 @@ Maui.ApplicationWindow {
 
     Maui.InfoDialog {
         id: refDialog
+        Binding {
+            target: refDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
         template.iconSource: phase === "error" ? "emblem-error" : phase === "success" ? "emblem-success" : ""
         padding: 0
         spacing: Maui.Style.space.small
@@ -605,6 +611,16 @@ Maui.ApplicationWindow {
 
             headBar.visible: true
             headBar.forceCenterMiddleContent: !page.compactSearch
+
+            Binding {
+                target: page.headBar.Maui.Controls
+                property: "showCSD"
+                when: page.compactSearch && sidebar.sideBar.visible
+                value: page.Maui.Controls.showCSD && !page.altHeader
+                       && Maui.CSD.enabled && Maui.Handy.formFactor === Maui.Handy.Desktop
+                       && root.visibility !== Window.FullScreen
+                restoreMode: Binding.RestoreBindingOrValue
+            }
             headBar.preferredHeight: Maui.Style.rowHeightAlt
             headBar.topPadding: Maui.Style.defaultPadding
             headBar.bottomPadding: Maui.Style.defaultPadding
@@ -1036,8 +1052,10 @@ Maui.ApplicationWindow {
                                 label2.elide: Text.ElideRight
                                 enabled: !appHub.busy
                                 onClicked: {
-                                    if (!remotesPage.selected)
-                                        remotesPage.browse(modelData)
+                                    if (!remotesPage.selected) {
+                                        const remote = modelData
+                                        Qt.callLater(() => remotesPage.browse(remote))
+                                    }
                                 }
 
                                 Repeater {

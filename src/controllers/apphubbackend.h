@@ -35,6 +35,9 @@ class AppHubBackend final : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(AppModel *flathubModel READ flathubModel CONSTANT)
+    Q_PROPERTY(bool flatpakInstalledLoading MEMBER m_flatpakInstalledLoading NOTIFY flatpakInstalledLoadingChanged)
+    Q_PROPERTY(bool flatpakRefreshing MEMBER m_flatpakRefreshActive NOTIFY flatpakRefreshStateChanged)
+    Q_PROPERTY(bool distroboxLoading MEMBER m_distroboxRefreshActive NOTIFY distroboxLoadingChanged)
     Q_PROPERTY(AppModel *flathubUpdatesModel READ flathubUpdatesModel CONSTANT)
     Q_PROPERTY(AppModel *flathubRuntimeUpdatesModel READ flathubRuntimeUpdatesModel CONSTANT)
     Q_PROPERTY(QVariantList flatpakRepositories MEMBER m_flatpakRepositories NOTIFY flatpakRepositoriesChanged)
@@ -225,6 +228,9 @@ signals:
     void flathubCategoryRevisionChanged();
     void flathubBrowseStateChanged();
     void flatpakRepositoriesChanged();
+    void flatpakInstalledLoadingChanged();
+    void flatpakRefreshStateChanged();
+    void distroboxLoadingChanged();
     void remoteCatalogReady(const QString &name, const QVariantList &apps, const QString &error);
     void flatpakSortModeChanged();
     void flatpakUpdateStateChanged();
@@ -488,6 +494,7 @@ private:
     QList<FlatpakUpdateRequest> m_pendingFlatpakUpdates;
     bool m_flatpakUpdateAllActive = false;
     bool m_flatpakRefreshActive = false;
+    bool m_flatpakInstalledLoading = false;
     bool m_distroboxRefreshActive = false;
     bool m_appHubRefreshActive = false;
     int m_appHubRemovalDuration = 0;
