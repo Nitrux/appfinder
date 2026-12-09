@@ -1786,7 +1786,19 @@ Maui.Page {
                     delegate: Maui.TabButton {
                         required property string modelData
                         width: appHubTabs.uniformTabWidth
-                        text: modelData
+                        text: {
+                            const labels = {
+                                "Development": qsTr("Development"),
+                                "Graphics": qsTr("Graphics"),
+                                "Internet": qsTr("Internet"),
+                                "Games": qsTr("Games"),
+                                "Multimedia": qsTr("Multimedia"),
+                                "Office": qsTr("Office"),
+                                "System": qsTr("System"),
+                                "Utilities": qsTr("Utilities")
+                            }
+                            return labels[modelData] || modelData
+                        }
                         closeButtonVisible: false
                     }
 

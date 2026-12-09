@@ -1,0 +1,48 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the appfinder package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: appfinder\n"
+"Report-Msgid-Bugs-To: https://github.com/Nitrux/appfinder/issues\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: TolkTolk\n"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
+# "contextual:9a4d8b4628e3e88ac0b34307baae84b3f2851a0d6ac7e64bcbf2450e62ac4d50"]]
+# TolkTolk records:
+# [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
+# "contextual:9a4d8b4628e3e88ac0b34307baae84b3f2851a0d6ac7e64bcbf2450e62ac4d50"]]
+# TolkTolk records:
+# [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
+# "contextual:9a4d8b4628e3e88ac0b34307baae84b3f2851a0d6ac7e64bcbf2450e62ac4d50"]]
+#: src/main.cpp:98
+msgid "AppFinder"
+msgstr "AppFinder"
+
+# Machine translated by TolkTolk.
+#: src/main.cpp:104
+msgid "Developer"
+msgstr "Desarrollador"
+
+# Machine translated by TolkTolk.
+#: src/main.cpp:100
+msgid "Software management for Nitrux."
+msgstr "Gestión de software para Nitrux."
+
+# Machine translated by TolkTolk.
+#: src/main.cpp:102
+msgid "© %1 Made by Nitrux | Built with MauiKit"
+msgstr "© %1 Hecho por Nitrux | Construido con MauiKit"
