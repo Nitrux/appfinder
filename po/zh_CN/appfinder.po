@@ -21,7 +21,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
-# "contextual:a707d112209611d30796b377c9a450f42bd920b58fd46007bc6818e6bfa3a3e4"]]
+# "contextual:e836bd9b8b74147a3ffe489c6575b414e8c934984b9f64c1ef19b0e85e0beddf"]]
 #: src/main.cpp:98
 msgid "AppFinder"
 msgstr "AppFinder"
@@ -29,7 +29,7 @@ msgstr "AppFinder"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["38084d301e3f1a31f3d1b97e95454b22615eeb3fd9d79713a8a3e64099d24f9e",
-# "contextual:1ef7360887b79668d46b93400abc07da9bb03afbf6a3df447d303d01533179f3"]]
+# "contextual:bc0336d5c3b8951a180d63becd2ee491f338587adb61dd18df367016dfee7741"]]
 #: src/main.cpp:104
 msgid "Developer"
 msgstr "开发者"
@@ -37,15 +37,15 @@ msgstr "开发者"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["8d79a7ddb59fd4f38061542370bc4cc39b9ff38d8bafb8ec6b2f5f59b051d267",
-# "contextual:003e9ae21cf3299266334523796a88efad57710d781ed9cbbd8368a1ead460bc"]]
+# "contextual:c4c42544fd91b714a9f9f03406659a36ab297366aa0227fb63c4493d381ef742"]]
 #: src/main.cpp:100
 msgid "Software management for Nitrux."
 msgstr "Nitrux的软件管理工具。"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["9c9e257ab14b68edb43144a28270f56c8cded8aee2b4573554149e4a1e22e9b9",
-# "contextual:5e2686f8b24e92b3c41b0c8235da6d5543a2045858d5558ced26ebb954081d8d"]]
+# [["7e1b9ba1154c1e56bfc062544ccfc36aee406a9bf369a04bde13a4cc56ddf0bf",
+# "contextual:2c21a2e6a159f18e9078daf64d8c1bc7f4e145db4f5240ae300d15cf712751c3"]]
 #: src/main.cpp:102
 msgid "© %1 Made by Nitrux | Built with MauiKit"
-msgstr "© %1 由 Nitrux 开发 | 使用 MauiKit 构建"
+msgstr "© %1由Nitrux开发 | 使用MauiKit构建"

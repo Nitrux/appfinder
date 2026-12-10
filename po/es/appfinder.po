@@ -19,15 +19,17 @@ msgstr ""
 "X-Generator: TolkTolk\n"
 
 # Machine translated by TolkTolk.
+#
+#
 # TolkTolk records:
 # [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
 # "contextual:9a4d8b4628e3e88ac0b34307baae84b3f2851a0d6ac7e64bcbf2450e62ac4d50"]]
 # TolkTolk records:
 # [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
-# "contextual:9a4d8b4628e3e88ac0b34307baae84b3f2851a0d6ac7e64bcbf2450e62ac4d50"]]
+# "contextual:b1ee0e3641772edb6b0ed9dfea1061f943aaa986d6e01a721d88dbd4d4824c78"]]
 # TolkTolk records:
 # [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
-# "contextual:9a4d8b4628e3e88ac0b34307baae84b3f2851a0d6ac7e64bcbf2450e62ac4d50"]]
+# "contextual:b1ee0e3641772edb6b0ed9dfea1061f943aaa986d6e01a721d88dbd4d4824c78"]]
 #: src/main.cpp:98
 msgid "AppFinder"
 msgstr "AppFinder"

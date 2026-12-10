@@ -21,7 +21,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["55b02a190645843c6815b884926156e8452e9e3abfad83352375f07db1a4397b",
-# "contextual:f78a16f5e1a99c4483ea7192faedd6ac740dbe8d4c878d49b10c3e99ca67cde0"]]
+# "contextual:77b14d5fc3523b054bdae08ccf3beee8fa8cf9402d7960159323122742238228"]]
 #: src/main.cpp:98
 msgid "AppFinder"
 msgstr "AppFinder"
@@ -29,7 +29,7 @@ msgstr "AppFinder"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["2125c7bce3e763781493ad0eb669c8195592f4ba09031c0e2abd709ac96340e2",
-# "contextual:ca8cfc89c33d573edc3dc831e92dd23291464c5abb897ca8ec1b385ae8e5a2cb"]]
+# "contextual:6df9737e0656a01446d4b31ac394e763177f93d1ff5eb31d9d5e3dc0eef3a78a"]]
 #: src/main.cpp:104
 msgid "Developer"
 msgstr "Sviluppatore"
@@ -37,15 +37,15 @@ msgstr "Sviluppatore"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["94d3a8be1af44ac3ff8eacf7b7f22952a4c5710a43380035a8f8a3810eb4aeaf",
-# "contextual:4fe51312facac54b2330e2868cbd08efe328d53fcea91024b9d47670faac201f"]]
+# "contextual:630b118f51449a089a908a6e08b47f09ca9ab2e6bfc69ca2ea33f3f8abe07095"]]
 #: src/main.cpp:100
 msgid "Software management for Nitrux."
 msgstr "Gestione del software per Nitrux."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["21abdf61eb55f7a2e4f3e4edc8f7d6e68b79fe02ab1b26887fd2f53b1c2c5d45",
-# "contextual:78804c9e5fac92f61e04259968b0b0851a5fde9643b88a19a72b82fb06fd57fd"]]
+# [["118e6e84321092061325b12402385d11f80f7e1bca1675723c1d2bcd97ace7c6",
+# "contextual:53b991d2a22da689c38f66e49e290f2362813ee6acb9c76ef2ae111b1a502467"]]
 #: src/main.cpp:102
 msgid "© %1 Made by Nitrux | Built with MauiKit"
-msgstr "© %1 Realizzato da Nitrux | Sviluppato con MauiKit"
+msgstr "© %1 Realizzato da Nitrux | Costruito con MauiKit"
