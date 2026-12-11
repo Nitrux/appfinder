@@ -119,6 +119,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextObject(new KLocalizedQmlContext(&engine));
     engine.rootContext()->setContextProperty(QStringLiteral("appHub"), &backend);
     const QStringList arguments = application.arguments();
+    engine.rootContext()->setContextProperty(QStringLiteral("openDistroboxView"),
+                                             arguments.size() == 2 && arguments.at(1) == QLatin1String("--distrobox"));
     QVariantMap flatpakRef;
     if (arguments.size() == 2 && (arguments.at(1).endsWith(QLatin1String(".flatpakref"), Qt::CaseInsensitive)
                                   || arguments.at(1).endsWith(QLatin1String(".flatpakrepo"), Qt::CaseInsensitive)))

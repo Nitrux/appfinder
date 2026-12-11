@@ -308,7 +308,7 @@ TolkTolk records: [["bc37fdf66e429450c8009bb9b9a6b64659899f1540112bbf63b039031dc
         <message>
             <source>%1 was installed.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["9c91c82c03b22d1502c2465f88894fb8bac72869d0b17e3615bccbe85f1d245c", "contextual:0c9109eeb8d99b7c82cef83c20d3c56279c56d106c00ce193e2e15f8448063dd"]]</translatorcomment>
+TolkTolk records: [["9c91c82c03b22d1502c2465f88894fb8bac72869d0b17e3615bccbe85f1d245c", "contextual:5b1cc47f1882379a313aab6b25dbdef8f11ddd64de99cfc6a253d052764f57e7"]]</translatorcomment>
             <translation>%1 wurde installiert.</translation>
         </message>
         <message>
@@ -965,13 +965,13 @@ TolkTolk records: [["bf7c9171cb4911c763abd6e6d52bf72fd829d7357b0e801071d39714909
         <message>
             <source>Installation failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["72e8f793f63e84b9f8379f3c79ee339c317144225adef22ac964b3ff20f80796", "contextual:c8083799b5e36c0ffc9b2ccce1ed7a1e8aab424f5de64df211f42b1f66885777"]]</translatorcomment>
+TolkTolk records: [["72e8f793f63e84b9f8379f3c79ee339c317144225adef22ac964b3ff20f80796", "contextual:1b34dbef9dbd457d3f44327049d0edf206d8139ab4ff86c0ec6b8b1331b4a127"]]</translatorcomment>
             <translation>Installation fehlgeschlagen</translation>
         </message>
         <message>
             <source>Removal failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["99d1b40f60883699844951cdcd5d4ae5ca2401388ebe0b616c5656aca512ff45", "contextual:076ec74c896cc362b986eb0d2c66ef517abfbca9b615f78c440e316bdfb3c4e8"]]</translatorcomment>
+TolkTolk records: [["99d1b40f60883699844951cdcd5d4ae5ca2401388ebe0b616c5656aca512ff45", "contextual:6d5b125675535f83749ece997012a88301033083e650162729d29d4e92824d28"]]</translatorcomment>
             <translation>Entfernung fehlgeschlagen</translation>
         </message>
         <message>
@@ -1940,7 +1940,7 @@ TolkTolk records: [["59e3e6cc5b80eec07585229cf19424ff5cc89d838b10180245b518b4c56
         <message>
             <source>Size</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["aedc3f80989a6546962705852b2f4a481dbd1e490760693525c3724bacab3f50", "contextual:1425112909ec66e611021b7cdbd5e29c6cfb46adb5bf4bad47ad96cb84dc7e62"]]</translatorcomment>
+TolkTolk records: [["aedc3f80989a6546962705852b2f4a481dbd1e490760693525c3724bacab3f50", "contextual:a7a06bd4dd2c93642d8ba7250eaa58bbb2da6359e5350460d5827423b3588e7f"]]</translatorcomment>
             <translation>Größe</translation>
         </message>
         <message>
@@ -2729,8 +2729,8 @@ TolkTolk records: [["0d16439549a182fc46ee51549707cb9d66d7f649663ef5d94573e022392
         <message>
             <source>Web Browsers</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d5ff92ee2de518e70eaab65c9718b9ec85ef52c150fd2e663ab44dea07a9dc40", "contextual:3f5da0343d616f4402d8c1abb2c4792db59e3822cff074bb6f3ff859e498ec3f"]]</translatorcomment>
-            <translation>Webbrowser</translation>
+TolkTolk records: [["94b64835e21d7de046049dd88253ab84095269011e1c5bcbb375a84eb63d132b", "contextual:3f5da0343d616f4402d8c1abb2c4792db59e3822cff074bb6f3ff859e498ec3f"]]</translatorcomment>
+            <translation>Webbbrowser</translation>
         </message>
         <message>
             <source>Work</source>
@@ -2927,8 +2927,8 @@ TolkTolk records: [["c2ec0b49f5bf46cb66c556a4cfec1c55606d9e255113917525d9f44bc88
         <message>
             <source>Text Editors</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d8f4ea728eac26b7d38b8eb9ae855f7bd0d8e87924fde52e30d30d8993967b94", "contextual:8bad90bec09ef6d473741c5c1b85065a7ece97a8085d8fa026e91f7be5608c15"]]</translatorcomment>
-            <translation>Texteditor</translation>
+TolkTolk records: [["f73dfdca3d23352ede798ca6c541d101267d261ced7f4fc4fa9f61ce5d0e138f", "contextual:8bad90bec09ef6d473741c5c1b85065a7ece97a8085d8fa026e91f7be5608c15"]]</translatorcomment>
+            <translation type="unfinished">Text Editors</translation>
         </message>
         <message>
             <source>Text Tools</source>
@@ -3137,13 +3137,13 @@ TolkTolk records: [["3aa55273aef4f7a790e116e9a3064b3a9bfda6e8da781cac86a7bb8f116
         <message>
             <source>Installation failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["7c82feaee9fad21a795e11bba6036fcb19457e2b39a38ece1e7e13b983c903a3", "contextual:f26e9229080af7ddb83dba30242b2d0164a65150ae091eeb65cc291db54dbda3"]]</translatorcomment>
+TolkTolk records: [["7c82feaee9fad21a795e11bba6036fcb19457e2b39a38ece1e7e13b983c903a3", "contextual:ab4c23cea172041f2e02f60ea148f64bd17febe095bf73465372e2580ec8fb96"]]</translatorcomment>
             <translation>Installierung fehlgeschlagen</translation>
         </message>
         <message>
             <source>Removal failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["99d1b40f60883699844951cdcd5d4ae5ca2401388ebe0b616c5656aca512ff45", "contextual:0894ec82292ce2e8b10d7547d522be4152dd45d145978858e707c76c57bbbf7b"]]</translatorcomment>
+TolkTolk records: [["99d1b40f60883699844951cdcd5d4ae5ca2401388ebe0b616c5656aca512ff45", "contextual:d6280393f612406f85d7ff8dc2cc311fdf29e912a4fae7ac2b87580484e6b053"]]</translatorcomment>
             <translation>Entfernung fehlgeschlagen</translation>
         </message>
         <message>
@@ -3155,13 +3155,13 @@ TolkTolk records: [["9fa3660e07a0ee932b374591a35b04f5e14564b21456cbb2fd75a77a302
         <message>
             <source>Update failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["3ebe655b380f12cef18e0aa878089c39413a98a7754e9537187c39ca82c04104", "contextual:efd7923ca6cb7a0fe92921ed55f040ca277bb0cfafb99f9a3067b72d9c4c7b14"]]</translatorcomment>
+TolkTolk records: [["3ebe655b380f12cef18e0aa878089c39413a98a7754e9537187c39ca82c04104", "contextual:a3589fa97c8f3eafd3e3447d8de8087eb1647a6f253b448de6abb844e71ee21b"]]</translatorcomment>
             <translation>Aktualisierung fehlgeschlagen</translation>
         </message>
         <message>
             <source>The Flatpak operation failed.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["a1ae1e3038c06dab9cb0ec0b911fdc4c22773c8af25bc70ce220ebca5c991e00", "contextual:4cad5493e6052bbd8d0599f0c417c42137cb2bace262f824e4954aa7f746ea48"]]</translatorcomment>
+TolkTolk records: [["a1ae1e3038c06dab9cb0ec0b911fdc4c22773c8af25bc70ce220ebca5c991e00", "contextual:d6e78567fc360f896e2eb81745360377142d7a116eb1bafa60efcf3bc1028fbd"]]</translatorcomment>
             <translation>Die Flatpak-Aktion ist fehlgeschlagen.</translation>
         </message>
         <message>
@@ -3347,13 +3347,13 @@ TolkTolk records: [["5ccbe964bb630742347ffe171a5ccddf260a8b16bb35a1b39738045f9d1
         <message>
             <source>Outside Nitrux support</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["7848204d8328961a8de76f9236a2e04e4be45b1af2a3d9b3eaac143e1e045461", "contextual:99428c56ae6e62c4600d5b2d0641902849886120632fb0df1dd0402e20bc3853"]]</translatorcomment>
+TolkTolk records: [["7848204d8328961a8de76f9236a2e04e4be45b1af2a3d9b3eaac143e1e045461", "contextual:1a3f1062223bb621ef4d2c5089c98591f5bf5e0cd3e0e12f91049fb2acba1040"]]</translatorcomment>
             <translation>Außerhalb der Nitrux-Unterstützung</translation>
         </message>
         <message>
             <source>Nitrux does not vet or support third-party catalogs or the applications they distribute.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["ad46fb29179c2eb92dd818f1b240045ecec22ab076f65180a8b1154a28fd9877", "contextual:01b3e384c25dc3f6f5d6a5ebace825badd044b14e29d8c997f98665b5ad5fb40"]]</translatorcomment>
+TolkTolk records: [["ad46fb29179c2eb92dd818f1b240045ecec22ab076f65180a8b1154a28fd9877", "contextual:13878a08c41205b944eab9e842e5d61e8bbc56e204f68d1e4121e0ae6b632856"]]</translatorcomment>
             <translation>Nitrux überprüft weder Drittanbieterkataloge noch die von ihnen vertriebenen Anwendungen und bietet auch keinen Support dafür an.</translation>
         </message>
         <message>
@@ -3383,7 +3383,7 @@ TolkTolk records: [["2bd631b4f99b76ca6464e510e83513f5be7c7af3a7ec41ff6e10f2d9823
         <message>
             <source>Update</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["96bf0098166f6c3ee6ba53efd62eef89ed686741de9f9f934ad51cfffe849abe", "contextual:9fae0e50ce1c580a0d0b5261d470882c1ef9d82fbdf6a582f49c49c1dfb82670"]]</translatorcomment>
+TolkTolk records: [["96bf0098166f6c3ee6ba53efd62eef89ed686741de9f9f934ad51cfffe849abe", "contextual:7e50c78d90103272bea3874cab70e99d25323bc45cdeaebd5f44fad146adb3fb"]]</translatorcomment>
             <translation>Aktualisieren</translation>
         </message>
         <message>
@@ -3485,7 +3485,7 @@ TolkTolk records: [["a2e55f1d64799abc5a3bf0c6046433c54d0f08e911e2fec9d9ab817f84d
         <message>
             <source>User</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["80033f8258eb0e27bae769f87dc61600b5336211492d75e13024d59bf87cb2ed", "contextual:2794d5d844256ed83d2a8f999a8531cd2961bdf6ec3cecb5563014e5992e071f"]]</translatorcomment>
+TolkTolk records: [["80033f8258eb0e27bae769f87dc61600b5336211492d75e13024d59bf87cb2ed", "contextual:c420751c5f06ff0768db6eaf583deb250711dfd1358ccf3a6f7849c89e079228"]]</translatorcomment>
             <translation>Benutzer</translation>
         </message>
         <message>
@@ -4577,7 +4577,7 @@ TolkTolk records: [["8226e746f494aa8acfa3a22e49897992287a28d32941ce304c190412aee
         <message>
             <source>Nitrux does not vet or support third-party catalogs or the applications they distribute.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["03dda8618c03b035b709c71632e36fdfba0745742b4b1a24251427296ccd0634", "contextual:92d5d8c14a96f0fe7dc9f52ed1727fa23867e1ad85c59d3db67910055952d3a2"]]</translatorcomment>
+TolkTolk records: [["03dda8618c03b035b709c71632e36fdfba0745742b4b1a24251427296ccd0634", "contextual:efa24c10aa8a6edc02bd43ee05d4f98496f863dcdca220af88c281c547af3d45"]]</translatorcomment>
             <translation>Nitrux überprüft weder Drittanbieterkataloge noch die von ihnen vertriebenen Anwendungen und unterstützt diese auch nicht.</translation>
         </message>
         <message>
@@ -4601,7 +4601,7 @@ TolkTolk records: [["6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f1
         <message>
             <source>User</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["80033f8258eb0e27bae769f87dc61600b5336211492d75e13024d59bf87cb2ed", "contextual:6f80a941edb3568a831c4995db2780e46610b1cddf464c379c9321851ee14cfc"]]</translatorcomment>
+TolkTolk records: [["80033f8258eb0e27bae769f87dc61600b5336211492d75e13024d59bf87cb2ed", "contextual:f4aad1785259f3b9cc58714d4af5964827abf6d97cd4255bb7dbf70208a5b4dd"]]</translatorcomment>
             <translation>Benutzer</translation>
         </message>
         <message>
@@ -4766,307 +4766,307 @@ TolkTolk records: [["39cfcb3766111fc947290298e61b55dcac5f62272922055b382f1846428
         <message>
             <source>Add Flatpak Remote</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["abb53638292edf14e8e023d49731a0a72458e5093cb2f641cc5bd5b30813deb5", "contextual:f6016ed9fd627bb3fca9294be33fc5021d6db017cb61081801db1c19e1d051e7"]]</translatorcomment>
+TolkTolk records: [["abb53638292edf14e8e023d49731a0a72458e5093cb2f641cc5bd5b30813deb5", "contextual:d0a8cd30235e074db5efc1267ad212e403d8c1cb8ad981dd6a85ea33bd6ddde3"]]</translatorcomment>
             <translation>Flatpak-Remote hinzufügen</translation>
         </message>
         <message>
             <source>Install Flatpak</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["353db56e01c96111fbb54cc1d0510abbd60a9927036ac15cd090c062d3cca8de", "contextual:f6016ed9fd627bb3fca9294be33fc5021d6db017cb61081801db1c19e1d051e7"]]</translatorcomment>
+TolkTolk records: [["353db56e01c96111fbb54cc1d0510abbd60a9927036ac15cd090c062d3cca8de", "contextual:d0a8cd30235e074db5efc1267ad212e403d8c1cb8ad981dd6a85ea33bd6ddde3"]]</translatorcomment>
             <translation>Flatpak installieren</translation>
         </message>
         <message>
             <source>This remote is already configured.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["a4191e2c686c485d4f5c597662764d441ddd548668fb02b70cf6804b241830b4", "contextual:6f0032213fa06e90d009ac77d1ce84e13a5ed61d06d1afee97fce0ffef6df3c9"]]</translatorcomment>
+TolkTolk records: [["a4191e2c686c485d4f5c597662764d441ddd548668fb02b70cf6804b241830b4", "contextual:82b9dfb6df5d62024abbf0963e3fda0e5e75ce1c75ef1a6f5986fc4c46a22132"]]</translatorcomment>
             <translation>Dieser Remote-Server ist bereits konfiguriert.</translation>
         </message>
         <message>
             <source>Remote added.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["7108a81dba09cf1fc947442e353fecfe9a5da725d43d1e24d579f9752b47b6f9", "contextual:6f0032213fa06e90d009ac77d1ce84e13a5ed61d06d1afee97fce0ffef6df3c9"]]</translatorcomment>
+TolkTolk records: [["7108a81dba09cf1fc947442e353fecfe9a5da725d43d1e24d579f9752b47b6f9", "contextual:82b9dfb6df5d62024abbf0963e3fda0e5e75ce1c75ef1a6f5986fc4c46a22132"]]</translatorcomment>
             <translation>Remote hinzugefügt.</translation>
         </message>
         <message>
             <source>%1 was installed.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["5138e242e1dc1ea6ea3904d6c516b8d5af202f9207d67feb517378548a0dc9cc", "contextual:c5c327230a0b70c7b2f4c6091804fd0f98d8299e57f0ed5908707e60b71af84c"]]</translatorcomment>
+TolkTolk records: [["5138e242e1dc1ea6ea3904d6c516b8d5af202f9207d67feb517378548a0dc9cc", "contextual:dbdec2ff1cc28b5816ecc09b4ac6ac0935ba0276000d88a78580607818bf66e2"]]</translatorcomment>
             <translation>„%1 wurde installiert.“}</translation>
         </message>
         <message>
             <source>View Remote</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["afb630cafbc36ceedc6d392c2e8730f29865708e86e99501741526ad69be2d15", "contextual:62a92a290e05ff47c91f4599bea491adb08a58f485012b88e4ea228f3ad21c2b"]]</translatorcomment>
+TolkTolk records: [["afb630cafbc36ceedc6d392c2e8730f29865708e86e99501741526ad69be2d15", "contextual:43a7c8baaed0f003996702e373b145ad29ad4f60c66fd01990545d66afb6781d"]]</translatorcomment>
             <translation>Weitersehen auf Remotestandort</translation>
         </message>
         <message>
             <source>View in Manage Flatpaks</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b7306bbe6dcd2f314ffaed28da6fa76a5731d886590b6c2fd6d0e17bd09ad9fa", "contextual:62a92a290e05ff47c91f4599bea491adb08a58f485012b88e4ea228f3ad21c2b"]]</translatorcomment>
+TolkTolk records: [["b7306bbe6dcd2f314ffaed28da6fa76a5731d886590b6c2fd6d0e17bd09ad9fa", "contextual:43a7c8baaed0f003996702e373b145ad29ad4f60c66fd01990545d66afb6781d"]]</translatorcomment>
             <translation>In Manage Flatpaks anzeigen</translation>
         </message>
         <message>
             <source>Adding…</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["e6accf00b7dad9a9a4581e18fad4a02ea98a87efc74d779c4249f94b144d823b", "contextual:d20d4c7ef632758213622f9c96a7a5738782dd66b5638d8233cd0a7180481a1f"]]</translatorcomment>
+TolkTolk records: [["e6accf00b7dad9a9a4581e18fad4a02ea98a87efc74d779c4249f94b144d823b", "contextual:6cee4e64551612af44eb9ab9ba3c6945d2f3b014fabdb81dac4ee262f3091d88"]]</translatorcomment>
             <translation>Hinzufügen…</translation>
         </message>
         <message>
             <source>Installing…</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["fbab276e13ff1abb686ac0ef472339cca05eb58c8c3fd9cfb415931667beea39", "contextual:d20d4c7ef632758213622f9c96a7a5738782dd66b5638d8233cd0a7180481a1f"]]</translatorcomment>
+TolkTolk records: [["fbab276e13ff1abb686ac0ef472339cca05eb58c8c3fd9cfb415931667beea39", "contextual:6cee4e64551612af44eb9ab9ba3c6945d2f3b014fabdb81dac4ee262f3091d88"]]</translatorcomment>
             <translation>Installierend…</translation>
         </message>
         <message>
             <source>Add Remote</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["11354ee9aa70cac6773b887719a67010e06fd25eed4e2d0f656bce99151afe3e", "contextual:e4a60280a25c3ee1ef9ddc431b6d9e37f9b80df1899d63c0cb0d5d2aa2ccca43"]]</translatorcomment>
+TolkTolk records: [["11354ee9aa70cac6773b887719a67010e06fd25eed4e2d0f656bce99151afe3e", "contextual:96bf03d9423ec3eb676ba7d5c9f10f434c5e3ad0078677913f08caacb0f353d0"]]</translatorcomment>
             <translation>Fernen Eintrag hinzufügen</translation>
         </message>
         <message>
             <source>Install</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["f5680425f4b5599ea1951f325cf4950a7d0d9d1980d1d13b1f9b7d1d01401cc8", "contextual:12f860c4594207a7482d02a2ab9c7353f6970f934f57c8aea67c8587a4841022"]]</translatorcomment>
+TolkTolk records: [["f5680425f4b5599ea1951f325cf4950a7d0d9d1980d1d13b1f9b7d1d01401cc8", "contextual:2b99d669d86b2492c683b5f3e6ca55521d53334903bc9ab3f0382b281f4de428"]]</translatorcomment>
             <translation>Installieren</translation>
         </message>
         <message>
             <source>Cancel</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["f7ff1178af202f6ffb67b9572c3fcf88059d030657e6e07447123f4e48c78e50", "contextual:639c83f49dd16df7935699e0674d7fcfb4b6dfb6f2889c7fd1210e1a1ddd366b"]]</translatorcomment>
-            <translation>Abbrechen</translation>
+TolkTolk records: [["81a5f66b729680fe1ace31e8473fa64b9198cf5cb730edfa9cdf730cc8789c31", "contextual:381a0ece9ac6a096db22630fab612c2a7b48f134899634ff886691ee24dc091d"]]</translatorcomment>
+            <translation>Stornieren</translation>
         </message>
         <message>
             <source>Close</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b808f6e97075772fe36de2ee4ea0eb310550f84baa9ea8aa88314f21e467616d", "contextual:639c83f49dd16df7935699e0674d7fcfb4b6dfb6f2889c7fd1210e1a1ddd366b"]]</translatorcomment>
+TolkTolk records: [["b808f6e97075772fe36de2ee4ea0eb310550f84baa9ea8aa88314f21e467616d", "contextual:381a0ece9ac6a096db22630fab612c2a7b48f134899634ff886691ee24dc091d"]]</translatorcomment>
             <translation>Schließen</translation>
         </message>
         <message>
             <source>Add for the current user • %1</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8f2da84bd8f37ea26a3267bba33ff18adcb3addfe764c3f647dadbd6c020e5d1", "contextual:81063029df5f2747ec9b6034884083ab830b21bbcad13aae869b7836b1f118d5"]]</translatorcomment>
+TolkTolk records: [["8f2da84bd8f37ea26a3267bba33ff18adcb3addfe764c3f647dadbd6c020e5d1", "contextual:e0f3103765ac1e1fd72da4b7e49e6d90718ca96540ebd3590591cb9738c8fa88"]]</translatorcomment>
             <translation>Fügen Sie für den aktuellen Benutzer hinzu • %1</translation>
         </message>
         <message>
             <source>Install for the current user • %1</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["e43c61805a7bcc14ee60e0399a2cdf20d35f5cc7fe791ba7829e60843fb16440", "contextual:b6a9aa966324304c692a433e183f8b702a51fd96b39318b92fe750475fd0e498"]]</translatorcomment>
+TolkTolk records: [["e43c61805a7bcc14ee60e0399a2cdf20d35f5cc7fe791ba7829e60843fb16440", "contextual:d6078c67549f3bd62732cf42585f5c9671e3c1e0ea1ef7276cc2044835254163"]]</translatorcomment>
             <translation>Für den aktuellen Benutzer installieren • %1</translation>
         </message>
         <message>
             <source>Remote that Flatpak may add</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8641f6487769303cd9b74f868f1abd8b4a09f9252610b1c370c44d4b7605017d", "contextual:afeb3f206b99667371c53f7a6589e48b577334fef5fc3f50ce9a24b137091a1f"]]</translatorcomment>
+TolkTolk records: [["8641f6487769303cd9b74f868f1abd8b4a09f9252610b1c370c44d4b7605017d", "contextual:0510caaddf2d00b23f02493b4051d119aab9e27f109f769525ff6281210cc6b3"]]</translatorcomment>
             <translation>Remote, die Flatpak hinzufügen kann</translation>
         </message>
         <message>
             <source>Remote</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["ffa98e02f7ce33fc935f02b3b668f6ad57661814dade5f41453fbee2b70cdd95", "contextual:afeb3f206b99667371c53f7a6589e48b577334fef5fc3f50ce9a24b137091a1f"]]</translatorcomment>
+TolkTolk records: [["ffa98e02f7ce33fc935f02b3b668f6ad57661814dade5f41453fbee2b70cdd95", "contextual:0510caaddf2d00b23f02493b4051d119aab9e27f109f769525ff6281210cc6b3"]]</translatorcomment>
             <translation>Remote</translation>
         </message>
         <message>
             <source>Runtime remote that Flatpak may add</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["44ebdc2e8057de75f50d4832453d70963bba3e8abac42f68add2e2c6b711c769", "contextual:d3dd589aadc5af6bff72d89ed14609a762e6ca428228a68829a55afe63c00772"]]</translatorcomment>
+TolkTolk records: [["44ebdc2e8057de75f50d4832453d70963bba3e8abac42f68add2e2c6b711c769", "contextual:5ee93efe4e2f3bef8a1c20bafc330ecff2f736bebdb0f5b1c447f14948b81c94"]]</translatorcomment>
             <translation>Eine Laufzeitumgebung, die Flatpak hinzufügen kann</translation>
         </message>
         <message>
             <source>Outside Nitrux support</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["7848204d8328961a8de76f9236a2e04e4be45b1af2a3d9b3eaac143e1e045461", "contextual:40719adf74c738cd5d6c5c12bd723271e52a0f29110e91354d9d285e15fa5cf2"]]</translatorcomment>
+TolkTolk records: [["7848204d8328961a8de76f9236a2e04e4be45b1af2a3d9b3eaac143e1e045461", "contextual:598e4fc15397b7692bcd73e8007267f9682de980a00a69468f78a9cd23931671"]]</translatorcomment>
             <translation>Außerhalb der Nitrux-Unterstützung</translation>
         </message>
         <message>
             <source>Nitrux does not vet or support third-party remotes or their applications.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["f57f1536bd1b24f97c9387719aa27e2ff4cbb5dea7bb12352e36f2efd1537c17", "contextual:eeb83b0d891443e3c49a90b4e3e96b13fafdc585d8f4b44511266ee9f677226a"]]</translatorcomment>
+TolkTolk records: [["f57f1536bd1b24f97c9387719aa27e2ff4cbb5dea7bb12352e36f2efd1537c17", "contextual:7ddce98b7bfec3e84b3d25ca8ac6219f7b2d37f50271b674c894c7aef589da7a"]]</translatorcomment>
             <translation>Nitrux überprüft weder Drittanbieter-Remote-Verbindungen noch deren Anwendungen und bietet auch keine Unterstützung dafür an.</translation>
         </message>
         <message>
             <source>Adding remote…</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["2fe0f4197ea42287b4ef4a939a89fe31c38d42e6ad437e9a38812f89f41e0b4e", "contextual:ba83bbb8941bb5188d151c8da9026064aae17b5af291e5ebb336138d567f1109"]]</translatorcomment>
+TolkTolk records: [["2fe0f4197ea42287b4ef4a939a89fe31c38d42e6ad437e9a38812f89f41e0b4e", "contextual:9c907eebd0fc9156f317ac29aca1d6b5905a5c10df2790cc335de3823821ceee"]]</translatorcomment>
             <translation>Fügt eine entfernte Anwendung hinzu…</translation>
         </message>
         <message>
             <source>Installing… %1%</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b465a6f7dcc9f59c4ddd0bb90ae8491fb559affb201b6881c92186ce4eb06c40", "contextual:42786f709d75b769b49f33b9b66d487843593d80ea164de92a8e32eeb5992b31"]]</translatorcomment>
+TolkTolk records: [["b465a6f7dcc9f59c4ddd0bb90ae8491fb559affb201b6881c92186ce4eb06c40", "contextual:bb2591cebb2d8bd2e8290c876ef4758678a3f317628a63783b3dc90212df5249"]]</translatorcomment>
             <translation>Installierend… %1%</translation>
         </message>
         <message>
             <source>Toggle Sidebar</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["0927b85d03318d7ad7edbb09b136e24c2b365bb9760c1f98922bdf8fb9a954da", "contextual:ad2dd56a76a6f2b2880c8e80b8b2a09c7b7f2198e6872910fdee021db118c486"]]</translatorcomment>
+TolkTolk records: [["0927b85d03318d7ad7edbb09b136e24c2b365bb9760c1f98922bdf8fb9a954da", "contextual:13b927f878e94c424d8d36ff39aa4e7f2516796f7b48d915da7895c0a5a3450a"]]</translatorcomment>
             <translation>Seitenleiste ein-/ausblenden</translation>
         </message>
         <message>
             <source>Toggle navigation</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8c7f684cdf8c70a373e67a916c275f7107379a4f1feb1fba67a3174ef4af1e42", "contextual:f5f7dde6615197cfa551f920c9138bf1e551eb9385060d115e2a657d6d92ae03"]]</translatorcomment>
+TolkTolk records: [["8c7f684cdf8c70a373e67a916c275f7107379a4f1feb1fba67a3174ef4af1e42", "contextual:3f20d5c4912398518f2681f91d916d7208d4395425845ce251de7b18dfee906e"]]</translatorcomment>
             <translation>Navigationsmenü ein-/ausblenden</translation>
         </message>
         <message>
             <source>Back</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["548611ce58f71a173404d9cfc99816457f97ad25b814310374f5c3f096546ee8", "contextual:4705143f6202aab6d1c6dca5a94da099ed985ef7226ca1b85b46e98d5d854559"]]</translatorcomment>
+TolkTolk records: [["548611ce58f71a173404d9cfc99816457f97ad25b814310374f5c3f096546ee8", "contextual:1244b0a468d789db5d321cfdfc3f21f8d120877f235a9d9f89708bf694cd233c"]]</translatorcomment>
             <translation>Zurück</translation>
         </message>
         <message>
             <source>All Remotes</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["57a2448b57443651805f7c2f66d45a09d1f85631bc2e59e304b6c1bc10eeee8d", "contextual:a11edc1352cc80399545b4215a3ac077d87ab2f8b82e9229ac969638af76d991"]]</translatorcomment>
+TolkTolk records: [["57a2448b57443651805f7c2f66d45a09d1f85631bc2e59e304b6c1bc10eeee8d", "contextual:5a2704ccaedf691488835b0acd4d61f41b4a731c0ff7e6c21961b2b2f190437c"]]</translatorcomment>
             <translation>Alle Remote-Verbindungen</translation>
         </message>
         <message>
             <source>All Categories</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["5ed9ab4be78fc8941fd7fc690350395bac1b56003218a504bc195f8b1ffbd398", "contextual:261d139a1c46f0463ee5172166a6f79155b9f39762c12e0fb1b4d816073a005b"]]</translatorcomment>
+TolkTolk records: [["5ed9ab4be78fc8941fd7fc690350395bac1b56003218a504bc195f8b1ffbd398", "contextual:1866bd8eed22069e899ac2893ea43a33278316f945c22b6c656db59ad80e1b70"]]</translatorcomment>
             <translation>Alle Kategorien</translation>
         </message>
         <message>
             <source>Search %1...</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["9e42928a1e4b6edfe67236b5b4b63d3bb46278fbeab8b977096a3379ff44157a", "contextual:ffc907b8ad05ce0bf4bfa14747c751a965331a7da9fc59221a4673017ed8f548"]]</translatorcomment>
+TolkTolk records: [["9e42928a1e4b6edfe67236b5b4b63d3bb46278fbeab8b977096a3379ff44157a", "contextual:9984c6863ed32fed8ee6ca61feac33efa3ae8089c7f7597d451f74cf1ec3f7a9"]]</translatorcomment>
             <translation>Suchen Sie nach %1...</translation>
         </message>
         <message>
             <source>Sort Installed Flatpaks</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8ebc1454742faf05fcdcc1b2f732c5277e5a7f7c378562ab63524de2e32dbacb", "contextual:cedd349d5df06ef959ac9faa8efb110fff50a7b2ec963007155cb32bc94a75c7"]]</translatorcomment>
+TolkTolk records: [["8ebc1454742faf05fcdcc1b2f732c5277e5a7f7c378562ab63524de2e32dbacb", "contextual:b415b68cc67405360cde7baa5364479867d0997b5017ada7ddd51ee3e52bcb6b"]]</translatorcomment>
             <translation>Installierte Flatpaks sortieren</translation>
         </message>
         <message>
             <source>Name</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50", "contextual:43311e4612ad83025ea84d0adc8cd606d9a757a0d5c74d19ac9ae4b43f95e66a"]]</translatorcomment>
+TolkTolk records: [["dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50", "contextual:cc1294e7bc84a3fc79dd181d3bfd4263cb723acee0c4127df740c3f6c3cdbe7f"]]</translatorcomment>
             <translation>Name</translation>
         </message>
         <message>
             <source>Size</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["aedc3f80989a6546962705852b2f4a481dbd1e490760693525c3724bacab3f50", "contextual:d38215c700b1b72ef705fa93d02f2a7af17809b15cc6d8720a751ca4a6b836e2"]]</translatorcomment>
+TolkTolk records: [["aedc3f80989a6546962705852b2f4a481dbd1e490760693525c3724bacab3f50", "contextual:7fb7d35d54657f96f7b678ce72cad10c1f62aadf56c9d9326eab658efdaa13ae"]]</translatorcomment>
             <translation>Größe</translation>
         </message>
         <message>
             <source>Settings</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["f5750a5d7231e1f74f898c956d7d29749a7a893174ef81349d42dd785dcac7a1", "contextual:e5cd606483692cd5cbc69a66f6627499f9cbc92797f2dfd990a0e7042f9cf883"]]</translatorcomment>
+TolkTolk records: [["f5750a5d7231e1f74f898c956d7d29749a7a893174ef81349d42dd785dcac7a1", "contextual:03d9a991208c77f170c139bb86373c09cb5c26e7a78aff1dbd5281d22382ccde"]]</translatorcomment>
             <translation>Einstellungen</translation>
         </message>
         <message>
             <source>About</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["32b332a3e90d33f2251bc0bf673e4427bd4a2457f735097314a004e687b4f392", "contextual:b7fcc80103a4bbeeda5ccb2af683f32c9af9ec796e1a029718f699d5793405d7"]]</translatorcomment>
+TolkTolk records: [["32b332a3e90d33f2251bc0bf673e4427bd4a2457f735097314a004e687b4f392", "contextual:115ce7144bb3163055ef626f5d16c63e8338ce178f9db18810764584033f097b"]]</translatorcomment>
             <translation>Über</translation>
         </message>
         <message>
             <source>Loading catalog…</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["5fad58ce0cb7df98e387df1cf23822e32a41b80c273f4ef340e96fb673af9e7d", "contextual:2da7777a0b60c23063df4fad20b8a2247db435f56259fcb00d02164fac8a9454"]]</translatorcomment>
+TolkTolk records: [["5fad58ce0cb7df98e387df1cf23822e32a41b80c273f4ef340e96fb673af9e7d", "contextual:7202794a679a85fdc8cf6914ba8b923b9a55fe8276df066c64affb834c4a4392"]]</translatorcomment>
             <translation>Katalog lädt sich gerade auf…</translation>
         </message>
         <message>
             <source>This catalog contains no applications for this architecture.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["999d6af2db926c6f6c6f72f52ea22b3ca22868cf1a53eb63118c1fd1aaba8a19", "contextual:77dcd5e9be2467fb2be16ff147159fa783b957e2293b878fe7f1d29c01b171b9"]]</translatorcomment>
+TolkTolk records: [["999d6af2db926c6f6c6f72f52ea22b3ca22868cf1a53eb63118c1fd1aaba8a19", "contextual:a62f03733559bc39a21a0e14129b0d8e37eb69046f940e5e9a24576e9e4f8c0f"]]</translatorcomment>
             <translation>Dieser Katalog enthält keine Anwendungen für diese Architektur.</translation>
         </message>
         <message>
             <source>Installation failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["72e8f793f63e84b9f8379f3c79ee339c317144225adef22ac964b3ff20f80796", "contextual:db2130b3fdc7db38acb4e643d329327fc694c13756141f9453b00f39a8562767"]]</translatorcomment>
+TolkTolk records: [["72e8f793f63e84b9f8379f3c79ee339c317144225adef22ac964b3ff20f80796", "contextual:cf88f562ec53ce2ae64ef39465a92d1b6ea9d2b891daa6c81832a4a2b6556741"]]</translatorcomment>
             <translation>Installation fehlgeschlagen</translation>
         </message>
         <message>
             <source>Removal failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["99d1b40f60883699844951cdcd5d4ae5ca2401388ebe0b616c5656aca512ff45", "contextual:e0faa22ac6541815f175fe8aaf4194f60358ca86e5a2753cf92c38b2e61cb5e4"]]</translatorcomment>
+TolkTolk records: [["99d1b40f60883699844951cdcd5d4ae5ca2401388ebe0b616c5656aca512ff45", "contextual:ed94619a177f0c57ba66638ee4de18e240ae67ccdb04b96b8cabfb5e1779578c"]]</translatorcomment>
             <translation>Entfernung fehlgeschlagen</translation>
         </message>
         <message>
             <source>Update failed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["3ebe655b380f12cef18e0aa878089c39413a98a7754e9537187c39ca82c04104", "contextual:7db94033d1d9b99fd0e8c9a9d69f4a3e23129d608896b7e702af85b1797e0146"]]</translatorcomment>
+TolkTolk records: [["3ebe655b380f12cef18e0aa878089c39413a98a7754e9537187c39ca82c04104", "contextual:f24fd07c58487c8efb079f169972404053abffcf4b68438e07f66276a8abc79d"]]</translatorcomment>
             <translation>Aktualisierung fehlgeschlagen</translation>
         </message>
         <message>
             <source>The Flatpak operation failed.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["aede2215c36d13a2879acd8e2318459415afcde5f83cd4478857eed0e4fee2b0", "contextual:45699086927859260ad924ef9f3254820161c0266002625c20a4b89e719d550c"]]</translatorcomment>
-            <translation>Die Flatpak-Operation ist fehlgeschlagen.</translation>
+TolkTolk records: [["a1ae1e3038c06dab9cb0ec0b911fdc4c22773c8af25bc70ce220ebca5c991e00", "contextual:362271b715b6d9fa96a2ca43bf7ae5bc2125ed7afee852d6eb77fe585c7efd46"]]</translatorcomment>
+            <translation>Die Flatpak-Aktion ist fehlgeschlagen.</translation>
         </message>
         <message>
             <source>Browse applications from third-party Flatpak remotes.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["00b17fd898a3bb1e8203ee7d559186e52be5e5dc8fea161e2e7154496a6eab5a", "contextual:2429b578f3e7ac8ddfa1f3e99591629ada060dec17c025d2b2600303c50f4c2e"]]</translatorcomment>
+TolkTolk records: [["00b17fd898a3bb1e8203ee7d559186e52be5e5dc8fea161e2e7154496a6eab5a", "contextual:10cc93a5729f38527840a4db0553fe3d21fd60d81937cccf8796c8161f8a9d33"]]</translatorcomment>
             <translation>Anwendungen von Drittanbieter-Flatpak-Remotestellen auswählen.</translation>
         </message>
         <message>
             <source>Nitrux does not vet or support third-party catalogs or the applications they distribute.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["ad46fb29179c2eb92dd818f1b240045ecec22ab076f65180a8b1154a28fd9877", "contextual:382be10cfd9e8e73703c683e559966ff3f9de5391e696207e0c694dab873aa28"]]</translatorcomment>
+TolkTolk records: [["ad46fb29179c2eb92dd818f1b240045ecec22ab076f65180a8b1154a28fd9877", "contextual:92fbfb4b54cd383810dc78510e32966e821fc7695fee938a64719933b7c2a72b"]]</translatorcomment>
             <translation>Nitrux überprüft weder Drittanbieterkataloge noch die von ihnen vertriebenen Anwendungen und bietet auch keinen Support dafür an.</translation>
         </message>
         <message>
             <source>Available Applications (%1)</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d1217e3bebebdf22cfa155f5b3ea1bfd29e647d9fab416ecc7e792e159c2cdc4", "contextual:3bdd56bf1146c464effaf3b4f2e5a64c3e5aeaa5866cf9ececca69f4bb839a21"]]</translatorcomment>
+TolkTolk records: [["d1217e3bebebdf22cfa155f5b3ea1bfd29e647d9fab416ecc7e792e159c2cdc4", "contextual:1d198c1b3aaa6ef579288fd78a860b42a8b115b4ad3ccd7bf1cd0e3e936c4e1a"]]</translatorcomment>
             <translation>Verfügbare Anwendungen (%1)}</translation>
         </message>
         <message>
             <source>Added Remotes (%1)</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["2e84b75711842e1ecb1aff07a7e5062fb655595db31c794e6a2b0deb977d2b51", "contextual:52005198038a195dc5924c22286f92f236df74f2e4a386937fe99762a1a6e555"]]</translatorcomment>
+TolkTolk records: [["2e84b75711842e1ecb1aff07a7e5062fb655595db31c794e6a2b0deb977d2b51", "contextual:bdaff6dcdfa57d37cf9bcbd2666a89d032a540eb573a7003e09cb36450774c3c"]]</translatorcomment>
             <translation>Hinzugefügte Remoten (%1)</translation>
         </message>
         <message>
             <source>No Other Remotes</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["7263753988260e3d792763c6666d5f3cf7bae53953ad2529c5e98bb279025ad4", "contextual:04e55afb90dcdac8dccb5908952756dbecf39dff496779d1812ec08dc2e5caba"]]</translatorcomment>
+TolkTolk records: [["7263753988260e3d792763c6666d5f3cf7bae53953ad2529c5e98bb279025ad4", "contextual:d4e97944875141985569203b4095c54f9ad8c67a1b6072be45910886ce4f83ac"]]</translatorcomment>
             <translation>Keine weiteren Remoten verfügbar</translation>
         </message>
         <message>
             <source>Open a .flatpakrepo file to add a Flatpak catalog.</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["a195a1b9532c2a495970a4358e15ccec9f3529e25c8934a0381a8f4fc4be795b", "contextual:f4299f46a80d43f20d57526073b9189089229ec3917a40842fe29f117feb16e7"]]</translatorcomment>
+TolkTolk records: [["a195a1b9532c2a495970a4358e15ccec9f3529e25c8934a0381a8f4fc4be795b", "contextual:4de00a11e452652a3fb22046ce0fe354d0d3d6317cb38c0d09019e538f943a2b"]]</translatorcomment>
             <translation>Öffnen Sie eine .flatpakrepo-Datei, um einen Flatpak-Katalog hinzuzufügen.</translation>
         </message>
         <message>
             <source>%1 • %2</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:0795b70f192c456430d0ae0cd77a322be6d7c0c09ba6ef5ced0afeaa8473e468"]]</translatorcomment>
+TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:d43359f7c2cae36918f51f6bafd5aeb1ad968426204f14aa57b8dfe5d8cb4f36"]]</translatorcomment>
             <translation>%1 • %2</translation>
         </message>
         <message>
             <source>System</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f196f1a", "contextual:f953cfc3e6334de5370bcec45891608c1c2442870b1b5e38767925f85cecf57a"]]</translatorcomment>
+TolkTolk records: [["6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f196f1a", "contextual:33c4d7b1b99a4d4303a8c42450311c7c7dce7c42c20296b0c8d6665293ba1048"]]</translatorcomment>
             <translation>System</translation>
         </message>
         <message>
             <source>User</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["80033f8258eb0e27bae769f87dc61600b5336211492d75e13024d59bf87cb2ed", "contextual:3c52ff6e7d830d0bc6cbcf6d11af5d7aba5ceabb3b00186958cb03faa9c09310"]]</translatorcomment>
+TolkTolk records: [["80033f8258eb0e27bae769f87dc61600b5336211492d75e13024d59bf87cb2ed", "contextual:2d1d88bc8d21d6c3601642eb51e2d2d21766bd91bd5c5ce6cfe1533067002fa5"]]</translatorcomment>
             <translation>Benutzer</translation>
         </message>
         <message>
             <source>Update</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["96bf0098166f6c3ee6ba53efd62eef89ed686741de9f9f934ad51cfffe849abe", "contextual:122d15f46397216212838d6fb30aeeb1a27e20d2dbbb5cffe10337697f805ae9"]]</translatorcomment>
+TolkTolk records: [["96bf0098166f6c3ee6ba53efd62eef89ed686741de9f9f934ad51cfffe849abe", "contextual:868e1fdaa244c272f190b0fed1badecfc62efe878185ed78d9b9cb2c3405d5e3"]]</translatorcomment>
             <translation>Aktualisieren</translation>
         </message>
         <message>
             <source>Remove</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["3828375a2d45384bdec08982937014b61da700bb3503ecb859b8f97398f8c198", "contextual:67095a696c86c63a8cec54e9e9f14495c3ffde58a69f5a8e612ba2163055e1be"]]</translatorcomment>
+TolkTolk records: [["3828375a2d45384bdec08982937014b61da700bb3503ecb859b8f97398f8c198", "contextual:77dbb01dda1429186fc3f5b775addc7e60c004b3b363889ed384faba6838174f"]]</translatorcomment>
             <translation>Entfernen</translation>
         </message>
         <message>
             <source>Installed</source>
             <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["ec9a9b00098ea5e890442e26dac5b1cee0511878b66f273b6374172f1f76d796", "contextual:0f606069c899bc41d9bb3eac52f484dab0baedcbfe33ea15ae614346b81e75d6"]]</translatorcomment>
+TolkTolk records: [["ec9a9b00098ea5e890442e26dac5b1cee0511878b66f273b6374172f1f76d796", "contextual:15c046748a416d39dba2d41551e369025fa8f13aa934eea22db053ce846ff0ae"]]</translatorcomment>
             <translation>Installiert</translation>
         </message>
     </context>

@@ -373,6 +373,8 @@ Maui.ApplicationWindow {
     }
 
     Component.onCompleted: {
+        if (openDistroboxView)
+            root.applySection(2)
         if (openedFlatpakRef.identifier || openedFlatpakRef.error)
             refDialog.showReference(openedFlatpakRef)
         appHub.flatpakSortMode = settings.flatpakSortMode
