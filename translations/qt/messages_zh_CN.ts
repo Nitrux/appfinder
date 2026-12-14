@@ -4485,12 +4485,6 @@ TolkTolk records: [["d4743efb124c5c38d5b91815243cd50f46b66b02dd9ff342cc628837240
             <translation>常规设置</translation>
         </message>
         <message>
-            <source>Configure how AppFinder starts and reports operations.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["27704cbd421d5dada9d340d19da4dcb6534a2a9a9aa0bce1ff471cab78b60e87", "contextual:ce06c935f470e5a103d4360407565a623b8495f2eedb8926aed001efdca62a1a"]]</translatorcomment>
-            <translation>配置AppFinder的启动方式及操作报告功能。</translation>
-        </message>
-        <message>
             <source>Refresh NX AppHub and personal bundles on startup</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["543fe606c52e80a1cf79b1697934699f6f5ff1376e748fc3c84e6222d751c195", "contextual:9a6415ab0d48ae65a60a699611264f22be04b44b26744827ecf9e3301232ec4f"]]</translatorcomment>
@@ -4521,12 +4515,6 @@ TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb538928
             <translation>Flathub</translation>
         </message>
         <message>
-            <source>Choose the first view shown in the Flathub catalog.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["3a925fc6315c38ebc9b31bf1e18a62a95b1d2e0a464b56e66b3e02e3d6a30918", "contextual:cc87aaf1421f2b4185a71790afd9c3876fe688f7c9419b74f7146ddc249bb9b0"]]</translatorcomment>
-            <translation>选择在Flathub目录中显示的第一个视图。</translation>
-        </message>
-        <message>
             <source>Start in Installed view</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["1630cbfd5cb90dc9358007694978c3a74069be83fbd32cec5f8694dc71a462fd", "contextual:76f83ba077a128637ee81ad06ad3cb0996c307eb880b026cfe4c41f06242ba0b"]]</translatorcomment>
@@ -4543,12 +4531,6 @@ TolkTolk records: [["df3afbe7f61c12955304dae9d9a5e592c5f62f0a62e3b12c17f824e8e6b
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["b0882abd5268a38d3b90e6a16b0297fb9de0d1c46d31b2b808fcc171f05ffc48", "contextual:34e08b81c90c0e0d3240aa7e70efc9fbcce255b3945a937b78cbc5a7ae028985"]]</translatorcomment>
             <translation>第三方目录</translation>
-        </message>
-        <message>
-            <source>View added Flatpak remotes and choose whether to show them in the sidebar.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["92f04682ba24cb4e38d173354d5c9481c501356b2a3f6b2edce132d88145debb", "contextual:3958c68434b80a942b5ece94ce94483c5b5039434d6bc347aaea6e913e5439b4"]]</translatorcomment>
-            <translation>查看添加的Flatpak远程资源，并选择是否在侧边栏中显示它们。</translation>
         </message>
         <message>
             <source>Other Remotes</source>

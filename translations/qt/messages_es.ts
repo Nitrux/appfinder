@@ -4199,12 +4199,6 @@ TolkTolk records: [["782b3ddc9d31309a754e412a32ab88d81c0169b28e85fb8d5278f604955
             <translation>Generalidades</translation>
         </message>
         <message>
-            <source>Configure how AppFinder starts and reports operations.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["14de2a4fa864048026f1f6e18320898fd7c423d4ce9d111639e8991fe5815737", "contextual:07378049a1eb2cb820cf873b13fc05e3a8a30104151ad697715d2431f2997103"]]</translatorcomment>
-            <translation>Configurar cómo AppFinder se inicia y notifica las operaciones.</translation>
-        </message>
-        <message>
             <source>Refresh NX AppHub and personal bundles on startup</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["41a97baa7de0f187a5e07058a7619c049d6bba941774a302219ac5e37ba51b51", "contextual:be181081e35a012e008dda1e75ad80ba1c38979ed705d67e8ebfe3ee7db7cec9"]]</translatorcomment>
@@ -4233,12 +4227,6 @@ TolkTolk records: [["e26df279cef19bab5ea5fa710e51064b44238ca1e03fc5f69b8c276200b
             <translation>Flathub</translation>
         </message>
         <message>
-            <source>Choose the first view shown in the Flathub catalog.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["3f979b72005745aa8fbfea64d1ac746101353ded53a57682c3b2697f7892e1d7", "contextual:9b826eeb338de450c453ab3ededaa549061114c421b6aedf9738acf08a017037"]]</translatorcomment>
-            <translation>Elegir la primera vista que se muestra en el catálogo de Flathub.</translation>
-        </message>
-        <message>
             <source>Start in Installed view</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["3e8431e7b2b308649379156b9ad4c8eb8d601c6c6539ef5e6563397d2dcd4bb4", "contextual:476ccb44205d8ad77f9f83385cb1dc376ce702af5554405432764d1fef7c9d35"]]</translatorcomment>
@@ -4255,12 +4243,6 @@ TolkTolk records: [["ba581c977783553108175b4c6a6940415fc767d29ad286a0d8412f6d6bc
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["535e7570c6bf5eb6f454165055b98f597d787c8429e79eecd7e3f3c48983fde2", "contextual:4efaceb47e779935d362b88c6a0b1763f83808ccfc58b039f3abb32f84a92caf"]]</translatorcomment>
             <translation>Catálogos de terceros</translation>
-        </message>
-        <message>
-            <source>View added Flatpak remotes and choose whether to show them in the sidebar.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["2743b244c2f57ddbf92c050fc8e076505962caf3bee6d35c9f5b0a27fb331de2", "contextual:07dbece539e1dff0e8e8583b74c911b6b40c4fe10e772bd6c7e0dab1c52b0c51"]]</translatorcomment>
-            <translation>Ver los repositorios de Flatpak adicionados y elegir si mostrarlos en la barra lateral</translation>
         </message>
         <message>
             <source>Other Remotes</source>

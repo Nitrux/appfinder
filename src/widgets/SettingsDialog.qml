@@ -12,7 +12,6 @@ Maui.SettingsDialog {
 
     Maui.SectionGroup {
         title: qsTr("General")
-        description: qsTr("Configure how AppFinder starts and reports operations.")
 
         Maui.FlexSectionItem {
             label1.text: qsTr("Refresh NX AppHub and personal bundles on startup")
@@ -41,7 +40,6 @@ Maui.SettingsDialog {
 
     Maui.SectionGroup {
         title: qsTr("Flathub")
-        description: qsTr("Choose the first view shown in the Flathub catalog.")
 
         Maui.FlexSectionItem {
             label1.text: qsTr("Start in Installed view")
@@ -58,7 +56,6 @@ Maui.SettingsDialog {
 
     Maui.SectionGroup {
         title: qsTr("Third-Party Catalogs")
-        description: qsTr("View added Flatpak remotes and choose whether to show them in the sidebar.")
 
         Maui.ListDelegate {
             Layout.fillWidth: true
