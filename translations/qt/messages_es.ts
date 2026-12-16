@@ -2003,43 +2003,43 @@ TolkTolk records: [["0a4ee5b6d9db022d42cdf0f9afb4b686c0b794e740fa5a7ef39083dc059
             <source>Enter a container image.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["4e4ad6c5fe8c2c6c3bf768229cc2864ebcbdaadb38ff6e21d6e9f9f1a941d4de", "contextual:d46cf0d2b7d43d046a80e180e73c131105a54aef2418fdcbae5288088adf8816"]]</translatorcomment>
-            <translation>1: Create rootful container</translation>
+            <translation>Introduce una imagen de contenedor.</translation>
         </message>
         <message>
             <source>Create rootful container</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["15213f58ad128be779f2292239682dca18a14abc032eede349fe9af27a5a69c1", "contextual:884dab6a6294248c1b8cc7a143c475610d0dab44be20db0e7c6579ad6d55d720"]]</translatorcomment>
-            <translation>2: Create the container with real root privileges.</translation>
+            <translation>Crear un contenedor rootful</translation>
         </message>
         <message>
             <source>Create the container with real root privileges.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["614993bb3bace5f465b45d2042e187d127aee1edd1a4ca1be5b058227cb674ee", "contextual:ba804404a5a1dfeb4af4b8d890ac7608bbe9bc340aa9e625dc47993ab008a23c"]]</translatorcomment>
-            <translation>3: Rootful container</translation>
+            <translation>Crea el contenedor con privilegios reales de root.</translation>
         </message>
         <message>
             <source>Rootful container</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["49558d0f6dadc3bb1275440eb3609e18a2b1038731f231655d15d798e4a2ab33", "contextual:5849d3e680e138996495e6b105a3f4ef54a32647bea0accf9ce92f9ae56c98e6"]]</translatorcomment>
-            <translation>4: Rootful containers can modify host-owned resources. Enable this only when required.</translation>
+            <translation>Contenedor rootful</translation>
         </message>
         <message>
             <source>Rootful containers can modify host-owned resources. Enable this only when required.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["d8281ab3762579a62010597fed96bbfbb4b0136258e2b76afa2370824f15692b", "contextual:36a143e0d4334175292cc24ba9b5de738c9925edee8bc1390edabb8f25dd7bb0"]]</translatorcomment>
-            <translation>5: Show advanced options</translation>
+            <translation>Los contenedores rootful pueden modificar recursos del host. Activa esta opción solo cuando sea necesario.</translation>
         </message>
         <message>
             <source>Show advanced options</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["47fda3ba6207bc9683fab50279f3bc6243e978b8d37c2f83281ad503e0e5e5b9", "contextual:77e204554326a349d7f691127dfbf10914218de5c64097dcb58b2c6d0e190a8b"]]</translatorcomment>
-            <translation>6: Configure additional container creation options.</translation>
+            <translation>Mostrar opciones avanzadas</translation>
         </message>
         <message>
             <source>Configure additional container creation options.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["37ef848f6e1b0acb51658a221aae2ba9bd2fdf725a6ae117a57a244e93f20aeb", "contextual:6c5735dd8894fd4bed2aaeb5318798bf189f5f88cdb46d0422eff91883c6c5d7"]]</translatorcomment>
-            <translation>7: Use custom home directory</translation>
+            <translation>Configurar opciones adicionales para la creación de contenedores.</translation>
         </message>
         <message>
             <source>Use custom home directory</source>
