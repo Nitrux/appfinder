@@ -104,7 +104,7 @@ configure_file(
     "${CMAKE_CURRENT_BINARY_DIR}/org.nitrux.appfinder.distrobox.policy"
     @ONLY)
 
-install(FILES org.nitrux.appfinder.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES data/org.nitrux.appfinder.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES org.nitrux.appfinder.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.nitrux.appfinder.distrobox.policy"
         DESTINATION ${KDE_INSTALL_DATADIR}/polkit-1/actions)
