@@ -608,9 +608,7 @@ Maui.ApplicationWindow {
                                                    && typeof contentLoader.item.detailVisible !== "undefined"
                                                    && contentLoader.item.detailVisible
 
-            property var toolbarDebugReasons: []
-            property string toolbarDebugPrevious: ""
-            readonly property Item toolbarDebugFlickable: {
+            readonly property Item toolbarFlickable: {
                 let item = headBar.layout
                 while (item && item !== headBar) {
                     if (typeof item.contentX === "number" && typeof item.contentWidth === "number")
@@ -618,166 +616,6 @@ Maui.ApplicationWindow {
                     item = item.parent
                 }
                 return null
-            }
-            readonly property string toolbarDebugState: [root.currentSection,
-                                                        contentLoader.item && typeof contentLoader.item.viewMode !== "undefined" ? contentLoader.item.viewMode : "",
-                                                        page.detailsVisible, root.searchAvailable,
-                                                        sidebar.sideBar.visible, page.compactSearch].join("/")
-
-            function queueToolbarDebug(reason) {
-                if (toolbarDebugReasons.indexOf(reason) < 0)
-                    toolbarDebugReasons.push(reason)
-                toolbarDebugTimer.restart()
-            }
-
-            function toolbarDebugItem(item) {
-                if (!item)
-                    return null
-
-                const position = item.mapToItem(page.headBar, 0, 0)
-                const result = {
-                    type: String(item),
-                    visible: item.visible,
-                    enabled: item.enabled,
-                    opacity: item.opacity,
-                    x: item.x,
-                    toolbarX: position.x,
-                    width: item.width,
-                    implicitWidth: item.implicitWidth,
-                    height: item.height,
-                    implicitHeight: item.implicitHeight,
-                    childrenRectWidth: item.childrenRect.width,
-                    clip: item.clip,
-                    layout: {
-                        minimumWidth: item.Layout.minimumWidth,
-                        preferredWidth: item.Layout.preferredWidth,
-                        maximumWidth: String(item.Layout.maximumWidth),
-                        fillWidth: item.Layout.fillWidth,
-                        alignment: item.Layout.alignment
-                    }
-                }
-                if (item !== globalSearch && typeof item.text === "string")
-                    result.text = item.text
-                if (item.icon && typeof item.icon.name === "string")
-                    result.icon = item.icon.name
-                for (const key of ["availableWidth", "leftPadding", "rightPadding", "spacing",
-                                   "contentWidth", "contentX", "originX", "interactive",
-                                   "atXBeginning", "atXEnd", "moving", "flicking", "active", "status"])
-                    if (typeof item[key] !== "undefined")
-                        result[key] = item[key]
-                if (typeof item.item !== "undefined")
-                    result.loadedItem = item.item ? {
-                        type: String(item.item), visible: item.item.visible,
-                        width: item.item.width, implicitWidth: item.item.implicitWidth
-                    } : null
-                return result
-            }
-
-            function dumpToolbarDebug() {
-                const bar = page.headBar
-                const flickable = page.toolbarDebugFlickable
-                if (!bar || !flickable) {
-                    console.warn("[AppFinder toolbar] Cannot locate the toolbar Flickable:",
-                                 String(bar), bar ? String(bar.layout) : "no toolbar")
-                    page.toolbarDebugReasons = []
-                    return
-                }
-
-                function section(item, layout) {
-                    return {
-                        geometry: page.toolbarDebugItem(item),
-                        children: Array.from(layout.children, child => page.toolbarDebugItem(child))
-                    }
-                }
-
-                const ancestors = []
-                let ancestor = flickable
-                while (ancestor && ancestor !== bar) {
-                    ancestors.push(page.toolbarDebugItem(ancestor))
-                    ancestor = ancestor.parent
-                }
-                const rightPosition = bar.rightLayout.mapToItem(bar, 0, 0)
-                const report = {
-                    state: {
-                        section: root.currentSection,
-                        viewMode: contentLoader.item && typeof contentLoader.item.viewMode !== "undefined" ? contentLoader.item.viewMode : null,
-                        searchAvailable: root.searchAvailable,
-                        searchVisible: globalSearch.visible,
-                        detailsVisible: page.detailsVisible,
-                        sidebarVisible: sidebar.sideBar.visible,
-                        compactSearch: page.compactSearch,
-                        centerMiddle: bar.forceCenterMiddleContent,
-                        csdEnabled: Maui.CSD.enabled,
-                        showCSD: bar.Maui.Controls.showCSD,
-                        touch: Maui.Handy.isTouch
-                    },
-                    measurements: {
-                        fits: bar.fits,
-                        viewportWidth: flickable.width,
-                        contentWidth: flickable.contentWidth,
-                        overflow: flickable.contentWidth - flickable.width,
-                        contentX: flickable.contentX,
-                        innerLayoutWidth: bar.layout.width,
-                        innerLayoutImplicitWidth: bar.layout.implicitWidth,
-                        hiddenMiddleWidth: globalSearch.visible ? 0 : bar.middleLayout.parent.implicitWidth,
-                        spaceAfterRightSection: bar.width - bar.rightPadding - rightPosition.x - bar.rightLayout.width
-                    },
-                    toolbar: page.toolbarDebugItem(bar),
-                    innerLayout: page.toolbarDebugItem(bar.layout),
-                    innerLayoutChildren: Array.from(bar.layout.children, child => page.toolbarDebugItem(child)),
-                    left: section(bar.leftLayout, bar.leftLayout.layout),
-                    middle: section(bar.middleLayout, bar.middleLayout),
-                    middleWrapper: page.toolbarDebugItem(bar.middleLayout.parent),
-                    right: section(bar.rightLayout, bar.rightLayout.layout),
-                    outerLayoutChildren: Array.from(bar.farRightLayout.parent.children, child => page.toolbarDebugItem(child)),
-                    scrollAncestors: ancestors
-                }
-                const snapshot = JSON.stringify(report)
-                const reasons = page.toolbarDebugReasons.slice()
-                page.toolbarDebugReasons = []
-                if (snapshot === page.toolbarDebugPrevious)
-                    return
-                page.toolbarDebugPrevious = snapshot
-                console.warn("[AppFinder toolbar]", JSON.stringify({reasons: reasons, report: report}))
-            }
-
-            onToolbarDebugStateChanged: queueToolbarDebug("view state")
-            onWidthChanged: queueToolbarDebug("page width")
-            Component.onCompleted: queueToolbarDebug("created")
-
-            Timer {
-                id: toolbarDebugTimer
-                interval: 150
-                repeat: false
-                onTriggered: page.dumpToolbarDebug()
-            }
-
-            Connections {
-                target: page.headBar.layout
-                function onWidthChanged() { page.queueToolbarDebug("inner layout width") }
-                function onImplicitWidthChanged() { page.queueToolbarDebug("inner layout implicit width") }
-            }
-            Connections {
-                target: page.headBar.leftLayout
-                function onWidthChanged() { page.queueToolbarDebug("left width") }
-                function onImplicitWidthChanged() { page.queueToolbarDebug("left implicit width") }
-            }
-            Connections {
-                target: page.headBar.rightLayout
-                function onWidthChanged() { page.queueToolbarDebug("right width") }
-                function onImplicitWidthChanged() { page.queueToolbarDebug("right implicit width") }
-            }
-            Connections {
-                target: page.headBar.middleLayout.parent
-                function onWidthChanged() { page.queueToolbarDebug("middle wrapper width") }
-                function onImplicitWidthChanged() { page.queueToolbarDebug("middle wrapper implicit width") }
-            }
-            Connections {
-                target: page.toolbarDebugFlickable
-                function onContentWidthChanged() { page.queueToolbarDebug("scroll content width") }
-                function onContentXChanged() { page.queueToolbarDebug("horizontal scroll") }
-                function onWidthChanged() { page.queueToolbarDebug("scroll viewport width") }
-                function onInteractiveChanged() { page.queueToolbarDebug("scroll interaction") }
             }
 
             altHeader: Maui.Handy.isMobile
@@ -788,7 +626,7 @@ Maui.ApplicationWindow {
 
             // The empty middle section can retain its allocated width in the row's implicit width.
             Binding {
-                target: page.toolbarDebugFlickable ? page.toolbarDebugFlickable.parent : null
+                target: page.toolbarFlickable ? page.toolbarFlickable.parent : null
                 property: "contentWidth"
                 when: root.currentSection === 1 && contentLoader.item !== null
                       && contentLoader.item.viewMode === AppHubPage.Builder
