@@ -317,7 +317,7 @@ Maui.ScrollColumn {
 
             Button {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Add Repository")
+                text: qsTranslate("AppHubPage", "Add")
                 onClicked: pageController.openCollectionEditor("repository", -1)
             }
         }
@@ -393,7 +393,7 @@ Maui.ScrollColumn {
 
             Button {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Add PPA")
+                text: qsTranslate("AppHubPage", "Add")
                 enabled: pageController.ppaAvailable
                 onClicked: pageController.openCollectionEditor("ppa", -1)
             }
@@ -470,7 +470,7 @@ Maui.ScrollColumn {
 
             Button {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Add Dependency")
+                text: qsTranslate("AppHubPage", "Add")
                 onClicked: pageController.openCollectionEditor("dependency", -1)
             }
         }
@@ -667,6 +667,7 @@ Maui.ScrollColumn {
                     Layout.fillWidth: true
                     flat: true
                     label1.text: qsTr("Environment variables")
+                    label1.wrapMode: Text.Wrap
                     label1.font.weight: Font.DemiBold
                 }
 
@@ -707,26 +708,37 @@ Maui.ScrollColumn {
                     }
                 }
 
-                Maui.SectionItem {
+                Maui.FlexSectionItem {
+                    id: environmentActionRow
                     Layout.fillWidth: true
-                    visible: environmentModelRef.count === 0
                     flat: true
                     label1.text: qsTr("No environment variables configured")
+                    label1.wrapMode: Text.Wrap
                     label2.text: qsTr("Add variables exported by AppRun when the application starts.")
                     label2.wrapMode: Text.Wrap
-                    template.iconSource: "documentinfo"
-                }
+                    template.labelsVisible: environmentModelRef.count === 0
+                    template.iconSource: environmentModelRef.count === 0 ? "documentinfo" : ""
 
-                Button {
-                    Layout.alignment: Qt.AlignRight
-                    text: qsTr("Add Environment Variable")
-                    onClicked: pageController.openCollectionEditor("environment", -1)
+                    Button {
+                        id: addEnvironmentButton
+                        Layout.alignment: Qt.AlignRight
+                        Layout.minimumWidth: 0
+                        Layout.maximumWidth: environmentActionRow.availableWidth
+                        text: qsTranslate("AppHubPage", "Add")
+                        onClicked: pageController.openCollectionEditor("environment", -1)
+                        Binding {
+                            target: addEnvironmentButton.contentItem.label
+                            property: "wrapMode"
+                            value: Text.Wrap
+                        }
+                    }
                 }
 
                 Maui.SectionItem {
                     Layout.fillWidth: true
                     flat: true
                     label1.text: qsTr("Extra RPATHs")
+                    label1.wrapMode: Text.Wrap
                     label1.font.weight: Font.DemiBold
                 }
 
@@ -767,26 +779,37 @@ Maui.ScrollColumn {
                     }
                 }
 
-                Maui.SectionItem {
+                Maui.FlexSectionItem {
+                    id: rpathActionRow
                     Layout.fillWidth: true
-                    visible: rpathModelRef.count === 0
                     flat: true
                     label1.text: qsTr("No extra RPATHs configured")
+                    label1.wrapMode: Text.Wrap
                     label2.text: qsTr("Add a runtime library search path when the default paths are insufficient.")
                     label2.wrapMode: Text.Wrap
-                    template.iconSource: "documentinfo"
-                }
+                    template.labelsVisible: rpathModelRef.count === 0
+                    template.iconSource: rpathModelRef.count === 0 ? "documentinfo" : ""
 
-                Button {
-                    Layout.alignment: Qt.AlignRight
-                    text: qsTr("Add RPATH")
-                    onClicked: pageController.openCollectionEditor("rpath", -1)
+                    Button {
+                        id: addRpathButton
+                        Layout.alignment: Qt.AlignRight
+                        Layout.minimumWidth: 0
+                        Layout.maximumWidth: rpathActionRow.availableWidth
+                        text: qsTranslate("AppHubPage", "Add")
+                        onClicked: pageController.openCollectionEditor("rpath", -1)
+                        Binding {
+                            target: addRpathButton.contentItem.label
+                            property: "wrapMode"
+                            value: Text.Wrap
+                        }
+                    }
                 }
 
                 Maui.SectionItem {
                     Layout.fillWidth: true
                     flat: true
                     label1.text: qsTr("Pre-build commands")
+                    label1.wrapMode: Text.Wrap
                     label1.color: Maui.Theme.negativeTextColor
                     label1.font.weight: Font.DemiBold
                 }
@@ -828,20 +851,30 @@ Maui.ScrollColumn {
                     }
                 }
 
-                Maui.SectionItem {
+                Maui.FlexSectionItem {
+                    id: prebuildActionRow
                     Layout.fillWidth: true
-                    visible: prebuildModelRef.count === 0
                     flat: true
                     label1.text: qsTr("No pre-build commands configured")
+                    label1.wrapMode: Text.Wrap
                     label2.text: qsTr("Commands are optional and run before the bundle is built.")
                     label2.wrapMode: Text.Wrap
-                    template.iconSource: "documentinfo"
-                }
+                    template.labelsVisible: prebuildModelRef.count === 0
+                    template.iconSource: prebuildModelRef.count === 0 ? "documentinfo" : ""
 
-                Button {
-                    Layout.alignment: Qt.AlignRight
-                    text: qsTr("Add Pre-build Command")
-                    onClicked: pageController.openCollectionEditor("prebuild", -1)
+                    Button {
+                        id: addPrebuildButton
+                        Layout.alignment: Qt.AlignRight
+                        Layout.minimumWidth: 0
+                        Layout.maximumWidth: prebuildActionRow.availableWidth
+                        text: qsTranslate("AppHubPage", "Add")
+                        onClicked: pageController.openCollectionEditor("prebuild", -1)
+                        Binding {
+                            target: addPrebuildButton.contentItem.label
+                            property: "wrapMode"
+                            value: Text.Wrap
+                        }
+                    }
                 }
             }
         }
@@ -1042,7 +1075,7 @@ Maui.ScrollColumn {
 
                 Button {
                     Layout.alignment: Qt.AlignRight
-                    text: qsTr("Add Environment Variable")
+                    text: qsTranslate("AppHubPage", "Add")
                     onClicked: pageController.openCollectionEditor("bwrapEnvironment", -1)
                 }
 
@@ -1066,7 +1099,7 @@ Maui.ScrollColumn {
                         ToolButton { text: qsTr("Remove Option"); display: ToolButton.IconOnly; icon.name: "list-remove"; onClicked: { pageController.markDirty(); sandboxStringModelRef.remove(index) } }
                     }
                 }
-                Button { Layout.alignment: Qt.AlignRight; text: qsTr("Add Binding or Capability"); onClicked: { sandboxStringModelRef.append({"option": "bind", "entryValue": ""}); pageController.markDirty() } }
+                Button { Layout.alignment: Qt.AlignRight; text: qsTranslate("AppHubPage", "Add"); onClicked: { sandboxStringModelRef.append({"option": "bind", "entryValue": ""}); pageController.markDirty() } }
                 Maui.SectionItem {
                     Layout.fillWidth: true
                     flat: true

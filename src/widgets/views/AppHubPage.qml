@@ -847,6 +847,7 @@ Maui.Page {
 
     Maui.InfoDialog {
         id: appHubRestoreDialog
+        template.iconSource: "chronometer"
         message: applicationName + "\n" + qsTr("Select a backup version to restore.")
         padding: 0
         spacing: Maui.Style.space.small
@@ -2196,8 +2197,10 @@ Maui.Page {
                             label1.text: model.name
                             label1.font.weight: Font.DemiBold
                             label1.elide: Text.ElideRight
+                            label1.renderType: Text.QtRendering
                             label2.text: model.summary.length > 0 ? model.summary : model.identifier
                             label2.elide: Text.ElideRight
+                            label2.renderType: Text.QtRendering
 
                             ToolButton {
                                 visible: appHub.appHubHasBackups(model.identifier)
@@ -2226,23 +2229,24 @@ Maui.Page {
                                 }
                             }
 
-                            ToolButton {
+                            Button {
+                                id: appBoxRemoveButton
                                 text: installedDelegate.removing ? appHub.operationLabel : qsTr("Remove")
                                 icon.name: "edit-delete"
-                                icon.color: control.contrastingForeground(down || checked
-                                                                              ? Maui.Theme.highlightColor
-                                                                              : (hovered
-                                                                                 ? Maui.Theme.hoverColor
-                                                                                 : installedDelegate.effectiveBackgroundColor))
-                                display: ToolButton.IconOnly
+                                Maui.Controls.status: Maui.Controls.Negative
+                                display: Button.IconOnly
                                 ToolTip.visible: hovered
                                 ToolTip.text: text
-                                enabled: !appHub.busy
-                                onClicked: appHub.appHubAction(model.identifier)
+                                enabled: !appHub.busy || installedDelegate.removing
+                                onClicked: if (!appHub.busy) appHub.appHubAction(model.identifier)
+                                Binding {
+                                    target: appBoxRemoveButton.contentItem
+                                    property: "opacity"
+                                    value: installedDelegate.removing ? 0 : 1
+                                }
                                 ActionBusyIndicator {
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: Maui.Style.space.tiny
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.centerIn: parent
+                                    Maui.Theme.textColor: appBoxRemoveButton.icon.color
                                     running: installedDelegate.removing
                                 }
                             }

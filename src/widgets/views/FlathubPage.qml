@@ -189,7 +189,7 @@ Maui.Page {
     Maui.InfoDialog {
         id: flatpakRollbackDialog
         implicitWidth: Maui.Style.units.gridUnit * 22
-        template.iconSource: "edit-undo"
+        template.iconSource: "chronometer"
         template.iconSizeHint: 32
         template.iconVisible: true
         Binding {
@@ -1420,8 +1420,10 @@ Maui.Page {
                             label1.text: model.name
                             label1.font.weight: Font.DemiBold
                             label1.elide: Text.ElideRight
+                            label1.renderType: Text.QtRendering
                             label2.text: qsTr("%1 • %2").arg(model.version.length > 0 ? model.version : qsTr("Version unavailable")).arg(control.sizeText(model.size))
                             label2.elide: Text.ElideRight
+                            label2.renderType: Text.QtRendering
 
                             ToolButton {
                                 text: qsTr("Manage Add-Ons")
@@ -1469,19 +1471,28 @@ Maui.Page {
                                 }
                             }
 
-                            ToolButton {
+                            Button {
+                                id: userRemoveButton
+                                readonly property bool removing: appHub.busy && appHub.operationAction === "flatpak-remove"
+                                                                 && appHub.operationIdentifier === model.identifier
                                 text: qsTr("Remove")
                                 icon.name: "edit-delete"
-                                icon.color: control.contrastingForeground(down || checked
-                                                                          ? Maui.Theme.highlightColor
-                                                                          : (hovered
-                                                                             ? Maui.Theme.hoverColor
-                                                                             : userInstalledDelegate.effectiveBackgroundColor))
-                                display: ToolButton.IconOnly
-                                enabled: !appHub.busy
+                                Maui.Controls.status: Maui.Controls.Negative
+                                display: Button.IconOnly
+                                enabled: !appHub.busy || removing
                                 ToolTip.visible: hovered
                                 ToolTip.text: text
-                                onClicked: appHub.removeInstalledFlatpak(model.identifier, false)
+                                onClicked: if (!appHub.busy) appHub.removeInstalledFlatpak(model.identifier, false)
+                                Binding {
+                                    target: userRemoveButton.contentItem
+                                    property: "opacity"
+                                    value: userRemoveButton.removing ? 0 : 1
+                                }
+                                ActionBusyIndicator {
+                                    anchors.centerIn: parent
+                                    Maui.Theme.textColor: userRemoveButton.icon.color
+                                    running: parent.removing
+                                }
                             }
                         }
 
@@ -1551,11 +1562,13 @@ Maui.Page {
                             label1.text: model.name
                             label1.font.weight: Font.DemiBold
                             label1.elide: Text.ElideRight
+                            label1.renderType: Text.QtRendering
                             label2.text: {
                                 const details = qsTr("%1 • %2").arg(model.version.length > 0 ? model.version : qsTr("Version unavailable")).arg(control.sizeText(model.size))
                                 return sourceCard.otherSources ? qsTr("%1 • %2").arg(details).arg(model.integration === "system" ? qsTr("System") : qsTr("User")) : details
                             }
                             label2.elide: Text.ElideRight
+                            label2.renderType: Text.QtRendering
 
                             ToolButton {
                                 text: qsTr("Manage Add-Ons")
@@ -1603,19 +1616,28 @@ Maui.Page {
                                 }
                             }
 
-                            ToolButton {
+                            Button {
+                                id: systemRemoveButton
+                                readonly property bool removing: appHub.busy && appHub.operationAction === "flatpak-remove"
+                                                                 && appHub.operationIdentifier === model.identifier
                                 text: qsTr("Remove")
                                 icon.name: "edit-delete"
-                                icon.color: control.contrastingForeground(down || checked
-                                                                          ? Maui.Theme.highlightColor
-                                                                          : (hovered
-                                                                             ? Maui.Theme.hoverColor
-                                                                             : systemInstalledDelegate.effectiveBackgroundColor))
-                                display: ToolButton.IconOnly
-                                enabled: !appHub.busy
+                                Maui.Controls.status: Maui.Controls.Negative
+                                display: Button.IconOnly
+                                enabled: !appHub.busy || removing
                                 ToolTip.visible: hovered
                                 ToolTip.text: text
-                                onClicked: appHub.removeInstalledFlatpak(model.identifier, model.integration === "system")
+                                onClicked: if (!appHub.busy) appHub.removeInstalledFlatpak(model.identifier, model.integration === "system")
+                                Binding {
+                                    target: systemRemoveButton.contentItem
+                                    property: "opacity"
+                                    value: systemRemoveButton.removing ? 0 : 1
+                                }
+                                ActionBusyIndicator {
+                                    anchors.centerIn: parent
+                                    Maui.Theme.textColor: systemRemoveButton.icon.color
+                                    running: parent.removing
+                                }
                             }
                         }
 

@@ -888,31 +888,31 @@ TolkTolk records: [["4222142df4e46e9e019ad36a45f2e794f73fc513dddf6fab75ab4cfb5f5
             <source>The requested operation failed.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["48a800a144a0ddc45ee93af7847a2b486df0c44a64ee9f642f4df0aedd7acd86", "contextual:e7fc3179720c8a128d58a1b9184bdfe049ab12746dd26ccd6b4370fe73959f55"]]</translatorcomment>
-            <translation>1: Remove</translation>
+            <translation>La operación solicitada falló.</translation>
         </message>
         <message>
             <source>Remove</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["87e25514430372f58d71f866ec13f202802e2ac5d06382de184b2e78d909fa39", "contextual:72ce5f495625ea01bf22161122c1f28fe11a54e385a7436b67ed895fad7d3b74"]]</translatorcomment>
-            <translation>2: Activate</translation>
+            <translation>Eliminar</translation>
         </message>
         <message>
             <source>Activate</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["6e99664c45c6fa22c3bfc7018cce7260e761b48f397dae9d91659b00f16eb16b", "contextual:b8f3e774d7a30007525f397b411c91648bfa21a5a43d1b0c482e74eb9c661a65"]]</translatorcomment>
-            <translation>3: Active</translation>
+            <translation>Activar</translation>
         </message>
         <message>
             <source>Active</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["9b89d1f43e62712aeb4c7aa22c4e47d8b7816d4cb2ef6510bd5a732903bfb8f5", "contextual:5a26c160e2ae0b575dfe0446cb596ca321b70f4845edb10043a34f712471972a"]]</translatorcomment>
-            <translation>4: Inactive</translation>
+            <translation>Activo</translation>
         </message>
         <message>
             <source>Inactive</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["e515cd67bdb7471b984b13d45e467ca9cc485fe247208823deba43fe6c1fd152", "contextual:57fba55bb7797b419193eae545cba47b2642b7d7acc3f2ff198dc8babe2e5dc5"]]</translatorcomment>
-            <translation>5: Installation failed</translation>
+            <translation>Inactivo</translation>
         </message>
         <message>
             <source>Installation failed</source>
@@ -994,7 +994,7 @@ TolkTolk records: [["44b015d1177f67bf208f38e371e10b99f6aacdc930e6af103304e88825c
             <source>Version %1</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["5bce9f9c3053f85ce1b8e64dc277de5a625cada1fcdc330757db1b19a65600f6", "contextual:650a412d2206a3fed4c5106cb2490b450cb5329e8b7998581ae8bef5c3d17af5"]]</translatorcomment>
-            <translation>3: Backup creado %1</translation>
+            <translation>Versión %1</translation>
         </message>
         <message>
             <source>Backup created %1</source>
@@ -1006,13 +1006,13 @@ TolkTolk records: [["c373b646a6146005f7bbfb07bc292de42cd7d291b6fa2a8a29ff1d4ed45
             <source>Available backup</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["228b9272a8417d0098f896c7fa824d747d46f0a3126f083beb54d38fc9e789ad", "contextual:df8bb3611da57cf9cf2935a72dc4340ad70885abff50daceaacf6b302ade1cdb"]]</translatorcomment>
-            <translation>5: Restaurar</translation>
+            <translation>Copia de seguridad disponible</translation>
         </message>
         <message>
             <source>Restore</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["d75eef228abe14da75722a599d7a5bc4a78ffe5d497446508b6587754be7da27", "contextual:dde8e693efac36f5a93c37d18123672d870ed4bf143385fffe79d44e83154845"]]</translatorcomment>
-            <translation>6: No hay backups disponibles</translation>
+            <translation>Restaurar</translation>
         </message>
         <message>
             <source>No Backups Available</source>
@@ -1074,7 +1074,7 @@ TolkTolk records: [["502822f847f0e523c66394d7ca82fbe3fb406db4d9581fcea965299dfdb
             <source>Fixed even if the bundle name changes. Use lowercase letters, digits, dots, underscores, and hyphens.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["2755bfde1c4a64c50f5e2e4a3446895809bc7f7f9d8d0723206b7d1b9b59d374", "contextual:71cf8dca10c0766328ebf6f6fd2c791a5162ee924727ba649eeac752507dc4f7"]]</translatorcomment>
-            <translation>1: Enter a project ID starting with a lowercase letter or digit.</translation>
+            <translation>No cambia aunque cambie el nombre del paquete. Use letras minúsculas, dígitos, puntos, guiones bajos y guiones.</translation>
         </message>
         <message>
             <source>Enter a project ID starting with a lowercase letter or digit.</source>
@@ -1092,25 +1092,25 @@ TolkTolk records: [["ea7b04817cf401e6f12eccc6cbe98fb1f04a28f60d25f19db6edc70690c
             <source>Distribution</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["eca78b36816ed36c679e20bb2b14d6ca150c707479a40301f92ed8ef7071be12", "contextual:fd126cd715b050e28ac54aa56fe9d4c85fbbc81dee2eb8faba87d0b915076dab"]]</translatorcomment>
-            <translation>4: Distribution that provides the packages.</translation>
+            <translation>Distribución</translation>
         </message>
         <message>
             <source>Distribution that provides the packages.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["e1c585bbae44b9417edb010bfe6a82d2a5d8b12db8d2db6614f99aa73497a927", "contextual:0aec1e35bb3742698eb3816820133020486acb3cc37d36e9aefe2e535cf17cd5"]]</translatorcomment>
-            <translation>5: Release</translation>
+            <translation>Distribución que proporciona los paquetes.</translation>
         </message>
         <message>
             <source>Release</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["3afd6983a728e6df216034b27ebfd32ed509320cdbfa9246228ea36397b4e915", "contextual:9ee81f7fbcdfe180546f6c5ab60c8c38309ff3cb4e47da9531c9f26023804aa3"]]</translatorcomment>
-            <translation>6: Release of the selected distribution.</translation>
+            <translation>Versión</translation>
         </message>
         <message>
             <source>Release of the selected distribution.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["8715d8fe93cda4f78365a81407c38a7309a2364602af4cdd353cd39bd9c0738f", "contextual:0e86a3bfa546de3a94c35cf8055be070488dfe88a5d2de1a9906564daf4ddf96"]]</translatorcomment>
-            <translation>7: Enter a distribution release.</translation>
+            <translation>Versión de la distribución seleccionada.</translation>
         </message>
         <message>
             <source>Enter a distribution release.</source>
@@ -1582,7 +1582,7 @@ TolkTolk records: [["b65e0794423c86684475ce3aec9c82901c74654720d8bf2e215fafc0c13
             <source>Build a personal recipe.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["ed0a9337c1f124027289b3d42bf5f190c11a0e8a11f2c07214c00455dda297fc", "contextual:8c142b9503c54100d6e3f62f63d5d534f00e1b06e27895c624575bd2b05f27d2"]]</translatorcomment>
-            <translation>1: Move to Applications</translation>
+            <translation>Construya una receta personal.</translation>
         </message>
         <message>
             <source>Move to Applications</source>
@@ -1594,25 +1594,25 @@ TolkTolk records: [["fd70f68b4d919c7a77cf0ed53dea0933439e1913420e1f4d5f403822137
             <source>Installed AppBoxes</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["57facf2c5521b0bb14e901bca377189f15c5eb66ab3a170ebb8cf462c18336b8", "contextual:1e5f6f0e386984c0f41720261021928e393c7cf29d7ed4fa5b5364f667baa6a6"]]</translatorcomment>
-            <translation>3: Manage AppBoxes installed on this system.</translation>
+            <translation>AppBoxes instaladas</translation>
         </message>
         <message>
             <source>Manage AppBoxes installed on this system.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["84237e068236dab4e829f9fd7e0a71744685aac9cb38a5139a6803e50602a070", "contextual:153bfb4fdc12eb9bfd354a3eef23c2921f853136c7a194da4f9477384b7ccd12"]]</translatorcomment>
-            <translation>Gestione de las AppBoxes instaladas en este sistema.</translation>
+            <translation>Gestione las AppBoxes instaladas en este sistema.</translation>
         </message>
         <message>
             <source>Installed AppBoxes (%1)</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["617c13fb08a0a268e369cd6bedc8f58e570dccd97751fe847d420dbc93e177de", "contextual:3812a65aac3cd85c1db5f1f5c0f849fdb8e13e3b64ef16e8f706998f35614957"]]</translatorcomment>
-            <translation>Instalado AppBoxes (%1)</translation>
+            <translation>AppBoxes instaladas (%1)</translation>
         </message>
         <message>
             <source>AppBoxes installed on this system.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["f310b0038e9e510cd49c27854e8285ee949bd98e4e46d60ab88dd463c338cea8", "contextual:8c978d2b5d55e6458597f0230aff1a4a582f68dac77be8cd93acc8703a782e44"]]</translatorcomment>
-            <translation>6: No AppBoxes Installed</translation>
+            <translation>AppBoxes instaladas en este sistema.</translation>
         </message>
         <message>
             <source>No AppBoxes Installed</source>
@@ -2233,43 +2233,43 @@ TolkTolk records: [["1c187abf06bbb2b9aa6724bec1f582da13c0e2f021db893c013aef8a15d
             <source>The operation has finished.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["a80917fb746989aea40b3ae71a45f55b8d7057daa907ae356530086b5653d8b0", "contextual:5da1a5f5821a027c5f0dd4d9bb575b6e1e04d74baa241aae8fbc38df468c9f3c"]]</translatorcomment>
-            <translation>1: Waiting for distrobox-create output…</translation>
+            <translation>La operación ha finalizado.</translation>
         </message>
         <message>
             <source>Waiting for distrobox-create output…</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["fa45cbfae35e8aab80548404e83ab379b9e5409baa2f199f4a42993d29b24847", "contextual:7d369960401eb559834a807a62c6b3be61b39019de582378c10c97e32d2c5c33"]]</translatorcomment>
-            <translation>2: Delete All Containers</translation>
+            <translation>Esperando la salida de distrobox-create…</translation>
         </message>
         <message>
             <source>Delete All Containers</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["89a247f7c5153ee3314db3df858ecfeb36a7b91de14936b35a090949a8ee24e8", "contextual:59db1f6200e775fdedd05cee5b7ffdeb76be032939f5e4a4c6922ff1b8b3f26e"]]</translatorcomment>
-            <translation>3: This will stop and permanently delete all Distrobox containers. Container data may be lost.</translation>
+            <translation>Eliminar todos los contenedores</translation>
         </message>
         <message>
             <source>This will stop and permanently delete all Distrobox containers. Container data may be lost.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["b7285fb0ea93d110aab13dbb3531c46ca6274480135f13a7afc9fb6473fcbfa6", "contextual:b4a41d25b92f3d5c6b2fc9fde069cf92ab4819e0a9888d0b6d65265bc06f97ba"]]</translatorcomment>
-            <translation>4: Enter a name starting with a letter or digit.</translation>
+            <translation>Esto detendrá y eliminará permanentemente todos los contenedores de Distrobox. Los datos de los contenedores podrían perderse.</translation>
         </message>
         <message>
             <source>Enter a name starting with a letter or digit.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["3cbe24641237bb62e2e6d60b687cf170ddfbd7e0842393b26b4d0ae8086a7622", "contextual:fceef3e109e856f3eae74ea88ad2087eb855490801785749c84eddb4e7931706"]]</translatorcomment>
-            <translation>5: Clone Container</translation>
+            <translation>Introduzca un nombre que comience con una letra o un dígito.</translation>
         </message>
         <message>
             <source>Clone Container</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["9177f89165110f35691bd4ebe7d3c4c8218d7a40a0991a79c79b3514b0b93eef", "contextual:efad6ea86dc8804a5a29b53877532e2614553d11c081c429605c20ca7944fb61"]]</translatorcomment>
-            <translation>6: Choose a name for the cloned Distrobox container.</translation>
+            <translation>Clonar contenedor</translation>
         </message>
         <message>
             <source>Choose a name for the cloned Distrobox container.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["ac229732ccb11795a7b4b445db2c869e13983e29e4c6194e8637509b6f68ecc3", "contextual:00ef9fa60fcdf71c1e8140e720a95b593c67c81f29c5ae54a0c8c36af1d49a1b"]]</translatorcomment>
-            <translation>7: my-container-copy</translation>
+            <translation>Elija un nombre para el contenedor de Distrobox clonado.</translation>
         </message>
         <message>
             <source>my-container-copy</source>
@@ -3020,19 +3020,19 @@ TolkTolk records: [["084560070f2f19b62cb3ace2e30e4a0abc645d302a500fd38781dc32f39
             <source>No apps available!</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["013db2be31f9f1038c199de9558b871ed33494e4784c2e12cf0e828dac21912f", "contextual:42a97135d4161000620bef30363f8683bb49f2862b2daf4605f86abdf4b257eb"]]</translatorcomment>
-            <translation>1: Fetching from Flathub.</translation>
+            <translation>¡No hay aplicaciones disponibles!</translation>
         </message>
         <message>
             <source>Fetching from Flathub.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["1e3684db4364786555a3666387b5aee736756ffe74995312b5bf3ff39a2fd191", "contextual:dba16b269475c136d9ee721957605dac69acddc88687cd0e5021b97401e47997"]]</translatorcomment>
-            <translation>2: Flathub could not be loaded.</translation>
+            <translation>Obteniendo datos de Flathub.</translation>
         </message>
         <message>
             <source>Flathub could not be loaded.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["38e19b201f3420a8d23f654178918be05e6abb2eda5f2884124cb904bc15a5c3", "contextual:dba16b269475c136d9ee721957605dac69acddc88687cd0e5021b97401e47997"]]</translatorcomment>
-            <translation>3: Loading…</translation>
+            <translation>No se pudo cargar Flathub.</translation>
         </message>
         <message>
             <source>Loading…</source>
@@ -3050,13 +3050,13 @@ TolkTolk records: [["fc64b2fcafaa628828e5da1962a9213ab2c117bb003213b5ad3d92bc32d
             <source>Loading applications</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["3125be2b705b1495045a94e8cc20e1f9db8bc1f0a0e171d0167d9e1e8660c983", "contextual:a1333394a3bdf2de1d11dd0465fb8e00ec8eb3aac8f68dd72ee6ca3b01e67ab5"]]</translatorcomment>
-            <translation>6: Fetching this Flathub category.</translation>
+            <translation>Cargando aplicaciones</translation>
         </message>
         <message>
             <source>Fetching this Flathub category.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["8717e4cbfcde62d76c932296d186085b50c0b275987ec3416f1831faaa32fd61", "contextual:96dad724a82e6466ecda9c8e0642d1c9d9b18ba322aeb19e055b49fcfa957add"]]</translatorcomment>
-            <translation>7: Browse Flathub Categories</translation>
+            <translation>Obteniendo esta categoría de Flathub.</translation>
         </message>
         <message>
             <source>Browse Flathub Categories</source>
@@ -3080,25 +3080,25 @@ TolkTolk records: [["494c94b2cc54ff6a087dc54396dea3d5905cfc2113de679ddb2e108ddc4
             <source>No applications found</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["0e74dc1f37fe6d5e817e3e631ac4d19f8ef165b4b06695b253ee0ddc492ecf6a", "contextual:e16b5d6bf6b472cbd715b9c8877d94758a774dcaed1786e8281cc8c978137656"]]</translatorcomment>
-            <translation>3: Ninguna aplicación coincide con este filtro de categoría</translation>
+            <translation>No se encontraron aplicaciones</translation>
         </message>
         <message>
             <source>No applications match this category filter.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["38a7cf3677275a7d45ea007875079326591fe2ad5a85a25e5fcbc2882eb30bd2", "contextual:1065c3fb5f28e7f013eb5da10d5740b2d506dcac2b1d033192a6cdfc07af446a"]]</translatorcomment>
-            <translation>4: Más aplicaciones</translation>
+            <translation>Ninguna aplicación coincide con este filtro de categoría.</translation>
         </message>
         <message>
             <source>More Applications</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["a41d1328be40127d2c3a8bf32022efebc8b4f721218b95c717c73d81d1bd37d6", "contextual:eb3f1534fc011d2bd77e971cc2a57a8dc632327f8336c8d57ca28bd686040a61"]]</translatorcomment>
-            <translation>5: Gestionar Flatpaks</translation>
+            <translation>Más aplicaciones</translation>
         </message>
         <message>
             <source>Manage Flatpaks</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["352abcb193169176bbe4cee7690626a9cf31273576d897ad9b57c96dfb5cb0b1", "contextual:9ace266d1d7f4ac6bab73e3a6085b3fdd00937f93e324ba8c48defbb5ef026df"]]</translatorcomment>
-            <translation>6: Gestionar aplicaciones instaladas desde otros remotos</translation>
+            <translation>Gestionar Flatpaks</translation>
         </message>
         <message>
             <source>Manage applications installed from other remotes.</source>
@@ -4004,37 +4004,37 @@ TolkTolk records: [["a1f0922f66a4cd34a3a676253438c418760a623ee6063f701d0ce1b6065
             <source>Apply an optional SELinux label to files inside the sandbox.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["c015dec5a8099b06204a0dc0ae25be29f601c7618d6ec9cf7fd827f326cc01c8", "contextual:7e8036e0c7416899a6ed088ec2f74b840eb7c8e9764fafcce201a24b3a8e2b94"]]</translatorcomment>
-            <translation>1: File label</translation>
+            <translation>Aplique una etiqueta SELinux opcional a los archivos dentro del entorno aislado.</translation>
         </message>
         <message>
             <source>File label</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["7b55f66a2f8f70a8697e1042d34fae0a1be2c92fb040de6ba7d151809d4bac2b", "contextual:b1523b230e4d721ac59a08c273ec8994826200a062442448f9345ba25ca3f1c2"]]</translatorcomment>
-            <translation>2: SELinux file label applied inside the sandbox.</translation>
+            <translation>Etiqueta de archivo</translation>
         </message>
         <message>
             <source>SELinux file label applied inside the sandbox.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["804eb0e34476db806910c5afdcb5364f75c02a04d0dfc88c776dd633a2034427", "contextual:71bd40e8a454d45812ff0d1df89823edcc8ad4088e825a35fb4f7715f61124ed"]]</translatorcomment>
-            <translation>3: Set SELinux executable label</translation>
+            <translation>Etiqueta de archivo SELinux aplicada dentro del entorno aislado.</translation>
         </message>
         <message>
             <source>Set SELinux executable label</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["aa2753e67c9ae9c8b07460682287c38f452a8cb9eedfe464a7b4082c06c72eca", "contextual:4a5dbe5bac2228fbb07dd3d2c77ff094588d9216fd8e6ef19db7d7262f76088b"]]</translatorcomment>
-            <translation>4: Apply an optional SELinux label when the sandbox starts the application.</translation>
+            <translation>Establecer etiqueta de ejecutable SELinux</translation>
         </message>
         <message>
             <source>Apply an optional SELinux label when the sandbox starts the application.</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["13e595db9ed42b252a9bf320101d3046a663fa453c73ebe271caab88032ee5e7", "contextual:79ee5bed9f3428359a2b1b4f9005755584ec210d9e5dcf49ca78451360399b4b"]]</translatorcomment>
-            <translation>5: Executable label</translation>
+            <translation>Aplique una etiqueta SELinux opcional cuando el entorno aislado inicie la aplicación.</translation>
         </message>
         <message>
             <source>Executable label</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["f3ecf0208c8428bc63f1fa5a0dd1ccc856d15f6a4a369a3aa6a711de723c41d8", "contextual:570d49c1695061c7eda5c42ca60406c5f76b8764baefa13bd09b3352e2923404"]]</translatorcomment>
-            <translation>6: SELinux execution label applied when the application starts.</translation>
+            <translation>Etiqueta de ejecutable</translation>
         </message>
         <message>
             <source>SELinux execution label applied when the application starts.</source>
@@ -4046,7 +4046,7 @@ TolkTolk records: [["8fa956c13e492c9c29e2ebc76a0876e8ff2e72c994859bdc6ef4782d7e8
             <source>Use seccomp filter</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["dabff6ad27b3e8d0cd94f167745e082e90b99e4598cb28a76b5b55d973768639", "contextual:775e4253d495542eb81f2e4bf7315098f8260999f886b1b6a3eb95567e0b296b"]]</translatorcomment>
-            <translation>7: Use seccomp filter</translation>
+            <translation>Usar filtro seccomp</translation>
         </message>
         <message>
             <source>Enable an optional Bubblewrap seccomp filter.</source>
@@ -4399,7 +4399,7 @@ TolkTolk records: [["9d0b50ee79d625020a7442a4c29898f32446cadf0f74d35c8c2f4d31fce
             <source>Installed AppBoxes</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["c16813557564d16fb3ef6fea7d5d6cbe97ad244a086dd5a2e6f6678fb063dccd", "contextual:c28bb9dd5ce524da5fa77737f856325dca73f806707fea29feee90b70b7af23e"]]</translatorcomment>
-            <translation>Instalado AppBoxes</translation>
+            <translation>AppBoxes instaladas</translation>
         </message>
         <message>
             <source>NX AppHub Wiki</source>
