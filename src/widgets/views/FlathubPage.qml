@@ -1409,6 +1409,7 @@ Maui.Page {
                         clip: true
                         model: appHub.flathubModel
                         flickable.interactive: false
+                        flickable.reuseItems: false
 
                         holder.visible: count === 0
                         holder.title: appHub.flatpakInstalledLoading ? qsTr("Loading Flatpaks…") : qsTr("No User Flatpaks Installed")

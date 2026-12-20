@@ -2176,6 +2176,7 @@ Maui.Page {
                         clip: true
                         model: appHub.appHubModel
                         flickable.interactive: false
+                        flickable.reuseItems: false
 
                         holder.visible: count === 0
                         holder.title: qsTr("No AppBoxes Installed")
