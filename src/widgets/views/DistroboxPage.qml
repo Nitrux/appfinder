@@ -234,8 +234,15 @@ Maui.Page {
             holder.title: appHub.distroboxLoading ? qsTr("Loading Containers…") : qsTr("No Distrobox containers")
             holder.body: appHub.distroboxLoading ? qsTr("Reading containers and their details…") : qsTr("Create a development sandbox to manage it from this dashboard.")
             holder.content: Maui.ProgressIndicator {
+                id: containerProgress
                 visible: appHub.distroboxLoading
                 width: containersBrowser.width * 0.7
+
+                Binding {
+                    target: containerProgress.background
+                    property: "radius"
+                    value: Maui.Style.radiusV
+                }
             }
 
             delegate: Item {

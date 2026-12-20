@@ -698,8 +698,15 @@ Maui.Page {
                 holder.title: appHub.flathubCollectionLoading ? qsTr("Loading...") : qsTr("No apps available!")
                 holder.body: appHub.flathubCollectionLoading ? qsTr("Fetching from Flathub.") : qsTr("Flathub could not be loaded.")
                 holder.content: Maui.ProgressIndicator {
+                    id: collectionProgress
                     visible: appHub.flathubCollectionLoading
                     width: collectionGrid.width * 0.7
+
+                    Binding {
+                        target: collectionProgress.background
+                        property: "radius"
+                        value: Maui.Style.radiusV
+                    }
                 }
 
                 delegate: Item {

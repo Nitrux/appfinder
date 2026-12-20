@@ -46,7 +46,7 @@ TolkTolk records: [["a01a5fce396edb612052db25ebeb325a72134c8369eb9c771d47ab18d81
             <source>OS Target</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["38c80086b8b6ec5fc80a5be744a6d7a5eb4286f640cba0c41e2ad452a3b29e69", "contextual:9bdc4788270b6a07ce019ade168694560d7c470258c7b65f160d04d4eca2753e"]]</translatorcomment>
-            <translation>Objeto del sistema operativo</translation>
+            <translation>Versión del S.O. objetivo</translation>
         </message>
         <message>
             <source>Runtime</source>
@@ -2982,7 +2982,7 @@ TolkTolk records: [["cee7f43fb5e824e0d819af8741a66813a1a04f36701c9effb39e42ba14e
             <source>Other Remotes</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["0b472e532eb8a9e1910ba6406380003e76d74f6cf122cd7d3e230a97d88a657f", "contextual:ad88e22452eb9ce58b808ebb9ea8c0c1c9cd537dcc9c9d67418b2519fc0b590c"]]</translatorcomment>
-            <translation>Otras remotas</translation>
+            <translation>Otros remotos</translation>
         </message>
         <message>
             <source>Flathub</source>
@@ -3289,7 +3289,7 @@ TolkTolk records: [["3c7dbfa230ba888476a08c94f942420148fa1a897e2db3a027bb5fcce8b
             <source>Other Remotes</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["0b472e532eb8a9e1910ba6406380003e76d74f6cf122cd7d3e230a97d88a657f", "contextual:b00906a347eef2ee9b1784365f08183295705ccf6c8ada5f9d2415d6ae285e50"]]</translatorcomment>
-            <translation>Otras remotas</translation>
+            <translation>Otros remotos</translation>
         </message>
         <message>
             <source>Containers</source>

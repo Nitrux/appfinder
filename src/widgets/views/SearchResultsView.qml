@@ -89,8 +89,15 @@ Maui.ScrollColumn {
                 holder.title: control.searching ? qsTr("Searching…") : control.emptyTitle
                 holder.body: control.searching ? qsTr("Fetching search results.") : control.emptyBody
                 holder.content: Maui.ProgressIndicator {
+                    id: searchProgress
                     visible: control.searching
                     width: control.width * 0.7
+
+                    Binding {
+                        target: searchProgress.background
+                        property: "radius"
+                        value: Maui.Style.radiusV
+                    }
                 }
 
                 delegate: control.delegateComponent ? control.delegateComponent : defaultDelegate

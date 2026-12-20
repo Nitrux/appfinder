@@ -60,7 +60,7 @@ TolkTolk records: [["d4d595d5db0bea531b181a037e95cc27b404166295e5134171e30c74152
             <source>OS Target</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["b72269e1e02e4480b74faa8dd2e5a9bc13996464899d7d52e8ed4138da1584a3", "contextual:9406fef72d48c96ad324c20bac9120786b84df2702fdff90e4b200e104d76d31"]]</translatorcomment>
-            <translation>Alvo de Sistema Operacional</translation>
+            <translation>Versão do SO de destino</translation>
         </message>
         <message>
             <source>Runtime</source>
