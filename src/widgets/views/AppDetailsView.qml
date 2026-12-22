@@ -74,7 +74,7 @@ Maui.ScrollColumn {
                                                 && appHub.operationAction.startsWith(control.operationPrefix)
                                                 && control.operationPrefix.length > 0
                                                 && appHub.operationIdentifier === control.itemIdentifier
-    readonly property string actionText: control.itemOperationActive ? appHub.operationLabel : control.resolvedActionText
+    readonly property string actionText: control.itemOperationActive ? appHub.operationLabel : control.translatedAction(control.resolvedActionText)
     readonly property bool actionEnabled: control.actionEnabledResolver(control.itemData)
     readonly property bool compactLayout: Maui.Handy.isMobile || control.availableWidth < Maui.Style.units.gridUnit * 30
     readonly property int actionStatus: {
@@ -82,6 +82,15 @@ Maui.ScrollColumn {
         return action === "install" || action === "build" || action === "activate" ? Maui.Controls.Positive
                : action === "remove" ? Maui.Controls.Negative
                                        : Maui.Controls.Normal
+    }
+
+    function translatedAction(action) {
+        switch (action) {
+        case "Install": return qsTr("Install")
+        case "Activate": return qsTranslate("AppHubPage", "Activate")
+        case "Remove": return qsTranslate("FlathubPage", "Remove")
+        default: return action
+        }
     }
 
     function itemDataWithAction(identifier, actionText, actionIcon, status) {
@@ -844,7 +853,7 @@ Maui.ScrollColumn {
                 readonly property string displayActionText: appHub.operationAction.startsWith(control.operationPrefix)
                                                             && control.operationPrefix.length > 0
                                                             && appHub.operationIdentifier === itemIdentifier
-                                                            ? appHub.operationLabel : primaryActionText
+                                                            ? appHub.operationLabel : control.translatedAction(primaryActionText)
                 readonly property color previewBackground: itemAccentColor.length > 0
                                                            ? Maui.ColorUtils.tintWithAlpha(Maui.Theme.alternateBackgroundColor,
                                                                                             itemAccentColor,
@@ -957,7 +966,7 @@ Maui.ScrollColumn {
 
                                         AppFinderChip {
                                             visible: similarDelegate.itemStatus.length > 0 && similarDelegate.itemStatus.toLowerCase() !== "available"
-                                            text: similarDelegate.itemStatus
+                                            text: translatedStatus(similarDelegate.itemStatus)
                                         }
 
                                         Item { Layout.fillWidth: true }

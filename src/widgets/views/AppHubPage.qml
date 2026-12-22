@@ -2168,6 +2168,12 @@ Maui.Page {
 
                     Maui.ListBrowser {
                         id: installedAppBoxBrowser
+                        readonly property bool traceRows: Qt.application.arguments.includes("--debug-installed-rows")
+                        function logRows(event) {
+                            if (Window.window)
+                                Window.window.logInstalledRows("AppHub", flickable, event)
+                        }
+
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredHeight: holder.visible ? holder.implicitHeight : -1
@@ -2184,6 +2190,16 @@ Maui.Page {
 
                         delegate: Maui.ListBrowserDelegate {
                             id: installedDelegate
+                            readonly property int diagnosticIndex: index
+                            visible: index >= 0
+                            Component.onCompleted: {
+                                if (installedAppBoxBrowser.traceRows)
+                                    Qt.callLater(installedAppBoxBrowser.logRows, "created")
+                            }
+                            onHoveredChanged: {
+                                if (installedAppBoxBrowser.traceRows)
+                                    installedAppBoxBrowser.logRows(hovered ? "enter" : "leave")
+                            }
                             mouseArea.z: -1
                             readonly property bool removing: appHub.busy && appHub.operationAction === "apphub-remove"
                                                              && appHub.operationIdentifier === model.identifier

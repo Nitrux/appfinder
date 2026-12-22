@@ -35,6 +35,15 @@ Maui.ScrollColumn {
     property var secondaryActionTextResolver: function(item) { return "" }
     property var secondaryActionIconResolver: function(item) { return "" }
 
+    function translatedAction(action) {
+        switch (action) {
+        case "Install": return qsTranslate("FlathubPage", "Install")
+        case "Activate": return qsTranslate("AppHubPage", "Activate")
+        case "Remove": return qsTranslate("FlathubPage", "Remove")
+        default: return action
+        }
+    }
+
     padding: Maui.Style.contentMargins
     spacing: Maui.Style.space.big
 
@@ -128,7 +137,7 @@ Maui.ScrollColumn {
                                                                 && appHub.operationAction.startsWith(control.operationPrefix)
                                                                 && control.operationPrefix.length > 0
                                                                 && appHub.operationIdentifier === itemIdentifier
-                                                                ? appHub.operationLabel : primaryActionText
+                                                                ? appHub.operationLabel : control.translatedAction(primaryActionText)
                     readonly property bool secondaryActionVisible: control.secondaryActionVisibleResolver(model)
                     readonly property bool statusPositive: resultDelegate.itemStatus === "Installed" || resultDelegate.itemStatus === "Active"
                                                        || resultDelegate.itemStatus.toLowerCase().indexOf("up") >= 0
@@ -244,7 +253,7 @@ Maui.ScrollColumn {
 
                                     AppFinderChip {
                                         visible: resultDelegate.itemStatus.length > 0 && resultDelegate.itemStatus.toLowerCase() !== "available"
-                                        text: resultDelegate.itemStatus
+                                        text: translatedStatus(resultDelegate.itemStatus)
                                     }
 
                                     Item { Layout.fillWidth: true }

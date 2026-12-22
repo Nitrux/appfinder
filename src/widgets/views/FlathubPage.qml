@@ -1402,6 +1402,12 @@ Maui.Page {
 
                     Maui.ListBrowser {
                         id: installedBrowser
+                        readonly property bool traceRows: Qt.application.arguments.includes("--debug-installed-rows")
+                        function logRows(event) {
+                            if (Window.window)
+                                Window.window.logInstalledRows("Flathub", flickable, event)
+                        }
+
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         verticalScrollBarPolicy: ScrollBar.AlwaysOff
@@ -1417,6 +1423,16 @@ Maui.Page {
 
                         delegate: Maui.ListBrowserDelegate {
                             id: userInstalledDelegate
+                            readonly property int diagnosticIndex: index
+                            visible: index >= 0
+                            Component.onCompleted: {
+                                if (installedBrowser.traceRows)
+                                    Qt.callLater(installedBrowser.logRows, "created")
+                            }
+                            onHoveredChanged: {
+                                if (installedBrowser.traceRows)
+                                    installedBrowser.logRows(hovered ? "enter" : "leave")
+                            }
                             width: ListView.view.width
                             mouseArea.preventStealing: true
                             mouseArea.z: -1

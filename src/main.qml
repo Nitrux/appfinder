@@ -17,6 +17,18 @@ import "widgets/views"
 Maui.ApplicationWindow {
     id: root
 
+    function logInstalledRows(source, view, event) {
+        console.info("[installed-rows]", source, event, "count", view.count, "contentY", view.contentY)
+        for (const row of view.contentItem.children) {
+            if (!row.label1 || !row.label2)
+                continue
+            const position = row.mapToItem(view, 0, 0)
+            console.info("[installed-rows]", row, "index", row.diagnosticIndex,
+                         "y", position.y, "height", row.height, "visible", row.visible,
+                         "opacity", row.opacity, "hovered", row.hovered, row.label1.text, row.label2.text)
+        }
+    }
+
     onActiveChanged: {
         if (active && currentSection === 2)
             appHub.refreshDistroboxes()

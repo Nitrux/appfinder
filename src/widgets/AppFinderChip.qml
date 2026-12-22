@@ -19,6 +19,15 @@ Maui.Chip {
     implicitWidth: chipValue.implicitWidth + padding * 2
     implicitHeight: chipValue.implicitHeight + padding * 2
 
+    function translatedStatus(value) {
+        switch (value) {
+        case "Installed": return qsTranslate("FlathubPage", "Installed")
+        case "Active": return qsTranslate("AppHubPage", "Active")
+        case "Inactive": return qsTranslate("AppHubPage", "Inactive")
+        default: return value
+        }
+    }
+
     background: Rectangle {
         color: control.color
         opacity: 0.3
