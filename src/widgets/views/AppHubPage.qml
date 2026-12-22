@@ -795,9 +795,9 @@ Maui.Page {
                 if (control.detailVisible && (action === "install" || action === "remove")) {
                     const installed = action === "install"
                     control.detailItem = appHubDetailsView.itemDataWithAction(identifier,
-                                                                              installed ? qsTr("Remove") : qsTr("Activate"),
+                                                                              installed ? "Remove" : "Activate",
                                                                               installed ? "edit-delete" : "run-build",
-                                                                              installed ? qsTr("Active") : qsTr("Inactive"))
+                                                                              installed ? "Active" : "Inactive")
                 }
                 return
             }
