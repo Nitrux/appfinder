@@ -76,8 +76,9 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
             if (!m_error.isEmpty()) {
                 qWarning().noquote() << "AppFinder Android:" << action << name << m_error;
                 const bool unconfirmed = !m_operationAction.isEmpty() && m_stage == u"versions"_s && !result.catalog;
-                emit operationError(result.catalog ? u"browse"_s : action,
-                                    result.catalog ? (izzy ? u"IzzyOnDroid"_s : u"F-Droid"_s) : name, unconfirmed);
+                const bool catalogError = result.catalog && action != u"launch"_s;
+                emit operationError(catalogError ? u"browse"_s : action,
+                                    catalogError ? (izzy ? u"IzzyOnDroid"_s : u"F-Droid"_s) : name, unconfirmed);
             }
             m_stage = action;
             if (result.catalog && !(!m_rows.isEmpty() && !m_error.isEmpty()

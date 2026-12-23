@@ -620,11 +620,6 @@ bool Worker::initialized()
     return QFileInfo(images, u"system.img"_s).size() > 0 && QFileInfo(images, u"vendor.img"_s).size() > 0;
 }
 
-void Worker::launchDetached(const QStringList &command)
-{
-    require(QProcess::startDetached(waydroid, command), u"Cannot start the Waydroid launcher"_s);
-}
-
 void Worker::startSession()
 {
     QProcess session;
@@ -684,11 +679,8 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
             QRegularExpression::CaseInsensitiveOption);
         auto status = run({u"status"_s});
         for (int attempt = 0; attempt < 3; ++attempt) {
-            if (stopped.match(status).hasMatch()) {
-                // The launcher owns the foreground session until Android shuts down.
-                launchDetached(command);
-                return;
-            }
+            if (stopped.match(status).hasMatch())
+                ready(progress);
             try {
                 run(command);
             } catch (const QString &error) {
@@ -829,7 +821,7 @@ Result Worker::execute(const QString &action, bool izzy, const QVariantMap &app,
     try {
         const auto path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/appfinder/android.json"_s;
         auto state = QFileInfo::exists(path) ? object(read(path)) : QJsonObject();
-        if (action == u"refresh"_s && initialized())
+        if (action == u"refresh"_s && (initialized() || state["lastSync"].toInteger() > 0))
             manage(u"sync"_s, sources[izzy ? 1 : 0], {}, path, state, progress);
         if (action != u"browse"_s && action != u"refresh"_s) {
             require(QStringList{u"sync"_s, u"launch"_s, u"install"_s, u"update"_s, u"remove"_s}.contains(action),
@@ -838,6 +830,16 @@ Result Worker::execute(const QString &action, bool izzy, const QVariantMap &app,
             const auto &source = sources[izzy ? 1 : 0];
             require(action == u"sync"_s || name == source.name,
                     u"Invalid application source"_s);
+            if (action == u"launch"_s && !initialized()) {
+                manage(u"sync"_s, source, {}, path, state, progress);
+                if (!state["installed"].toObject().contains(app.value(u"identifier"_s).toString())) {
+                    auto result = catalog(izzy, false, state, progress);
+                    if (!result.error.isEmpty())
+                        return {{}, result.error};
+                    result.error = u"Application is no longer installed after Waydroid setup."_s;
+                    return result;
+                }
+            }
             manage(action, source, app, path, state, progress);
             if (action == u"launch"_s)
                 return {};

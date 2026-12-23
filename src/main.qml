@@ -1081,7 +1081,10 @@ Maui.ApplicationWindow {
                 androidDetails.flickable.contentY = androidDetails.flickable.originY
             }
             function request(action, app) {
-                androidApps.request(action, izzy, app || {})
+                if ((action === "launch" || (action === "refresh" && androidApps.lastSync > 0)) && androidApps.needsSetup())
+                    confirm(action, app)
+                else
+                    androidApps.request(action, izzy, app || {})
             }
             readonly property int mode: root.androidMode
             readonly property string category: root.androidCategory
@@ -1414,6 +1417,7 @@ Maui.ApplicationWindow {
                                 ? { title: androidView.category, apps: androidView.shownApps, hasMore: androidView.categoryApps.length > androidView.categoryLimit }
                                 : modelData.tabbed ? categoryTabs.collection : modelData
                             Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignHCenter
                             spacing: Maui.Style.space.small
                             Maui.SectionHeader {
                                 visible: !section.modelData.tabbed && !section.modelData.categoryPage
@@ -1723,14 +1727,70 @@ Maui.ApplicationWindow {
                 id: confirmation
                 property string operation: ""
                 property var app: ({})
-                title: operation === "install" ? "Waydroid" : qsTr("Update")
+                title: operation !== "update" ? "Waydroid" : qsTr("Update")
+                template.iconSource: operation !== "update" ? "waydroid" : ""
+                Binding {
+                    when: confirmation.operation !== "update"
+                    confirmation.implicitWidth: Maui.Style.units.gridUnit * 22
+                    confirmation.width: confirmation.parent ? Math.min(confirmation.implicitWidth, confirmation.parent.width - confirmation.leftMargin - confirmation.rightMargin) : confirmation.implicitWidth
+                    confirmation.template.label2.wrapMode: Text.Wrap
+                    confirmation.template.label2.elide: Text.ElideNone
+                }
+                Binding {
+                    when: confirmation.operation !== "update"
+                    target: confirmation.template.leftLabels.Layout
+                    property: "minimumWidth"
+                    value: 0
+                }
+                Binding {
+                    when: confirmation.operation !== "update"
+                    target: confirmation.template.label2.Layout
+                    property: "minimumWidth"
+                    value: 0
+                }
                 template.label2.textFormat: Text.PlainText
-                message: operation === "install" ? qsTr("Waydroid hasn't been set up yet; press OK to begin.")
+                property bool settingUp: false
+                readonly property bool downloading: settingUp && androidApps.stage.startsWith("init:")
+                message: settingUp ? (downloading ? androidApps.operationLabel : qsTranslate("AndroidBackend", "Setting up Waydroid…"))
+                    : operation !== "update" ? qsTr("Waydroid hasn't been set up yet; press OK to begin.")
                     : (app.name || "")
+                ProgressBar {
+                    Layout.fillWidth: true
+                    visible: confirmation.settingUp
+                    indeterminate: !confirmation.downloading
+                    to: 100
+                    value: confirmation.downloading ? Number(androidApps.stage.slice(5)) : 0
+                }
+                Binding {
+                    when: confirmation.settingUp
+                    confirmation.closePolicy: Popup.NoAutoClose
+                    confirmation.header.enabled: false
+                    confirmation.footer.visible: false
+                }
                 standardButtons: Dialog.Ok | Dialog.Cancel
+                onAboutToShow: {
+                    // Keep the localized OK button, but only close after setup finishes.
+                    standardButton(Dialog.Ok).DialogButtonBox.buttonRole = operation === "update"
+                        ? DialogButtonBox.AcceptRole : DialogButtonBox.ApplyRole
+                }
+                onApplied: {
+                    settingUp = true
+                    androidApps.request(operation, androidView.izzy, app)
+                }
+                Connections {
+                    target: androidApps
+                    enabled: confirmation.settingUp
+                    function onSetupCompleted() { confirmation.close() }
+                    function onOperationError() { confirmation.close() }
+                    function onChanged() {
+                        if (!androidApps.busy)
+                            confirmation.close()
+                    }
+                }
+                onClosed: settingUp = false
                 onAccepted: {
                     close()
-                    androidView.request(operation, app)
+                    androidApps.request(operation, androidView.izzy, app)
                 }
                 onRejected: close()
             }

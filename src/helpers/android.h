@@ -36,7 +36,6 @@ protected:
     virtual QString run(QStringList arguments, bool privileged = false, int timeout = 90000,
                         const Progress &downloadProgress = {});
     virtual void startSession();
-    virtual void launchDetached(const QStringList &command);
 
 private:
     bool m_cacheOnly = false;

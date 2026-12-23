@@ -58,11 +58,6 @@ public:
         calls << u"download"_s;
     }
 
-    void launchDetached(const QStringList &command) override
-    {
-        calls << u"detached "_s + command.join(u' ');
-    }
-
     bool initialized() override { return configured; }
     void startSession() override { running = true; calls << u"session start"_s; }
 
@@ -71,6 +66,8 @@ public:
         const auto command = args.join(u' ');
         calls << command;
         if (privileged && command == u"init -s VANILLA"_s) {
+            if (!authorized)
+                throw u"Authorization cancelled"_s;
             progress(u"init:25"_s);
             configured = true;
         } else if (command == u"status"_s)
@@ -285,11 +282,44 @@ private slots:
         QVERIFY(!worker.calls.contains("download"));
     }
 
+    void recoverMissingImages()
+    {
+        FakeWorker worker;
+        worker.installed = 1;
+        QVERIFY(worker.request("launch").error.isEmpty());
+        QVERIFY(worker.stages.contains("setup-ready"));
+        QVERIFY(worker.calls.contains("app launch net.example"));
+
+        worker.configured = worker.running = false;
+        worker.installed = 0;
+        worker.calls.clear();
+        const auto missing = worker.request("launch");
+        QVERIFY(!missing.error.isEmpty());
+        QCOMPARE(missing.rows.size(), 1);
+        QVERIFY(!missing.rows.value(0).toMap()["installed"].toBool());
+        QVERIFY(!worker.calls.contains("app launch net.example"));
+
+        worker.configured = worker.running = false;
+        worker.calls.clear();
+        QVERIFY(worker.request("refresh").error.isEmpty());
+        QVERIFY(worker.calls.contains("init -s VANILLA"));
+    }
+
+    void cancelledLaunchSetup()
+    {
+        FakeWorker worker;
+        worker.authorized = false;
+        QCOMPARE(worker.request("launch").error, u"Authorization cancelled"_s);
+        QCOMPARE(worker.calls, QStringList({"init -s VANILLA"}));
+    }
+
     void launchSessionStates()
     {
         FakeWorker worker;
+        worker.configured = true;
         QVERIFY(worker.request("launch").error.isEmpty());
-        QCOMPARE(worker.calls, QStringList({u"status"_s, u"detached app launch net.example"_s}));
+        QCOMPARE(worker.calls, QStringList({"status", "status", "session start", "prop get sys.boot_completed",
+                                            "app launch net.example", "status"}));
         worker.running = true;
         for (bool frozen : {false, true}) {
             worker.frozen = frozen;
@@ -302,6 +332,7 @@ private slots:
     void launchRecovery()
     {
         FakeWorker worker;
+        worker.configured = true;
         worker.running = true;
         worker.launchFailures = 1;
         QVERIFY(worker.request("launch").error.isEmpty());
