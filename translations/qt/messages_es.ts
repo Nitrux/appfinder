@@ -3665,15 +3665,11 @@ TolkTolk records: [["1565525e9e35a6893ce46b8ba3f145b30b77a5863c9907c474fe92f5a5b
         </message>
         <message>
             <source>Installed Flatpaks from repositories outside Flathub.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8b351adb56355ffc40a4986ab30267eecae89710c63d09cba764a35adfda3ef5", "contextual:170f52cf3c30e8883dfb00c31d1dca688d10eabb390ffbb27b25f75d8d8efb07"]]</translatorcomment>
-            <translation>[{</translation>
+            <translation>Flatpaks instalados desde repositorios externos a Flathub.</translation>
         </message>
         <message>
             <source>Flatpaks installed system-wide.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8b351adb56355ffc40a4986ab30267eecae89710c63d09cba764a35adfda3ef5", "contextual:170f52cf3c30e8883dfb00c31d1dca688d10eabb390ffbb27b25f75d8d8efb07"]]</translatorcomment>
-            <translation>[{</translation>
+            <translation>Flatpaks instalados para todos los usuarios.</translation>
         </message>
         <message>
             <source>No Applications from Other Sources</source>
@@ -3722,9 +3718,11 @@ TolkTolk records: [["3c7dbfa230ba888476a08c94f942420148fa1a897e2db3a027bb5fcce8b
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["0b472e532eb8a9e1910ba6406380003e76d74f6cf122cd7d3e230a97d88a657f", "contextual:b00906a347eef2ee9b1784365f08183295705ccf6c8ada5f9d2415d6ae285e50"]]</translatorcomment>
-            <translation>Otros remotos</translation>
+            <translation>Otros Repositorios</translation>
+        </message>
+        <message>
+            <source>All Remotes</source>
+            <translation>Todos los repositorios</translation>
         </message>
         <message>
             <source>Containers</source>
@@ -4722,12 +4720,6 @@ TolkTolk records: [["3e9fd1e91692b0435c6b258012d4c70b7b8dbc69363af48c29cc69241cd
             <translation>Añadidas fuentes</translation>
         </message>
         <message>
-            <source>%1 • %2</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:7e94c338b8ba5c29f6af2b38d47ef4772a2a5a24f0bd3232901317cf8248f60b"]]</translatorcomment>
-            <translation>%1 • %2</translation>
-        </message>
-        <message>
             <source>System</source>
             <translation>Sistema</translation>
         </message>
@@ -4832,7 +4824,7 @@ TolkTolk records: [["32358ceb69dfba29c17e17362169d1c97930062f0bd4718f0ead0bade76
         </message>
         <message>
             <source>Other Remotes</source>
-            <translation>Otros remotos</translation>
+            <translation>Otros repositorios</translation>
         </message>
         <message>
             <source>Distrobox</source>
@@ -5104,9 +5096,7 @@ TolkTolk records: [["f9618693ab0e05f9bd60a900dbf997964c56e815b35b7278b6afc4c372a
         </message>
         <message>
             <source>All Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["7a6fb82dd66e7f72db90627a14661101682cf24072bb4063ee801274bbc5898e", "contextual:1aa8cd026a62aee795c71eac2ec779b8e97b2c9373b29ad8306e5dc42e78a955"]]</translatorcomment>
-            <translation>Todos los dispositivos remotos</translation>
+            <translation>Todos los repositorios</translation>
         </message>
         <message>
             <source>All Categories</source>

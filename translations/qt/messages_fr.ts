@@ -3901,15 +3901,11 @@ TolkTolk records: [["edfee1a47d6c11363855bf59e520d45320c10aa94526ae57867b564bd4a
         </message>
         <message>
             <source>Installed Flatpaks from repositories outside Flathub.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["8507c20814243db330c1fa8912d242057ff2ac5d9e85d83acb6ce693aed7e718", "contextual:51d752011ce43a46c74a5b9b3687b6d2e495b5d600a0af43384b19ea54661509"]]</translatorcomment>
-            <translation>Flatpaks installés depuis des répertoires extérieurs à Flathub.</translation>
+            <translation>Flatpaks installés depuis des dépôts autres que Flathub.</translation>
         </message>
         <message>
             <source>Flatpaks installed system-wide.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["9152386caede9ecb08e37fa44ce6b3aa104c6fac940fbe7365ae49c1c0a77238", "contextual:51d752011ce43a46c74a5b9b3687b6d2e495b5d600a0af43384b19ea54661509"]]</translatorcomment>
-            <translation>Les Flatpaks sont installés système-wide.</translation>
+            <translation>Flatpaks installés pour tous les utilisateurs.</translation>
         </message>
         <message>
             <source>No Applications from Other Sources</source>
@@ -3964,9 +3960,11 @@ TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb538928
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["6c4793b5ecc5dbdd412f09b7d643d4c176a55df7325576c951b4dce9541c415b", "contextual:572618531e951a013b1660fef31bec2c57c46b56165f4082656d0642a22f0005"]]</translatorcomment>
-            <translation>Autres appareils distants</translation>
+            <translation>Autres Dépôts</translation>
+        </message>
+        <message>
+            <source>All Remotes</source>
+            <translation>Tous les dépôts</translation>
         </message>
         <message>
             <source>Containers</source>
@@ -4977,9 +4975,7 @@ TolkTolk records: [["4173f42a691047892d5112fab6e25097634ab80b6c7b56648b1cb642720
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["5fc9f8634c0886cb4554fbdb252c1938b025c69874fa42f24055bb8bb96ac2a1", "contextual:746362234dce96839ab974284f258d23bc32e8a32f34389859bf5074bd5793a3"]]</translatorcomment>
-            <translation>Autres télécommandes</translation>
+            <translation>Autres dépôts</translation>
         </message>
         <message>
             <source>Manage added Flatpak remotes and sidebar visibility.</source>
@@ -5010,12 +5006,6 @@ TolkTolk records: [["65f2096f76658dfd450aed3b52ae5002aa039d402094dada76b3775f223
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["b21f880c7f4d1678892a57e799371f608440d23db9c948b7dabf91527d43703a", "contextual:4444f36285c46c98f296b1ef0c5ac9c69899a2b36d1231e06b0f9fe21a3de23f"]]</translatorcomment>
             <translation>Sources ajoutées</translation>
-        </message>
-        <message>
-            <source>%1 • %2</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:5e5e1cef83bf6aae84428967be24a389c4c06c6f06b7902a3a4f337bb71dfbe8"]]</translatorcomment>
-            <translation>%1 • %2</translation>
         </message>
         <message>
             <source>System</source>
@@ -5414,9 +5404,7 @@ TolkTolk records: [["ef23a5940244e0f5b4c5a5f5b53259165e40a7ab9fc639551d2819dec83
         </message>
         <message>
             <source>All Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d2d626b4c5f9a2d0bf93b8d8d8fbd3f34192fadb455d979da141f17ef83576aa", "contextual:00e9804a2178edcc2820425e4b6ba642daccf712c43232fe3e0d5c748741ce38"]]</translatorcomment>
-            <translation>Tous les appareils distants</translation>
+            <translation>Tous les dépôts</translation>
         </message>
         <message>
             <source>All Categories</source>

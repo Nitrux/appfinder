@@ -3964,9 +3964,11 @@ TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb538928
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["9a26904c1db0835275652656fffbd80095c9996cca0175324a592fdcf76b4668", "contextual:68714cd58fb922fbda9ad4ccb686916591d2b95b9a0ef6bd21228f4c31d14ca1"]]</translatorcomment>
-            <translation>Outros Remotos</translation>
+            <translation>Outros Repositórios</translation>
+        </message>
+        <message>
+            <source>All Remotes</source>
+            <translation>Todos os repositórios</translation>
         </message>
         <message>
             <source>Containers</source>
@@ -4977,9 +4979,7 @@ TolkTolk records: [["eb25cda1bd6882482ca0d0a0f0666c65e5ee6b93dd122c8a75207d1c1cd
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["9a26904c1db0835275652656fffbd80095c9996cca0175324a592fdcf76b4668", "contextual:625b9aea4ad18b9e1a0f4ec050ef76bd22f71331be6632c800ffeff81e1f960c"]]</translatorcomment>
-            <translation>Outros Remotos</translation>
+            <translation>Outros repositórios</translation>
         </message>
         <message>
             <source>Manage added Flatpak remotes and sidebar visibility.</source>
@@ -5010,12 +5010,6 @@ TolkTolk records: [["4e20f1d15400abb522d07fda96e1b361a590b7da6a337feefcb32211bc0
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["2142e4334de4bc67a5b620167c290cd57525c918d54b47a12824baa373290ae2", "contextual:a32fa7476c100b5107039c6c82018c6b74fcb7ce2fdfb70154c7a13208467c46"]]</translatorcomment>
             <translation>Fontes Adicionadas</translation>
-        </message>
-        <message>
-            <source>%1 • %2</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:c4528fc5c15ec7f0d121ae05d00d9fea4adcfba05a9339a58e6b93265690f3c8"]]</translatorcomment>
-            <translation>%1 • %2</translation>
         </message>
         <message>
             <source>System</source>
@@ -5128,9 +5122,7 @@ TolkTolk records: [["a93e7a0ff5f03b289c253b9a24bba33952fc8576d07165821a7584ecee2
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["9a26904c1db0835275652656fffbd80095c9996cca0175324a592fdcf76b4668", "contextual:46257711be90953069bf7a1fb1a01499d8bdcf2422c36abd42bd5aaffb103737"]]</translatorcomment>
-            <translation>Outros Remotos</translation>
+            <translation>Outros repositórios</translation>
         </message>
         <message>
             <source>Distrobox</source>
@@ -5416,9 +5408,7 @@ TolkTolk records: [["59dc926760d04aeaf3f80c4c954b3d948f2594a6b73c8e0332f4ca14366
         </message>
         <message>
             <source>All Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["59785220dbd563036f43059ee3d3fe6421852688cdef394f58ac42d8bb285ee4", "contextual:27a6b08137a8237e7c9f756d20a9be8426213ab131151ec3383ed41010242f1b"]]</translatorcomment>
-            <translation>Todos os Remotos</translation>
+            <translation>Todos os repositórios</translation>
         </message>
         <message>
             <source>All Categories</source>

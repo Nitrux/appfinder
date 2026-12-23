@@ -33,6 +33,7 @@
 #include <QTimer>
 #include <QThread>
 #include <QUrl>
+#include <QXmlStreamReader>
 
 #include <glib.h>
 
@@ -1022,6 +1023,7 @@ QString AppHubBackend::operationAction() const
     case Operation::AppHubSync: return QStringLiteral("apphub-refresh");
     case Operation::FlatpakCatalog: return QStringLiteral("flatpak-catalog");
     case Operation::FlatpakRepositoryAdd: return QStringLiteral("flatpak-repository-add");
+    case Operation::FlatpakRepositoryRemove: return QStringLiteral("flatpak-repository-remove");
     case Operation::FlatpakInstall: return QStringLiteral("flatpak-install");
     case Operation::FlatpakUpdate: return QStringLiteral("flatpak-update");
     case Operation::FlatpakRollbackInfo:
@@ -1069,6 +1071,7 @@ QString AppHubBackend::operationLabel() const
     case Operation::FlatpakRollbackInfo:
     case Operation::FlatpakRollbackParent: return tr("Looking for the previous build");
     case Operation::FlatpakRollback: return tr("Rolling back");
+    case Operation::FlatpakRepositoryRemove:
     case Operation::FlatpakRemove: return tr("Removing");
     case Operation::FlatpakAddonInstall: return tr("Installing add-on");
     case Operation::FlatpakAddonRemove: return tr("Removing add-on");
@@ -1166,8 +1169,10 @@ bool AppHubBackend::isRootfulDistrobox(const QString &name) const
     return false;
 }
 
-QByteArray AppHubBackend::runCommand(const QString &program, const QStringList &arguments, int timeout) const
+QByteArray AppHubBackend::runCommand(const QString &program, const QStringList &arguments, int timeout, qsizetype outputLimit) const
 {
+    if (!outputLimit)
+        outputLimit = MaxProcessOutputBytes;
     const QString executable = findExecutable(program);
     if (executable.isEmpty())
         return {};
@@ -1197,7 +1202,7 @@ QByteArray AppHubBackend::runCommand(const QString &program, const QStringList &
         process.waitForFinished(qMin(remaining, 100));
         output += process.readAllStandardOutput();
         errorOutput += process.readAllStandardError();
-        if (output.size() + errorOutput.size() > MaxProcessOutputBytes) {
+        if (output.size() + errorOutput.size() > outputLimit) {
             process.kill();
             process.waitForFinished();
             return {};
@@ -1206,7 +1211,7 @@ QByteArray AppHubBackend::runCommand(const QString &program, const QStringList &
 
     output += process.readAllStandardOutput();
     errorOutput += process.readAllStandardError();
-    if (output.size() + errorOutput.size() > MaxProcessOutputBytes || process.exitCode() != 0)
+    if (output.size() + errorOutput.size() > outputLimit || process.exitCode() != 0)
         return {};
 
     return output;
@@ -1382,6 +1387,9 @@ void AppHubBackend::emitFlatpakOperationResult(Operation operation,
     case Operation::FlatpakCatalog:
         if (!success)
             emit remoteCatalogReady(identifier, {}, error);
+        return;
+    case Operation::FlatpakRepositoryRemove:
+        emit remoteRemovalFinished(identifier, m_process->arguments().value(1) == QLatin1String("--system"), error);
         return;
     case Operation::FlatpakRepositoryAdd:
         action = QStringLiteral("add-repository");
@@ -1961,24 +1969,27 @@ void AppHubBackend::loadFlathubAppDetails(const QString &identifier)
                  });
 }
 
-static QMap<QString, QUrl> parseFlatpakRemotes(const QByteArray &output)
+static QMap<QString, QUrl> parseFlatpakRemotes(const QByteArray &output, QMap<QString, QString> *titles = nullptr)
 {
     QMap<QString, QUrl> remotes;
     for (const QByteArray &line : output.split('\n')) {
         const auto fields = line.split('\t');
-        if (fields.size() == 2)
-            remotes.insert(QString::fromUtf8(fields.first()).trimmed(),
-                           QUrl(QString::fromUtf8(fields.last()).trimmed()).adjusted(QUrl::StripTrailingSlash));
+        if (fields.size() != 2 && !(titles && fields.size() == 3))
+            continue;
+        const QString name = QString::fromUtf8(fields.first()).trimmed();
+        remotes.insert(name, QUrl(QString::fromUtf8(fields.at(1)).trimmed()).adjusted(QUrl::StripTrailingSlash));
+        if (titles)
+            titles->insert(name, QString::fromUtf8(fields.value(2)).simplified());
     }
     return remotes;
 }
 
-QMap<QString, QUrl> AppHubBackend::flatpakRemotes(bool systemWide) const
+QMap<QString, QUrl> AppHubBackend::flatpakRemotes(bool systemWide, QMap<QString, QString> *titles) const
 {
     const QByteArray output = runCommand(QStringLiteral("flatpak"),
         {QStringLiteral("remotes"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
-         QStringLiteral("--show-disabled"), QStringLiteral("--columns=name,url")});
-    return parseFlatpakRemotes(output);
+         QStringLiteral("--show-disabled"), titles ? QStringLiteral("--columns=name,url,title") : QStringLiteral("--columns=name,url")});
+    return parseFlatpakRemotes(output, titles);
 }
 
 static bool isFlathubRepository(const QString &name, const QUrl &url)
@@ -1993,11 +2004,22 @@ void AppHubBackend::refreshOtherRemotes()
 {
     QVariantList repositories;
     for (bool systemWide : {false, true}) {
-        const auto remotes = flatpakRemotes(systemWide);
+        QMap<QString, QString> titles;
+        const auto remotes = flatpakRemotes(systemWide, &titles);
         for (auto it = remotes.cbegin(); it != remotes.cend(); ++it) {
-            if (!isFlathubRepository(it.key(), it.value()))
-                repositories.append(QVariantMap{{QStringLiteral("name"), it.key()}, {QStringLiteral("url"), it.value().toString()},
-                                                {QStringLiteral("systemWide"), systemWide}});
+            if (isFlathubRepository(it.key(), it.value()))
+                continue;
+            QString displayName = titles.value(it.key());
+            if (displayName.isEmpty() || displayName.contains(QLatin1String("://"))) {
+                displayName = it.value().host();
+                if (displayName.isEmpty())
+                    displayName = it.key();
+                displayName.replace(QRegularExpression(QStringLiteral("[-_]+")), QStringLiteral(" "));
+                if (!displayName.isEmpty())
+                    displayName[0] = displayName.at(0).toUpper();
+            }
+            repositories.append(QVariantMap{{QStringLiteral("name"), it.key()}, {QStringLiteral("url"), it.value().toString()},
+                                            {QStringLiteral("displayName"), displayName}, {QStringLiteral("systemWide"), systemWide}});
         }
     }
     if (repositories != m_flatpakRepositories) {
@@ -2006,12 +2028,248 @@ void AppHubBackend::refreshOtherRemotes()
     }
 }
 
+void AppHubBackend::removeRemote(const QString &name, bool systemWide)
+{
+    for (const auto &entry : std::as_const(m_flatpakRepositories)) {
+        const auto remote = entry.toMap();
+        if (remote.value(QStringLiteral("name")).toString() != name || remote.value(QStringLiteral("systemWide")).toBool() != systemWide)
+            continue;
+        if (!startOperation(QStringLiteral("flatpak"),
+                            {QStringLiteral("remote-delete"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
+                             QStringLiteral("--"), name}, Operation::FlatpakRepositoryRemove, name)) {
+            emit remoteRemovalFinished(name, systemWide, statusMessage());
+        } else {
+            m_process->closeWriteChannel();
+        }
+        return;
+    }
+}
+
+static QString remoteAppStreamPath(const QString &name, bool systemWide, const QString &arch)
+{
+    const QString root = systemWide
+        ? qEnvironmentVariable("FLATPAK_SYSTEM_DIR", QStringLiteral("/var/lib/flatpak"))
+        : qEnvironmentVariable("FLATPAK_USER_DIR", QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/flatpak"));
+    return QDir(root).filePath(QStringLiteral("appstream/%1/%2").arg(name, arch));
+}
+
+static QString remoteAppIcon(const QDir &icons, const QString &id)
+{
+    for (const auto &size : {QStringLiteral("64x64"), QStringLiteral("128x128")}) {
+        const QString path = icons.filePath(size + QLatin1Char('/') + id + QStringLiteral(".png"));
+        if (QFileInfo(path).isFile())
+            return QUrl::fromLocalFile(path).toString();
+    }
+    return {};
+}
+
+static int remoteLanguageRank(const QXmlStreamReader &xml, const QString &locale)
+{
+    const QString lang = xml.attributes().value(QStringLiteral("xml:lang")).toString().replace(QLatin1Char('-'), QLatin1Char('_'));
+    return lang == locale ? 3 : lang == locale.section(QLatin1Char('_'), 0, 0) ? 2 : lang.isEmpty() ? 1 : 0;
+}
+
+static void readRemoteText(QXmlStreamReader &xml, const QString &locale, QString &value, int &rank)
+{
+    const int candidate = remoteLanguageRank(xml, locale);
+    const QString text = xml.readElementText(QXmlStreamReader::IncludeChildElements).simplified();
+    if (candidate > rank && !text.isEmpty()) {
+        value = text;
+        rank = candidate;
+    }
+}
+
+static void readRemoteDescription(QXmlStreamReader &xml, const QString &locale, QVariantMap &item, int &rank)
+{
+    const int candidate = remoteLanguageRank(xml, locale);
+    if (candidate <= rank) {
+        xml.skipCurrentElement();
+        return;
+    }
+
+    // Keep AppStream formatting without forwarding arbitrary markup to Qt rich text.
+    QString html;
+    int depth = 0;
+    while (!xml.atEnd()) {
+        xml.readNext();
+        if (xml.isCharacters()) {
+            html += xml.text().toString().toHtmlEscaped();
+        } else if (xml.isStartElement() || xml.isEndElement()) {
+            if (xml.isEndElement() && depth == 0)
+                break;
+            depth += xml.isStartElement() ? 1 : -1;
+            const auto tag = xml.name();
+            if (tag == QLatin1String("p") || tag == QLatin1String("ul") || tag == QLatin1String("ol")
+                || tag == QLatin1String("li") || tag == QLatin1String("em") || tag == QLatin1String("code")) {
+                html += xml.isStartElement() ? QStringLiteral("<") : QStringLiteral("</");
+                html += tag;
+                html += QLatin1Char('>');
+            }
+        }
+    }
+    if (!html.trimmed().isEmpty()) {
+        item.insert(QStringLiteral("description"), html.trimmed());
+        rank = candidate;
+    }
+}
+
+static QMap<QString, QVariantMap> remoteCatalogMetadata(const QByteArray &data)
+{
+    QMap<QString, QVariantMap> result;
+    QXmlStreamReader xml(data);
+    const QString locale = QLocale().name();
+    if (!xml.readNextStartElement() || xml.name() != QLatin1String("components"))
+        return {};
+    while (xml.readNextStartElement()) {
+        if (xml.name() != QLatin1String("component")) {
+            xml.skipCurrentElement();
+            continue;
+        }
+        QVariantMap item;
+        QString id, ref, summary, developer;
+        int summaryRank = 0, developerRank = 0, descriptionRank = 0;
+        QStringList screenshots, categories;
+        QVariantList releases;
+        qint64 first = 0, last = 0;
+        while (xml.readNextStartElement()) {
+            const auto tag = xml.name();
+            if (tag == QLatin1String("id")) {
+                id = xml.readElementText();
+            } else if (tag == QLatin1String("bundle") && xml.attributes().value(QStringLiteral("type")) == QLatin1String("flatpak")) {
+                item.insert(QStringLiteral("runtime"), xml.attributes().value(QStringLiteral("runtime")).toString());
+                ref = xml.readElementText().trimmed();
+            } else if (tag == QLatin1String("summary")) {
+                readRemoteText(xml, locale, summary, summaryRank);
+            } else if (tag == QLatin1String("description")) {
+                readRemoteDescription(xml, locale, item, descriptionRank);
+            } else if (tag == QLatin1String("developer_name")) {
+                readRemoteText(xml, locale, developer, developerRank);
+            } else if (tag == QLatin1String("developer")) {
+                while (xml.readNextStartElement()) {
+                    if (xml.name() == QLatin1String("name"))
+                        readRemoteText(xml, locale, developer, developerRank);
+                    else
+                        xml.skipCurrentElement();
+                }
+            } else if (tag == QLatin1String("project_license")) {
+                item.insert(QStringLiteral("license"), xml.readElementText().trimmed());
+            } else if (tag == QLatin1String("url") && xml.attributes().value(QStringLiteral("type")) == QLatin1String("homepage")) {
+                const QUrl url(xml.readElementText().trimmed());
+                if (!url.host().isEmpty() && (url.scheme() == QLatin1String("https") || url.scheme() == QLatin1String("http")))
+                    item.insert(QStringLiteral("homepage"), url.toString());
+            } else if (tag == QLatin1String("categories")) {
+                while (xml.readNextStartElement()) {
+                    if (xml.name() == QLatin1String("category"))
+                        categories.append(xml.readElementText().trimmed());
+                    else
+                        xml.skipCurrentElement();
+                }
+            } else if (tag == QLatin1String("screenshots")) {
+                while (xml.readNextStartElement()) {
+                    if (xml.name() != QLatin1String("screenshot")) {
+                        xml.skipCurrentElement();
+                        continue;
+                    }
+                    const bool preferred = xml.attributes().value(QStringLiteral("type")) == QLatin1String("default");
+                    QString image;
+                    while (xml.readNextStartElement()) {
+                        if (xml.name() != QLatin1String("image")) {
+                            xml.skipCurrentElement();
+                            continue;
+                        }
+                        const bool thumbnail = xml.attributes().value(QStringLiteral("type")) == QLatin1String("thumbnail");
+                        const QUrl url(xml.readElementText().trimmed());
+                        if ((!thumbnail || image.isEmpty()) && url.scheme() == QLatin1String("https") && !url.host().isEmpty())
+                            image = url.toString();
+                    }
+                    if (!image.isEmpty() && !screenshots.contains(image)) {
+                        if (preferred)
+                            screenshots.prepend(image);
+                        else
+                            screenshots.append(image);
+                    }
+                }
+            } else if (tag == QLatin1String("releases")) {
+                while (xml.readNextStartElement()) {
+                    if (xml.name() == QLatin1String("release")) {
+                        const auto attrs = xml.attributes();
+                        qint64 stamp = attrs.value(QStringLiteral("timestamp")).toLongLong();
+                        if (!stamp)
+                            stamp = QDate::fromString(attrs.value(QStringLiteral("date")).toString(), Qt::ISODate).startOfDay().toSecsSinceEpoch();
+                        const QString version = attrs.value(QStringLiteral("version")).toString();
+                        QVariantMap release{{QStringLiteral("version"), version}, {QStringLiteral("timestamp"), stamp}};
+                        int releaseRank = 0;
+                        while (xml.readNextStartElement()) {
+                            if (xml.name() == QLatin1String("description"))
+                                readRemoteDescription(xml, locale, release, releaseRank);
+                            else
+                                xml.skipCurrentElement();
+                        }
+                        if (!version.isEmpty())
+                            releases.append(release);
+                        if (stamp > 0 && (!first || stamp < first))
+                            first = stamp;
+                        last = qMax(last, stamp);
+                    } else {
+                        xml.skipCurrentElement();
+                    }
+                }
+            } else {
+                xml.skipCurrentElement();
+            }
+        }
+        if (!developer.isEmpty())
+            item.insert(QStringLiteral("developer"), developer);
+        if (!categories.isEmpty()) {
+            item.insert(QStringLiteral("category"), categories.first());
+            item.insert(QStringLiteral("categories"), categories);
+        }
+        if (!screenshots.isEmpty()) {
+            item.insert(QStringLiteral("screenshot"), screenshots.first());
+            item.insert(QStringLiteral("screenshots"), screenshots);
+        }
+        if (!releases.isEmpty()) {
+            std::stable_sort(releases.begin(), releases.end(), [](const QVariant &a, const QVariant &b) {
+                return a.toMap().value(QStringLiteral("timestamp")).toLongLong() > b.toMap().value(QStringLiteral("timestamp")).toLongLong();
+            });
+            item.insert(QStringLiteral("releases"), releases);
+            item.insert(QStringLiteral("version"), releases.first().toMap().value(QStringLiteral("version")));
+        }
+        if (!summary.isEmpty())
+            item.insert(QStringLiteral("summary"), summary);
+        item.insert(QStringLiteral("firstRelease"), first);
+        item.insert(QStringLiteral("lastRelease"), last);
+        result.insert(ref.isEmpty() ? id : ref, item);
+    }
+    return xml.hasError() ? QMap<QString, QVariantMap>() : result;
+}
+
 void AppHubBackend::browseRemote(const QString &name, bool systemWide)
 {
+    const QString scope = systemWide ? QStringLiteral("--system") : QStringLiteral("--user");
+    const QString arch = architecture();
+    if (!isSafeIdentifier(name)) {
+        listRemoteApps(name, scope);
+        return;
+    }
+    const QDir cache(remoteAppStreamPath(name, systemWide, arch));
+    const auto timestamp = QFileInfo(cache.filePath(QStringLiteral(".timestamp"))).lastModified();
+    if (!cache.exists(QStringLiteral("active/icons")) || !timestamp.isValid() || timestamp.addDays(1) < QDateTime::currentDateTime()) {
+        if (startOperation(QStringLiteral("flatpak"),
+                           {QStringLiteral("update"), scope, QStringLiteral("--appstream"), QStringLiteral("--arch=%1").arg(arch),
+                            QStringLiteral("--"), name}, Operation::FlatpakCatalog, name))
+            return;
+        emit remoteCatalogReady(name, {}, statusMessage());
+        return;
+    }
+    listRemoteApps(name, scope);
+}
+
+void AppHubBackend::listRemoteApps(const QString &name, const QString &scope)
+{
     if (!startOperation(QStringLiteral("flatpak"),
-                        {QStringLiteral("remote-ls"), systemWide ? QStringLiteral("--system") : QStringLiteral("--user"),
-                         QStringLiteral("--app"), QStringLiteral("--arch=%1").arg(architecture()),
-                         QStringLiteral("--columns=application,name,branch,commit"), QStringLiteral("--"), name},
+                        {QStringLiteral("remote-ls"), scope, QStringLiteral("--app"), QStringLiteral("--arch=%1").arg(architecture()),
+                         QStringLiteral("--columns=application,name,branch,commit,runtime,download-size,version"), QStringLiteral("--"), name},
                         Operation::FlatpakCatalog, name))
         emit remoteCatalogReady(name, {}, statusMessage());
 }
@@ -5567,6 +5825,11 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
     const QByteArray processErrorOutput = m_processErrorOutput;
     const Operation operation = m_operation;
     const QString identifier = m_operationIdentifier;
+    if (operation == Operation::FlatpakCatalog && m_process->arguments().value(0) == QLatin1String("update")) {
+        // A failed metadata refresh must not prevent browsing the remote.
+        listRemoteApps(identifier, m_process->arguments().at(1));
+        return;
+    }
     const bool openDistroboxAfterStart = operation == Operation::DistroboxStart && m_pendingDistroboxOpen == identifier;
     const bool rootfulDistroboxOperation = m_pendingRootfulDistroboxOperation;
     if (operation != Operation::DistroboxRootfulList)
@@ -5704,14 +5967,41 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         setStatusMessage(QStringLiteral("NX AppHub metadata refreshed."));
         break;
     case Operation::FlatpakCatalog: {
+        const bool systemWide = m_process->arguments().at(1) == QLatin1String("--system");
+        const QString arch = architecture();
+        const QDir active(remoteAppStreamPath(identifier, systemWide, arch) + QStringLiteral("/active"));
+        const QDir icons(active.filePath(QStringLiteral("icons")));
+        const QString catalog = active.filePath(QStringLiteral("appstream.xml.gz"));
+        QMap<QString, QVariantMap> metadata;
+        if (isSafeIdentifier(identifier) && QFileInfo(catalog).isFile()) {
+            constexpr qsizetype maxCatalogBytes = 64 * 1024 * 1024;
+            metadata = remoteCatalogMetadata(runCommand(QStringLiteral("gzip"),
+                {QStringLiteral("-dc"), QStringLiteral("--"), catalog}, 10000, maxCatalogBytes));
+        }
+        const bool hasIcons = isSafeIdentifier(identifier) && icons.exists();
         QVariantList apps;
         for (const QByteArray &line : processOutput.split('\n')) {
             const auto fields = QString::fromUtf8(line).split(QLatin1Char('\t'));
-            if (fields.size() != 4 || !isSafeIdentifier(fields.first()) || !isSafeIdentifier(fields.at(2).trimmed()))
+            if (fields.size() < 4 || !isSafeIdentifier(fields.first()) || !isSafeIdentifier(fields.at(2).trimmed()))
                 continue;
             const QString ref = fields.first() + QStringLiteral("//") + fields.at(2).trimmed();
-            apps.append(QVariantMap{{QStringLiteral("name"), fields.at(1).isEmpty() ? fields.first() : fields.at(1)},
-                                    {QStringLiteral("ref"), ref}, {QStringLiteral("commit"), fields.at(3).trimmed()}});
+            const QString id = fields.first();
+            const QString bundle = QStringLiteral("app/%1/%2/%3").arg(id, arch, fields.at(2).trimmed());
+            QVariantMap app = metadata.value(bundle, metadata.value(id));
+            app.insert(QStringLiteral("identifier"), ref);
+            app.insert(QStringLiteral("name"), fields.at(1).isEmpty() ? id : fields.at(1));
+            app.insert(QStringLiteral("iconUrl"), hasIcons ? remoteAppIcon(icons, id) : QString());
+            app.insert(QStringLiteral("icon"), QStringLiteral("application-x-flatpak"));
+            app.insert(QStringLiteral("commit"), fields.at(3).trimmed());
+            app.insert(QStringLiteral("architecture"), arch);
+            if (!fields.value(4).trimmed().isEmpty())
+                app.insert(QStringLiteral("runtime"), fields.at(4).trimmed());
+            app.insert(QStringLiteral("size"), fields.value(5).trimmed());
+            if (!fields.value(6).trimmed().isEmpty())
+                app.insert(QStringLiteral("version"), fields.at(6).trimmed());
+            if (!app.contains(QStringLiteral("summary")))
+                app.insert(QStringLiteral("summary"), ref);
+            apps.append(app);
         }
         emit remoteCatalogReady(identifier, apps, {});
         break;
@@ -5747,6 +6037,10 @@ void AppHubBackend::processFinished(int exitCode, QProcess::ExitStatus exitStatu
         emit flatpakRollbackReady(identifier, m_flatpakRollbackSystemWide);
         break;
     }
+    case Operation::FlatpakRepositoryRemove:
+        refreshOtherRemotes();
+        emitFlatpakOperationResult(operation, identifier, true);
+        break;
     case Operation::FlatpakRepositoryAdd:
         refreshOtherRemotes();
         setStatusMessage(tr("Repository added."));

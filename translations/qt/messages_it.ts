@@ -3901,15 +3901,11 @@ TolkTolk records: [["70cfdb5662ee6ee2c01f73529b49a8f93478a1b3cbd664e7db1e18f214f
         </message>
         <message>
             <source>Installed Flatpaks from repositories outside Flathub.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b755e08c271af53305e12ddd53568813573b80738d6df0c9e8f3093750ef330e", "contextual:de004fdfda4f32169abb7517cd6ced49f6d9dd2b54af60556704c964ee5e00d4"]]</translatorcomment>
-            <translation>Flatpaki installati da repository esterni a Flathub.</translation>
+            <translation>Flatpak installati da repository diversi da Flathub.</translation>
         </message>
         <message>
             <source>Flatpaks installed system-wide.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["da224a422599648e470e4033c8ad9a5058cd647918cf34884921b3b417887125", "contextual:de004fdfda4f32169abb7517cd6ced49f6d9dd2b54af60556704c964ee5e00d4"]]</translatorcomment>
-            <translation>Flatpaki installati in tutto il sistema.</translation>
+            <translation>Flatpak installati per tutti gli utenti.</translation>
         </message>
         <message>
             <source>No Applications from Other Sources</source>
@@ -3964,9 +3960,11 @@ TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb538928
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d65d85e5aa31553dfb8c8b55d6cd5dcf118d209163fc8c55d0deabd49e9f09e5", "contextual:367eaeb0177b0a7cdd3be90a6976f3d0d322698ef83bbdaa2339f8c8a182df49"]]</translatorcomment>
-            <translation>Altre remote</translation>
+            <translation>Altri Repository</translation>
+        </message>
+        <message>
+            <source>All Remotes</source>
+            <translation>Tutti i repository</translation>
         </message>
         <message>
             <source>Containers</source>
@@ -4977,9 +4975,7 @@ TolkTolk records: [["5be33a4a077b6aef995f03f7138ec79a8faa020775589ef2e2ab62c2921
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d65d85e5aa31553dfb8c8b55d6cd5dcf118d209163fc8c55d0deabd49e9f09e5", "contextual:8a742a142e87c9fcaf2b07b5ad5ae51de2b255867af785ff6c49e85ec3d42951"]]</translatorcomment>
-            <translation>Altre remote</translation>
+            <translation>Altri repository</translation>
         </message>
         <message>
             <source>Manage added Flatpak remotes and sidebar visibility.</source>
@@ -5010,12 +5006,6 @@ TolkTolk records: [["734469c320822e8fffc428043f797efc94d5b6fef53a97b29ea8c262336
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["84a467abfd3b922f6a13206dec67d74b8bd5ff0f9347b7271c973977d75fd03a", "contextual:0884bc31b9c7326c020d993b272479982c535d7677560ee6b0c9430fde5a6ff5"]]</translatorcomment>
             <translation>Sorgenti aggiunte</translation>
-        </message>
-        <message>
-            <source>%1 • %2</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:18537cc63dc1e1a3096d221b205211500be15dcfad084298de1c81ac762ff35c"]]</translatorcomment>
-            <translation>%1 • %2</translation>
         </message>
         <message>
             <source>System</source>
@@ -5414,9 +5404,7 @@ TolkTolk records: [["80426885bb7468fff1c2bd9703811b7eeef69dcec32debf46ba2d30d171
         </message>
         <message>
             <source>All Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["c6c14d72fd3f14880eb2933c8c7a2e29aa8f9faaa5254ca8283a1ac31eab580a", "contextual:e185737c05cda5c7287745ff4785539419ab26e71181d4f9ef24c7cf440cbaa5"]]</translatorcomment>
-            <translation>Tutti i remoti</translation>
+            <translation>Tutti i repository</translation>
         </message>
         <message>
             <source>All Categories</source>

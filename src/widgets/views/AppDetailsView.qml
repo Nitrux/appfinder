@@ -1182,6 +1182,7 @@ Maui.ScrollColumn {
                                         Button {
                                             Layout.alignment: Qt.AlignVCenter
                                             visible: similarDelegate.primaryActionText.length > 0
+                                            enabled: modelData.actionEnabled === undefined || (modelData.actionEnabled && !control.busy)
                                             text: similarDelegate.displayActionText
                                             display: Button.TextOnly
                                             Maui.Controls.status: {

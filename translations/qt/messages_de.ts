@@ -3901,9 +3901,7 @@ TolkTolk records: [["fb87e27aba419fa3522b29e28414f8e0c8936713a491286a75b9f952334
         </message>
         <message>
             <source>Installed Flatpaks from repositories outside Flathub.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["a8da64b44986cc7434bc03d0c75ce791fdec6244524c86d1f6f426586ded6efb", "contextual:dcdac182b9a0eacb3169cf53a7f68262c3ea27278312ac15688129ca7f6f2bac"]]</translatorcomment>
-            <translation>In Flathub installierte Flatpaks aus Repositorien außerhalb von Flathub.</translation>
+            <translation>Flatpaks aus anderen Paketquellen als Flathub.</translation>
         </message>
         <message>
             <source>Flatpaks installed system-wide.</source>
@@ -3964,9 +3962,11 @@ TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb538928
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["bebc74e72ca6035dcbfe4fd83004a4fa227f5f50026cdb1ead44baab6599af42", "contextual:417b4822d2bdba6c9e015e90134c85363ed3d7b28749d640a91d31df013cf77f"]]</translatorcomment>
-            <translation>Andere Remoten</translation>
+            <translation>Weitere Paketquellen</translation>
+        </message>
+        <message>
+            <source>All Remotes</source>
+            <translation>Alle Paketquellen</translation>
         </message>
         <message>
             <source>Containers</source>
@@ -4977,9 +4977,7 @@ TolkTolk records: [["02a882d2dae8da1072f05334eecbe6884147a56f18d4de14735a66f6ca4
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["bebc74e72ca6035dcbfe4fd83004a4fa227f5f50026cdb1ead44baab6599af42", "contextual:f0c5bea1c31bd1609b5cacdee6e8cca202fd0294b1fa95cd6f6b1e358fe67ead"]]</translatorcomment>
-            <translation>Andere Remoten</translation>
+            <translation>Weitere Paketquellen</translation>
         </message>
         <message>
             <source>Manage added Flatpak remotes and sidebar visibility.</source>
@@ -5010,12 +5008,6 @@ TolkTolk records: [["03dda8618c03b035b709c71632e36fdfba0745742b4b1a24251427296cc
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["f7c92beac5ca07ae023ad1dd91a1c705140ac75bbc6f699b17ef93bd44f370ea", "contextual:52493109a58866472f18f8fdb9fb2e27d8f5eb16f9f8b4abf96f54ceaf4ba11b"]]</translatorcomment>
             <translation>Hinzugefügte Quellen</translation>
-        </message>
-        <message>
-            <source>%1 • %2</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:52dc074b9488853ef694d0d32e1aa4ced9233bff1259b32dac132d5f51839837"]]</translatorcomment>
-            <translation>%1 • %2</translation>
         </message>
         <message>
             <source>System</source>
@@ -5414,9 +5406,7 @@ TolkTolk records: [["548611ce58f71a173404d9cfc99816457f97ad25b814310374f5c3f0965
         </message>
         <message>
             <source>All Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["57a2448b57443651805f7c2f66d45a09d1f85631bc2e59e304b6c1bc10eeee8d", "contextual:5a2704ccaedf691488835b0acd4d61f41b4a731c0ff7e6c21961b2b2f190437c"]]</translatorcomment>
-            <translation>Alle Remote-Verbindungen</translation>
+            <translation>Alle Paketquellen</translation>
         </message>
         <message>
             <source>All Categories</source>

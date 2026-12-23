@@ -172,6 +172,7 @@ public:
     Q_INVOKABLE QVariantMap prepareFlatpakFile(const QUrl &url);
     Q_INVOKABLE void applyFlatpakFile();
     Q_INVOKABLE void refreshOtherRemotes();
+    Q_INVOKABLE void removeRemote(const QString &name, bool systemWide);
     Q_INVOKABLE void refreshOtherInstalledApps();
     Q_INVOKABLE void browseRemote(const QString &name, bool systemWide);
     Q_INVOKABLE QVariantMap installedRemoteApps(bool systemWide) const;
@@ -230,6 +231,7 @@ signals:
     void flathubCategoryRevisionChanged();
     void flathubBrowseStateChanged();
     void flatpakRepositoriesChanged();
+    void remoteRemovalFinished(const QString &name, bool systemWide, const QString &error);
     void flatpakInstalledLoadingChanged();
     void flatpakRefreshStateChanged();
     void distroboxLoadingChanged();
@@ -267,6 +269,7 @@ private:
         FlatpakSearch,
         AppHubSync,
         FlatpakRepositoryAdd,
+        FlatpakRepositoryRemove,
         FlatpakCatalog,
         FlatpakInstall,
         FlatpakUpdate,
@@ -314,7 +317,7 @@ private:
         Stop
     };
 
-    QByteArray runCommand(const QString &program, const QStringList &arguments, int timeout = 10000) const;
+    QByteArray runCommand(const QString &program, const QStringList &arguments, int timeout = 10000, qsizetype outputLimit = 0) const;
     bool rootMountIsShared() const;
     bool startOperation(const QString &program,
                         const QStringList &arguments,
@@ -337,7 +340,8 @@ private:
     QString notificationName(const QString &identifier) const;
     void showOperationNotification(Operation operation, const QString &identifier) const;
 
-    QMap<QString, QUrl> flatpakRemotes(bool systemWide) const;
+    void listRemoteApps(const QString &name, const QString &scope);
+    QMap<QString, QUrl> flatpakRemotes(bool systemWide, QMap<QString, QString> *titles = nullptr) const;
     void refreshFlatpakInstalled(bool otherSourcesOnly = false);
     void refreshFlatpakAfterUpdate(const std::function<void()> &finished, bool afterOperation = true);
     void runFlatpakRefreshCommands(QList<QStringList> commands, QList<QByteArray> outputs,

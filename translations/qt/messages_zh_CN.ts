@@ -3964,9 +3964,11 @@ TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb538928
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["c4f5a4a055ca454f177b9bec628134fffcd6632a1a23b9e75ee62dd5571fe8af", "contextual:5bf787b1366b0aba2d4a5f4437e71f9356c99ddd5fbeacddcdaf67e47dd88d10"]]</translatorcomment>
-            <translation>其他远程</translation>
+            <translation>其他远程仓库</translation>
+        </message>
+        <message>
+            <source>All Remotes</source>
+            <translation>所有远程仓库</translation>
         </message>
         <message>
             <source>Containers</source>
@@ -4977,9 +4979,7 @@ TolkTolk records: [["b0882abd5268a38d3b90e6a16b0297fb9de0d1c46d31b2b808fcc171f05
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["c4f5a4a055ca454f177b9bec628134fffcd6632a1a23b9e75ee62dd5571fe8af", "contextual:4371c03d4c53fa2ae2b7af8d40d6ce58e989f7141e15ebe6645a0c7649637d16"]]</translatorcomment>
-            <translation>其他远程</translation>
+            <translation>其他远程仓库</translation>
         </message>
         <message>
             <source>Manage added Flatpak remotes and sidebar visibility.</source>
@@ -5010,12 +5010,6 @@ TolkTolk records: [["41cc326017ccf15dccd0da994b711e9967a7a395b3387b2c47d831bed1a
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["1b93e0c54996e98ca35a82e33c59b5588b798e97ea9cfe8b1eac919275c7fbc9", "contextual:856ba058dedd4f554ec409d0a6229efc8c821bc18a47be2e3b77a96328145a29"]]</translatorcomment>
             <translation>添加来源</translation>
-        </message>
-        <message>
-            <source>%1 • %2</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b76ed46973a6d2f584576ae32524d66d1f9a01c52710e6ccb9e3866c51fb283c", "contextual:847078af39ad84c87e5f510532c9452ccb45630f5401c427809a6ab458f59f00"]]</translatorcomment>
-            <translation>%1 • %2</translation>
         </message>
         <message>
             <source>System</source>
@@ -5414,9 +5408,7 @@ TolkTolk records: [["572cf45ba43634b3448aadbc48d5398a1b32ad8a97bf42b689c394de222
         </message>
         <message>
             <source>All Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["0dbf7501e03d8a56acc2005b38b7a94581408528c668dfe51831b32b79e8676b", "contextual:19e45f6a30687335b81af8de74df680d833be25fc57502dce6f49bac83b22f5c"]]</translatorcomment>
-            <translation>所有远程设备</translation>
+            <translation>所有远程仓库</translation>
         </message>
         <message>
             <source>All Categories</source>

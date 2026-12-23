@@ -116,11 +116,19 @@ Maui.SettingsDialog {
                             Layout.fillWidth: true
                             template.iconSource: "folder-remote"
                             template.iconSizeHint: Maui.Style.iconSizes.small
-                            template.label1.text: modelData.name
+                            template.label1.text: modelData.displayName
+                            template.label1.wrapMode: Text.Wrap
                             template.label1.textFormat: Text.PlainText
-                            template.label2.text: qsTr("%1 • %2").arg(modelData.systemWide ? qsTr("System") : qsTr("User")).arg(modelData.url)
+                            template.label2.text: modelData.systemWide ? qsTr("System") : qsTr("User")
                             template.label2.textFormat: Text.PlainText
                             template.label2.wrapMode: Text.Wrap
+
+                            template.content: Button {
+                                text: qsTranslate("FlathubPage", "Remove")
+                                display: Button.TextOnly
+                                enabled: !appHub.busy
+                                onClicked: appHub.removeRemote(modelData.name, modelData.systemWide)
+                            }
                         }
                     }
 

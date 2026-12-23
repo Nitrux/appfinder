@@ -17,6 +17,9 @@ Loader {
 
     property bool showIzzy: false
     property bool showOtherRemotes: false
+    property bool remoteBusy: false
+    property var repositories: []
+    property var selectedRemote: null
     property int currentSection: 0
     property var groups: [
         {
@@ -26,16 +29,22 @@ Loader {
                 { label: qsTr("Flathub"), icon: "appfinder-flathub", section: 0 },
                 { label: qsTr("F-Droid"), icon: "appfinder-android", section: 5 }
             ].concat(control.showIzzy ? [{ label: "IzzyOnDroid", icon: "appfinder-izzyondroid", section: 6 }] : [])
-             .concat(control.showOtherRemotes ? [{ label: qsTr("Other Remotes"), icon: "folder-remote", section: 3 }] : [])
-        },
+        }
+    ].concat(control.showOtherRemotes ? [{
+        title: qsTr("Other Remotes"),
+        items: control.repositories.length ? control.repositories.map(remote => ({
+            label: remote.displayName, icon: "folder-remote", section: 3, remote: remote
+        })) : [{ label: qsTr("All Remotes"), icon: "folder-remote", section: 3 }]
+    }] : [], [
         {
             title: qsTr("Containers"),
             items: [
                 { label: qsTr("Distrobox"), icon: "appfinder-distrobox", section: 2 }
             ]
         }
-    ]
+    ])
 
+    signal remoteSelected(var remote)
     signal sectionSelected(int section)
 
     OpacityAnimator on opacity {
@@ -114,9 +123,14 @@ Loader {
                                             iconVisible: true
                                             label: modelData.label
                                             iconName: modelData.icon
+                                            enabled: !modelData.remote || !control.remoteBusy
+                                            template.label1.wrapMode: modelData.remote ? Text.Wrap : Text.NoWrap
                                             isCurrentItem: modelData.section === control.currentSection
+                                                           && (!modelData.remote || (!!control.selectedRemote
+                                                               && modelData.remote.name === control.selectedRemote.name
+                                                               && modelData.remote.systemWide === control.selectedRemote.systemWide))
 
-                                            onClicked: control.sectionSelected(modelData.section)
+                                            onClicked: modelData.remote ? control.remoteSelected(modelData.remote) : control.sectionSelected(modelData.section)
                                         }
                                     }
                                 }

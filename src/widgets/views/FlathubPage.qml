@@ -38,6 +38,7 @@ Maui.Page {
         control.detailItem = null
     }
     property bool otherSourcesOnly: false
+    property var remoteCatalog: null
     property bool installedView: false
     property bool initialInstalledView: false
     signal viewModeChanged(bool installed)
@@ -159,7 +160,7 @@ Maui.Page {
         }
 
         function onFlatpakOperationFinished(identifier, action, success, error) {
-            if (action === "add-repository")
+            if (control.remoteCatalog || action === "add-repository")
                 return
             if (success) {
                 if (control.otherSourcesOnly && action === "remove" && identifier === control.selectedInstalledIdentifier) {
@@ -333,15 +334,24 @@ Maui.Page {
         enabled: control.detailVisible
         opacity: control.detailVisible ? 1 : 0
         z: 2
-        itemData: control.detailItem
-        sourceTitle: control.otherSourcesOnly ? qsTr("Other Remotes") : qsTr("Flathub")
+        itemData: control.remoteCatalog ? control.remoteCatalog.detailsFor(control.detailItem) : control.detailItem
+        sourceTitle: control.remoteCatalog && control.remoteCatalog.selected ? control.remoteCatalog.selected.displayName
+                     : control.otherSourcesOnly ? qsTr("Other Remotes") : qsTr("Flathub")
         operationPrefix: "flatpak-"
         showFlathubLinks: !control.otherSourcesOnly
         busy: appHub.busy
         openHandler: function(identifier) { appHub.launchFlatpak(identifier) }
         openVisibleResolver: function(item) { return item && item.status === "Installed" }
-        actionHandler: function(identifier) {
-            if (control.otherSourcesOnly)
+        actionTextResolver: item => control.remoteCatalog ? control.remoteCatalog.primaryAction(item)
+                                                        : item && item.actionText ? String(item.actionText) : ""
+        actionEnabledResolver: item => !control.remoteCatalog || (!!item && !appHub.busy
+                                      && (!control.remoteCatalog.installedApps[item.identifier] || control.remoteCatalog.fromRemote(item)))
+        removeHandler: control.remoteCatalog && resolvedActionText === "Update"
+                       ? (item => control.remoteCatalog.applyAction(item, "remove")) : null
+        actionHandler: function(identifier, item) {
+            if (control.remoteCatalog)
+                control.remoteCatalog.applyAction(item, control.remoteCatalog.primaryAction(item).toLowerCase())
+            else if (control.otherSourcesOnly)
                 appHub.removeInstalledFlatpak(identifier, control.selectedInstalledScope === "system")
             else
                 control.flatpakAction(identifier)
@@ -376,6 +386,9 @@ Maui.Page {
 
         Maui.ScrollColumn {
             id: exploreScroll
+            readonly property var remote: control.remoteCatalog
+            readonly property bool loading: remote ? remote.feedback.length > 0 && appHub.busy : appHub.flathubCollectionLoading
+            readonly property int featuredCount: remote ? remote.featured.length : appHub.flathubFeaturedModel.count
             padding: Maui.Style.contentMargins
             spacing: Maui.Style.space.big
 
@@ -397,14 +410,28 @@ Maui.Page {
 
             Maui.SectionHeader {
                 Layout.fillWidth: true
-                text1: qsTr("Explore Flathub")
-                text2: qsTr("Find and install hundreds of apps and games for Linux.")
+                readonly property var sourceRemote: exploreScroll.remote ? exploreScroll.remote.selected : null
+                text1: sourceRemote ? sourceRemote.displayName : qsTr("Explore Flathub")
+                text2: sourceRemote ? (sourceRemote.systemWide ? qsTranslate("main", "System") : qsTranslate("main", "User"))
+                                    : qsTr("Find and install hundreds of apps and games for Linux.")
+                label1.textFormat: Text.PlainText
+                label1.wrapMode: sourceRemote ? Text.Wrap : Text.NoWrap
+                label2.wrapMode: Text.Wrap
+            }
+
+            Maui.FlexSectionItem {
+                Layout.fillWidth: true
+                visible: !!exploreScroll.remote
+                flat: false
+                iconSource: "emblem-warning"
+                label1.text: qsTranslate("main", "Outside Nitrux support")
+                label2.text: qsTranslate("main", "Nitrux does not vet or support third-party catalogs or the applications they distribute.")
                 label2.wrapMode: Text.Wrap
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                visible: appHub.flathubFeaturedModel.count > 0
+                visible: exploreScroll.featuredCount > 0
                 color: Maui.Theme.alternateBackgroundColor
                 radius: Maui.Style.radiusV
                 border.color: Maui.Theme.backgroundColor
@@ -420,7 +447,7 @@ Maui.Page {
                     Maui.SectionHeader {
                         Layout.fillWidth: true
                         text1: qsTr("Featured")
-                        text2: qsTr("Apps of the week from Flathub.")
+                        text2: exploreScroll.remote ? "" : qsTr("Apps of the week from Flathub.")
                         label2.wrapMode: Text.Wrap
                     }
 
@@ -435,7 +462,7 @@ Maui.Page {
                             anchors.fill: parent
                             clip: true
 
-                            property int count: appHub.flathubFeaturedModel.count
+                            property int count: exploreScroll.featuredCount
                             property int currentIndex: 0
                             property bool randomized: false
 
@@ -472,13 +499,14 @@ Maui.Page {
 
                             Repeater {
                                 id: featuredRepeater
-                                model: appHub.flathubFeaturedModel
+                                model: exploreScroll.remote ? exploreScroll.remote.featured : appHub.flathubFeaturedModel
 
                                 delegate: Item {
                                     id: featuredSlide
+                                    readonly property var entry: exploreScroll.remote ? modelData : model
                                     TapHandler {
                                         enabled: featuredSlide.currentSlide
-                                        onTapped: control.openDetails(model)
+                                        onTapped: control.openDetails(entry)
                                     }
                                     anchors.fill: parent
                                     property bool currentSlide: index === featuredCarousel.currentIndex
@@ -491,7 +519,7 @@ Maui.Page {
                                             easing.type: Easing.InOutQuad
                                         }
                                     }
-                                    property color bannerAccent: model.accentColor.length > 0 ? model.accentColor : Maui.Theme.alternateBackgroundColor
+                                    property color bannerAccent: entry.accentColor ? entry.accentColor : Maui.Theme.alternateBackgroundColor
                                     property color bannerBackground: Maui.ColorUtils.tintWithAlpha(Maui.Theme.alternateBackgroundColor, bannerAccent, 0.28)
                                     property color bannerForeground: Maui.ColorUtils.brightnessForColor(bannerBackground) === Maui.ColorUtils.Light ? "#20202a" : "#ffffff"
                                     property color bannerSecondaryForeground: Maui.ColorUtils.tintWithAlpha(bannerForeground, bannerBackground, 0.55)
@@ -529,13 +557,13 @@ Maui.Page {
                                                     height: Maui.Style.iconSizes.huge
                                                     iconSizeHint: Maui.Style.iconSizes.huge
                                                     id: appIcon
-                                                    imageSource: model.iconUrl
-                                                    iconSource: model.icon
+                                                    imageSource: entry.iconUrl
+                                                    iconSource: entry.icon
                                                 }
 
                                                 Label {
                                                     Layout.fillWidth: true
-                                                    text: model.name
+                                                    text: entry.name
                                                     color: featuredSlide.bannerForeground
                                                     horizontalAlignment: Text.AlignHCenter
                                                     font: Maui.Style.h2Font
@@ -544,7 +572,7 @@ Maui.Page {
 
                                                 Label {
                                                     Layout.fillWidth: true
-                                                    text: model.summary
+                                                    text: entry.summary
                                                     color: featuredSlide.bannerSecondaryForeground
                                                     horizontalAlignment: Text.AlignHCenter
                                                     wrapMode: Text.WordWrap
@@ -554,14 +582,15 @@ Maui.Page {
 
                                                 AppFinderChip {
                                                     Layout.alignment: Qt.AlignHCenter
-                                                    text: model.category
+                                                    text: entry.category || ""
+                                                    visible: !exploreScroll.remote || text.length > 0
                                                 }
 
                                             }
 
                                             Rectangle {
                                                 id: screenshotFrame
-                                                visible: featuredSlide.width >= Maui.Style.units.gridUnit * 42
+                                                visible: (!exploreScroll.remote || !!featuredSlide.entry.screenshot) && featuredSlide.width >= Maui.Style.units.gridUnit * 42
                                                 Layout.fillHeight: true
                                                 Layout.fillWidth: false
                                                 Layout.minimumWidth: featuredSlide.previewWidth
@@ -591,7 +620,7 @@ Maui.Page {
                                                 Image {
                                                     id: screenshotImage
                                                     anchors.fill: parent
-                                                    source: model.screenshot
+                                                    source: entry.screenshot || ""
                                                     fillMode: Image.PreserveAspectCrop
                                                     verticalAlignment: Image.AlignTop
                                                     asynchronous: true
@@ -602,7 +631,7 @@ Maui.Page {
                                                 Label {
                                                     anchors.centerIn: parent
                                                     width: parent.width - Maui.Style.space.big * 2
-                                                    text: model.screenshotCaption.length > 0 ? model.screenshotCaption : model.summary
+                                                    text: entry.screenshotCaption ? entry.screenshotCaption : entry.summary
                                                     color: featuredSlide.bannerSecondaryForeground
                                                     horizontalAlignment: Text.AlignHCenter
                                                     wrapMode: Text.WordWrap
@@ -635,13 +664,17 @@ Maui.Page {
                 Layout.bottomMargin: Maui.Style.space.medium
                 showNewTabButton: false
                 Maui.Controls.showCSD: false
-                currentIndex: appHub.flathubCollection
+                currentIndex: exploreScroll.remote ? exploreScroll.remote.tab : appHub.flathubCollection
                 clip: true
 
                 readonly property real uniformTabWidth: Math.max(0, (width - leftPadding - rightPadding - spacing * 3) / 4)
 
                 onCurrentIndexChanged: {
-                    if (currentIndex >= 0 && appHub.flathubCollection !== currentIndex)
+                    if (currentIndex < 0)
+                        return
+                    if (exploreScroll.remote)
+                        exploreScroll.remote.tab = currentIndex
+                    else if (appHub.flathubCollection !== currentIndex)
                         appHub.flathubCollection = currentIndex
                 }
 
@@ -652,13 +685,13 @@ Maui.Page {
 
                 Maui.TabButton {
                     width: collectionTabs.uniformTabWidth
-                    text: qsTr("Trending")
+                    text: exploreScroll.remote ? qsTr("All") : qsTr("Trending")
                     closeButtonVisible: false
                 }
 
                 Maui.TabButton {
                     width: collectionTabs.uniformTabWidth
-                    text: qsTr("Popular")
+                    text: exploreScroll.remote ? qsTranslate("main", "Installed") : qsTr("Popular")
                     closeButtonVisible: false
                 }
 
@@ -691,15 +724,15 @@ Maui.Page {
                 wheelResizeEnabled: false
                 pinchEnabled: false
                 verticalScrollBarPolicy: ScrollBar.AlwaysOff
-                model: appHub.flathubCollectionModel
+                model: exploreScroll.remote ? exploreScroll.remote.collection.slice(0, exploreScroll.remote.limit) : appHub.flathubCollectionModel
                 flickable.interactive: false
 
                 holder.visible: count === 0
-                holder.title: appHub.flathubCollectionLoading ? qsTr("Loading...") : qsTr("No apps available!")
-                holder.body: appHub.flathubCollectionLoading ? qsTr("Fetching from Flathub.") : qsTr("Flathub could not be loaded.")
+                holder.title: exploreScroll.loading ? qsTr("Loading...") : qsTr("No apps available!")
+                holder.body: exploreScroll.remote ? exploreScroll.remote.feedback : exploreScroll.loading ? qsTr("Fetching from Flathub.") : qsTr("Flathub could not be loaded.")
                 holder.content: Maui.ProgressIndicator {
                     id: collectionProgress
-                    visible: appHub.flathubCollectionLoading
+                    visible: exploreScroll.loading
                     width: collectionGrid.width * 0.7
 
                     Binding {
@@ -710,6 +743,7 @@ Maui.Page {
                 }
 
                 delegate: Item {
+                    readonly property var entry: exploreScroll.remote ? modelData : model
                     width: GridView.view.cellWidth
                     height: GridView.view.cellHeight
 
@@ -717,18 +751,18 @@ Maui.Page {
                         anchors.fill: parent
                         anchors.margins: Maui.Style.space.small
                         flat: false
-                        imageSource: model.iconUrl
-                        iconSource: model.icon
+                        imageSource: entry.iconUrl
+                        iconSource: entry.icon
                         iconSizeHint: Maui.Style.iconSizes.big
                         template.leftLabels.spacing: Maui.Style.space.small
-                        label1.text: model.name
+                        label1.text: entry.name
                         label1.font.weight: Font.DemiBold
                         label1.elide: Text.ElideRight
-                        label2.text: model.summary
+                        label2.text: entry.summary
                         label2.wrapMode: Text.WordWrap
                         label2.maximumLineCount: 2
                         label2.elide: Text.ElideRight
-                        onClicked: control.openDetails(model)
+                        onClicked: control.openDetails(entry)
                     }
                 }
 
@@ -744,12 +778,17 @@ Maui.Page {
 
             Button {
                 Layout.alignment: Qt.AlignHCenter
-                visible: appHub.flathubCollectionHasMore
-                enabled: !appHub.flathubCollectionLoading
-                text: appHub.flathubCollectionLoading
+                visible: exploreScroll.remote ? exploreScroll.remote.collection.length > exploreScroll.remote.limit : appHub.flathubCollectionHasMore
+                enabled: !exploreScroll.loading
+                text: exploreScroll.remote ? qsTr("More Applications") : exploreScroll.loading
                       ? qsTr("Loading…")
                       : qsTr("More %1").arg(control.flathubCollectionTitle(appHub.flathubCollection))
-                onClicked: appHub.loadMoreFlathubCollection()
+                onClicked: {
+                    if (exploreScroll.remote)
+                        exploreScroll.remote.limit += 12
+                    else
+                        appHub.loadMoreFlathubCollection()
+                }
             }
 
             ColumnLayout {
@@ -758,7 +797,7 @@ Maui.Page {
                 spacing: Maui.Style.space.small
 
                 Repeater {
-                    model: control.flathubCategorySections
+                    model: exploreScroll.remote ? [] : control.flathubCategorySections
 
                     delegate: ColumnLayout {
                         id: categorySection
