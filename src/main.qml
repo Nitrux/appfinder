@@ -1042,8 +1042,8 @@ Maui.ApplicationWindow {
             property bool catalogReady: false
 
             function closeDetails() { selected = null }
-            function openDetails(item) {
-                const current = androidApps.details(item.identifier)
+            function openDetails(identifier) {
+                const current = androidApps.details(identifier)
                 selected = current.identifier ? current : null
                 androidDetails.flickable.contentY = androidDetails.flickable.originY
             }
@@ -1268,7 +1268,7 @@ Maui.ApplicationWindow {
                                     anchors.fill: parent
                                     spacing: Maui.Style.space.medium
                                     TapHandler {
-                                        onTapped: if (highlights.app) androidView.openDetails(highlights.app)
+                                        onTapped: if (highlights.app) androidView.openDetails(highlights.app.identifier)
                                     }
                                     ColumnLayout {
                                         Layout.fillWidth: true
@@ -1448,7 +1448,7 @@ Maui.ApplicationWindow {
                     operationPrefix: "android-"
                     sourceModel: busy ? null : androidResults
                     enabled: !androidApps.busy || busy
-                    detailHandler: (identifier, item) => androidView.openDetails(item)
+                    detailHandler: identifier => androidView.openDetails(identifier)
                     actionHandler: identifier => {
                         const app = androidApps.details(identifier)
                         if (app.identifier) androidView.performAction(app)
@@ -1496,7 +1496,7 @@ Maui.ApplicationWindow {
                                 mouseArea.preventStealing: true
                                 mouseArea.z: -1
                                 isCurrentItem: androidView.selected?.identifier === modelData.identifier
-                                onClicked: androidView.openDetails(modelData)
+                                onClicked: androidView.openDetails(modelData.identifier)
                                 imageSource: modelData.iconUrl
                                 iconSource: modelData.icon
                                 iconSizeHint: Maui.Style.iconSizes.big
@@ -1661,13 +1661,13 @@ Maui.ApplicationWindow {
                             label2.wrapMode: Text.WordWrap
                             label2.maximumLineCount: 2
                             label2.elide: Text.ElideRight
-                            onClicked: androidView.openDetails(modelData)
+                            onClicked: androidView.openDetails(modelData.identifier)
                         }
                     }
                 }
                 AppDetailsView {
                     id: androidDetails
-                    onSimilarRequested: item => androidView.openDetails(item)
+                    onSimilarRequested: item => androidView.openDetails(item.identifier)
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     visible: androidView.detailVisible

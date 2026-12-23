@@ -27,6 +27,9 @@ public:
     bool configured = false;
     bool running = false;
     bool frozen = false;
+    int launchFailures = 0;
+    int ignoredLaunches = 0;
+    int launcherChecksBeforeReady = 0;
     bool authorized = true;
     bool trusted = true;
     int installed = 0;
@@ -102,7 +105,23 @@ public:
             if (uninstallReply.trimmed() == u"Success"_s)
                 installed = 0;
             return uninstallReply;
-        } else if (privileged || command != u"app launch net.example"_s)
+        } else if (!privileged && command == u"app list"_s) {
+            if (launcherChecksBeforeReady > 0) {
+                if (--launcherChecksBeforeReady == 2)
+                    throw u"Failed to access IPlatform service"_s;
+                return u"packageName: net.example\ncategories:\n\tandroid.intent.category.DEFAULT\n"
+                       "Name: Other\npackageName: net.example.other\ncategories:\n\tandroid.intent.category.LAUNCHER"_s;
+            }
+            return u"packageName: net.example\ncategories:\n\tandroid.intent.category.LAUNCHER"_s;
+        } else if (!privileged && command == u"app launch net.example"_s) {
+            if (launchFailures > 0) {
+                --launchFailures;
+                throw u"[00:09:33] Sending reply failed"_s;
+            }
+            frozen = ignoredLaunches > 0;
+            if (frozen)
+                --ignoredLaunches;
+        } else
             throw u"Unexpected command: "_s + command;
         return {};
     }
@@ -276,8 +295,33 @@ private slots:
             worker.frozen = frozen;
             worker.calls.clear();
             QVERIFY(worker.request("launch").error.isEmpty());
-            QCOMPARE(worker.calls, QStringList({u"status"_s, u"app launch net.example"_s}));
+            QCOMPARE(worker.calls, QStringList({u"status"_s, u"app launch net.example"_s, u"status"_s}));
         }
+    }
+
+    void launchRecovery()
+    {
+        FakeWorker worker;
+        worker.running = true;
+        worker.launchFailures = 1;
+        QVERIFY(worker.request("launch").error.isEmpty());
+        QCOMPARE(worker.calls.count("app launch net.example"), 2);
+        worker.calls.clear();
+        worker.launchFailures = 3;
+        QVERIFY(worker.request("launch").error.contains("Sending reply failed"));
+        QCOMPARE(worker.calls.count("app launch net.example"), 3);
+    }
+
+    void openAfterInstall()
+    {
+        FakeWorker worker;
+        worker.launcherChecksBeforeReady = 3;
+        QVERIFY(worker.request("install").error.isEmpty());
+        QCOMPARE(worker.calls.count("app list"), 4);
+        worker.ignoredLaunches = 1;
+        QVERIFY(worker.request("launch").error.isEmpty());
+        QCOMPARE(worker.calls.count("app launch net.example"), 2);
+        QVERIFY(!worker.frozen);
     }
 
     void legacyPackageInventory()

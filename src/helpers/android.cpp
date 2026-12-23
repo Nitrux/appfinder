@@ -4,6 +4,7 @@
 #include <QBuffer>
 #include <QCryptographicHash>
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -675,17 +676,35 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         require(owner.isEmpty() ? action == u"install"_s || source.name == sources[0].name : owner == source.name,
                 u"Use the original repository to update this application."_s);
     if (action == u"launch"_s) {
-        // Waydroid unfreezes a suspended session itself. Probing properties first
-        // can refreeze it before the launcher gets a chance to display the app.
-        const auto status = run({u"status"_s});
         const QStringList command{u"app"_s, u"launch"_s, key};
-        if (status.contains(QRegularExpression(u"Session:\\s+STOPPED"_s))) {
-            // The launcher owns the foreground session until Android shuts down.
-            launchDetached(command);
-        } else {
-            run(command);
+        static const QRegularExpression stopped(u"Session:\\s+STOPPED"_s);
+        static const QRegularExpression frozen(u"Container:\\s+FROZEN"_s);
+        static const QRegularExpression transient(
+            u"Sending reply failed|Failed to access IPlatform|Service Manager never appeared|container is not listening|session is stopped"_s,
+            QRegularExpression::CaseInsensitiveOption);
+        auto status = run({u"status"_s});
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            if (stopped.match(status).hasMatch()) {
+                // The launcher owns the foreground session until Android shuts down.
+                launchDetached(command);
+                return;
+            }
+            try {
+                run(command);
+            } catch (const QString &error) {
+                if (attempt == 2 || !transient.match(error).hasMatch())
+                    throw;
+                QThread::msleep(500);
+                status = run({u"status"_s});
+                continue;
+            }
+            // A successful CLI exit can still leave the container suspended.
+            QThread::msleep(500);
+            status = run({u"status"_s});
+            if (!frozen.match(status).hasMatch() && !stopped.match(status).hasMatch())
+                return;
         }
-        return;
+        throw u"Waydroid stayed suspended after launching "_s + key;
     }
     if (action == u"remove"_s)
         require(initialized(), u"Waydroid is not initialized"_s);
@@ -769,6 +788,31 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     if (installing) {
         require(installed.value(key).toInteger(-1) == code, u"Android did not confirm the requested version."_s);
         owners.insert(key, source.name);
+        // Package Manager can see a new APK before Waydroid publishes its launcher.
+        // Apps without a launcher are still valid installations.
+        if (action == u"install"_s) {
+            QDeadlineTimer deadline(10000);
+            bool launchable = false;
+            while (!deadline.hasExpired() && !QThread::currentThread()->isInterruptionRequested()) {
+                try {
+                    const auto apps = run({u"app"_s, u"list"_s}, false, qMin<qint64>(3000, deadline.remainingTime()));
+                    bool target = false;
+                    for (const auto &line : apps.split(u'\n')) {
+                        if (line.startsWith(u"packageName: "_s))
+                            target = line.trimmed() == u"packageName: "_s + key;
+                        else if (target && line.trimmed() == u"android.intent.category.LAUNCHER"_s) {
+                            launchable = true;
+                            break;
+                        }
+                    }
+                } catch (const QString &) {
+                    // The platform service may still be registering the launcher.
+                }
+                if (launchable)
+                    break;
+                QThread::msleep(qMin<qint64>(500, deadline.remainingTime()));
+            }
+        }
     }
     for (const auto &name : owners.keys()) {
         if (!installed.contains(name))
