@@ -22,8 +22,17 @@ AndroidBackend::~AndroidBackend()
     }
 }
 
+bool AndroidBackend::needsSetup() const
+{
+    return !Android::Worker().initialized();
+}
+
 QString AndroidBackend::operationLabel() const
 {
+    if (m_stage.startsWith(u"init:"_s))
+        return QCoreApplication::translate("AndroidBackend", "Downloading… %1%").arg(m_stage.mid(5));
+    if (m_stage == u"init"_s || m_stage == u"setup-start"_s)
+        return QCoreApplication::translate("AndroidBackend", "Setting up Waydroid…");
     if (m_operationAction == u"android-install"_s)
         return QCoreApplication::translate("AppHubBackend", "Installing");
     if (m_operationAction == u"android-update"_s)
@@ -35,10 +44,21 @@ QString AndroidBackend::operationLabel() const
 
 void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap &app)
 {
+    const bool browse = action == u"browse"_s;
+    if (browse && m_izzy != izzy) {
+        m_izzy = izzy;
+        m_pendingBrowse = busy();
+        m_rows.clear();
+        m_categories.clear();
+        m_featured.clear();
+        m_sections.clear();
+        m_lastSync = 0;
+        m_error.clear();
+        emit catalogChanged();
+    }
     if (busy())
         return;
-    const bool browse = action == u"browse"_s;
-    const bool reuse = browse && !m_rows.isEmpty() && m_izzy == izzy;
+    const bool reuse = browse && !m_rows.isEmpty();
     if (reuse && m_error.isEmpty() && Android::Worker::cacheFresh(izzy))
         return;
     m_error.clear();
@@ -49,16 +69,19 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
     }
     const auto publish = [this, action, izzy, name = app.value(u"name"_s).toString()](Android::Result result) {
         QMetaObject::invokeMethod(this, [this, action, izzy, name, result = std::move(result)]() mutable {
+            // A switch can happen while a catalog or Waydroid operation is running.
+            if (izzy != m_izzy && result.catalog)
+                return;
             m_error = result.error;
             if (!m_error.isEmpty()) {
                 qWarning().noquote() << "AppFinder Android:" << action << name << m_error;
                 const bool unconfirmed = !m_operationAction.isEmpty() && m_stage == u"versions"_s && !result.catalog;
-                emit operationError(result.catalog ? u"browse"_s : action, name, unconfirmed);
+                emit operationError(result.catalog ? u"browse"_s : action,
+                                    result.catalog ? (izzy ? u"IzzyOnDroid"_s : u"F-Droid"_s) : name, unconfirmed);
             }
             m_stage = action;
-            if (result.catalog && !(m_izzy == izzy && !m_rows.isEmpty() && !m_error.isEmpty()
+            if (result.catalog && !(!m_rows.isEmpty() && !m_error.isEmpty()
                                     && (action == u"browse"_s || action == u"refresh"_s))) {
-                m_izzy = izzy;
                 m_rows = std::move(result.rows);
                 m_lastSync = result.lastSync;
                 QHash<QString, QVariantList> groups;
@@ -69,7 +92,7 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
                     const auto categories = app.value(u"categories"_s).toStringList();
                     for (const auto &category : categories)
                         groups[category].append(row);
-                    if (app.value(u"source"_s) == u"F-Droid"_s && !app.value(u"screenshots"_s).toStringList().isEmpty()
+                    if (!app.value(u"screenshots"_s).toStringList().isEmpty()
                         && !app.value(u"summary"_s).toString().isEmpty() && !app.value(u"iconUrl"_s).toString().isEmpty())
                         m_featured.append(row);
                 }
@@ -107,6 +130,8 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
         }
         auto result = worker.execute(action, izzy, app, [this](const QString &stage) {
             QMetaObject::invokeMethod(this, [this, stage] {
+                if (stage == u"setup-ready"_s)
+                    emit setupCompleted();
                 m_stage = stage;
                 emit changed();
             }, Qt::QueuedConnection);
@@ -117,9 +142,20 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
     connect(m_worker, &QThread::finished, this, [this] {
         m_worker->deleteLater();
         m_worker = nullptr;
+        const bool updated = m_operationAction == u"android-update"_s;
         m_operationAction.clear();
         m_operationIdentifier.clear();
-        emit changed();
+        // Let Update All drain its original queue before reading the new catalog.
+        if (updated)
+            emit changed();
+        if (busy())
+            return;
+        if (m_pendingBrowse) {
+            m_pendingBrowse = false;
+            request(u"browse"_s, m_izzy, {});
+        }
+        if (!updated && !busy())
+            emit changed();
     });
     m_worker->start();
     emit changed();

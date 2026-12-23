@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="it" sourcelanguage="en">
     <context>
+        <name>AndroidBackend</name>
+        <message>
+            <source>Setting up Waydroid…</source>
+            <translation>Configurazione di Waydroid…</translation>
+        </message>
+        <message>
+            <source>Downloading… %1%</source>
+            <translation>Download… %1%</translation>
+        </message>
+    </context>
+    <context>
         <name>AppDetailsView</name>
         <message>
             <source>Additional permission</source>
@@ -4901,8 +4912,8 @@ TolkTolk records: [["fbeea44523be70e5897590c390901a3e7277f40a8c57fba4362b4af579e
             <translation>Attiva IzzyOnDroid</translation>
         </message>
         <message>
-            <source>Include third-party Android apps alongside F-Droid. F-Droid takes precedence for new installations.</source>
-            <translation>Includi le app Android di terze parti insieme a quelle di F-Droid. F-Droid ha la precedenza per le nuove installazioni.</translation>
+            <source>Show IzzyOnDroid as a separate Android catalog in the sidebar.</source>
+            <translation>Mostra IzzyOnDroid come catalogo Android separato nella barra laterale.</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -5028,12 +5039,24 @@ TolkTolk records: [["aaef34e2e95cc5ca08adf01ba5ba5add539c1fdee07154a4298a3343828
     <context>
         <name>main</name>
         <message>
+            <source>Waydroid hasn't been set up yet; press OK to begin.</source>
+            <translation>Waydroid non è ancora configurato. Premi OK per iniziare.</translation>
+        </message>
+        <message>
+            <source>Waydroid is ready.</source>
+            <translation>Waydroid è pronto.</translation>
+        </message>
+        <message>
+            <source>Android couldn’t confirm the change.</source>
+            <translation>Android non ha potuto confermare la modifica.</translation>
+        </message>
+        <message>
             <source>Update All Android Apps</source>
             <translation>Aggiorna tutte le app Android</translation>
         </message>
         <message>
-            <source>Showing %1 applications from F-Droid.</source>
-            <translation>%1 applicazioni di F-Droid visualizzate.</translation>
+            <source>Showing %1 applications from %2.</source>
+            <translation>%1 applicazioni di %2 visualizzate.</translation>
         </message>
         <message>
             <source>Manage Android Apps</source>
@@ -5056,20 +5079,12 @@ TolkTolk records: [["aaef34e2e95cc5ca08adf01ba5ba5add539c1fdee07154a4298a3343828
             <translation>Nessuna app Android installata</translation>
         </message>
         <message>
-            <source>Check Android versions to refresh this list.</source>
-            <translation>Verifica le versioni Android per aggiornare questo elenco.</translation>
-        </message>
-        <message>
-            <source>Browse F-Droid Categories</source>
-            <translation>Sfoglia le categorie di F-Droid</translation>
+            <source>Browse %1 Categories</source>
+            <translation>Sfoglia le categorie di %1</translation>
         </message>
         <message>
             <source>Android couldn’t confirm the installation. Check your installed apps before trying again.</source>
             <translation>Android non ha potuto confermare l’installazione. Controlla le app installate prima di riprovare.</translation>
-        </message>
-        <message>
-            <source>Android couldn’t confirm the change. Check Android versions to see whether it took effect.</source>
-            <translation>Android non ha potuto confermare la modifica. Verifica le versioni Android per controllare il risultato.</translation>
         </message>
         <message>
             <source>Couldn’t install the app.</source>
@@ -5088,20 +5103,16 @@ TolkTolk records: [["aaef34e2e95cc5ca08adf01ba5ba5add539c1fdee07154a4298a3343828
             <translation>Impossibile aprire l’app.</translation>
         </message>
         <message>
-            <source>Couldn’t check the installed Android apps.</source>
-            <translation>Impossibile verificare le app Android installate.</translation>
-        </message>
-        <message>
             <source>Couldn’t load the latest catalog.</source>
             <translation>Impossibile caricare il catalogo più recente.</translation>
         </message>
         <message>
-            <source>Search applications across F-Droid.</source>
-            <translation>Cerca applicazioni su F-Droid.</translation>
+            <source>Search applications across %1.</source>
+            <translation>Cerca applicazioni su %1.</translation>
         </message>
         <message>
-            <source>No F-Droid results</source>
-            <translation>Nessun risultato su F-Droid</translation>
+            <source>No %1 results</source>
+            <translation>Nessun risultato su %1</translation>
         </message>
         <message>
             <source>Flathub</source>
@@ -5117,9 +5128,7 @@ TolkTolk records: [["a93e7a0ff5f03b289c253b9a24bba33952fc8576d07165821a7584ecee2
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["d65d85e5aa31553dfb8c8b55d6cd5dcf118d209163fc8c55d0deabd49e9f09e5", "contextual:bc5da98ad4b6959c6656bcce37618ed29716b534043c5ccfb8a601e1e1dd7173"]]</translatorcomment>
-            <translation>Altre remote</translation>
+            <translation>Altri repository</translation>
         </message>
         <message>
             <source>Distrobox</source>
@@ -5452,8 +5461,8 @@ TolkTolk records: [["46b2417557e86aa9d0c9ea57ac4e66db5bcf86475c8603c76eb8c9368c5
             <translation>Informazioni</translation>
         </message>
         <message>
-            <source>Explore F-Droid</source>
-            <translation>Esplora F-Droid</translation>
+            <source>Explore %1</source>
+            <translation>Esplora %1</translation>
         </message>
         <message>
             <source>Find and install Android apps and games with Waydroid.</source>
@@ -5464,8 +5473,8 @@ TolkTolk records: [["46b2417557e86aa9d0c9ea57ac4e66db5bcf86475c8603c76eb8c9368c5
             <translation>In evidenza</translation>
         </message>
         <message>
-            <source>Recently updated apps from F-Droid.</source>
-            <translation>App di F-Droid aggiornate di recente.</translation>
+            <source>Recently updated apps from %1.</source>
+            <translation>App di %1 aggiornate di recente.</translation>
         </message>
         <message>
             <source>More %1</source>
@@ -5476,12 +5485,8 @@ TolkTolk records: [["46b2417557e86aa9d0c9ea57ac4e66db5bcf86475c8603c76eb8c9368c5
             <translation>Aggiornamenti</translation>
         </message>
         <message>
-            <source>Refresh F-Droid catalog</source>
-            <translation>Aggiorna il catalogo di F-Droid</translation>
-        </message>
-        <message>
-            <source>Check Android versions</source>
-            <translation>Verifica le versioni Android</translation>
+            <source>Refresh %1 catalog</source>
+            <translation>Aggiorna il catalogo di %1</translation>
         </message>
         <message>
             <source>No matching applications</source>
@@ -5492,20 +5497,12 @@ TolkTolk records: [["46b2417557e86aa9d0c9ea57ac4e66db5bcf86475c8603c76eb8c9368c5
             <translation>Aggiornamento disponibile</translation>
         </message>
         <message>
-            <source>Check Android versions to see installed apps, updates and compatible releases.</source>
-            <translation>Verifica le versioni Android per vedere le app installate, gli aggiornamenti e le versioni compatibili.</translation>
-        </message>
-        <message>
-            <source>Android versions checked %1</source>
-            <translation>Versioni Android verificate il %1</translation>
-        </message>
-        <message>
             <source>Loading…</source>
             <translation>Caricamento…</translation>
         </message>
         <message>
-            <source>Loading the F-Droid catalog…</source>
-            <translation>Caricamento del catalogo di F-Droid…</translation>
+            <source>Loading the %1 catalog…</source>
+            <translation>Caricamento del catalogo di %1…</translation>
         </message>
         <message>
             <source>Verifying %1 catalog…</source>
@@ -5549,9 +5546,7 @@ TolkTolk records: [["2af452f24a244e8cab88e9d3991b32bbf19f05963597b4e9e6ac3968869
         </message>
         <message>
             <source>Browse applications from third-party Flatpak remotes.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["658bc2b39948dd0270f44f950a5b83df2c8861aff44bc12ee64c5bf428cd29b4", "contextual:68f090414639fb3aca46c90c989bdbc3840161f3ea60d3804d436902cdb78038"]]</translatorcomment>
-            <translation>Esplora applicazioni da remote Flatpak di terze parti.</translation>
+            <translation>Esplora le applicazioni dei repository Flatpak di terze parti.</translation>
         </message>
         <message>
             <source>Nitrux does not vet or support third-party catalogs or the applications they distribute.</source>

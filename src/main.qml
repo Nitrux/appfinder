@@ -40,6 +40,10 @@ Maui.ApplicationWindow {
 
     property string requestedRemote: ""
     property bool otherInstalledView: false
+    readonly property bool androidSection: currentSection === 5 || currentSection === 6
+    readonly property string androidRepository: currentSection === 6 ? "IzzyOnDroid" : "F-Droid"
+    readonly property var sectionState: ({})
+    property int androidCategoryLimit: 12
     property int androidMode: 0
     property string androidCategory: ""
     property int androidCategoryOrigin: 0
@@ -47,13 +51,17 @@ Maui.ApplicationWindow {
     property string searchText: ""
     property string submittedQuery: ""
     property bool closeApproved: false
-    readonly property bool searchAvailable: currentSection === 5 || currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
+    readonly property bool searchAvailable: androidSection || currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
     readonly property alias appSettings: settings
 
     Settings {
         id: settings
         category: "AppFinder"
         property bool izzyEnabled: false
+        onIzzyEnabledChanged: {
+            if (!izzyEnabled && root.currentSection === 6)
+                root.applySection(5)
+        }
         property bool showOtherRemotes: false
         onShowOtherRemotesChanged: {
             if (!showOtherRemotes) {
@@ -68,7 +76,7 @@ Maui.ApplicationWindow {
         property string flatpakSortMode: "name"
     }
 
-    readonly property string currentTitle: currentSection === 5 ? qsTr("F-Droid")
+    readonly property string currentTitle: androidSection ? androidRepository
                                            : currentSection === 0 ? qsTr("Flathub")
                                            : currentSection === 1 ? qsTr("NX AppHub")
                                                                   : currentSection === 3 ? qsTr("Other Remotes") : qsTr("Distrobox")
@@ -345,10 +353,27 @@ Maui.ApplicationWindow {
     }
 
     function applySection(section) {
-        if (section === 3 && !settings.showOtherRemotes)
+        if ((section === 3 && !settings.showOtherRemotes) || (section === 6 && !settings.izzyEnabled))
             return
         if (section !== 3)
             otherInstalledView = false
+        // The desktop catalogs share a search backend. Each Android source has its own view.
+        const previous = androidSection ? currentSection : 0
+        const next = section === 5 || section === 6 ? section : 0
+        if (previous !== next) {
+            searchTimer.stop()
+            sectionState[previous] = { text: searchText, query: submittedQuery, mode: androidMode,
+                                       category: androidCategory, origin: androidCategoryOrigin, limit: androidCategoryLimit }
+            const saved = sectionState[next] || {}
+            submittedQuery = saved.query || ""
+            searchText = saved.text || ""
+            if (next) {
+                androidMode = saved.mode || 0
+                androidCategory = saved.category || ""
+                androidCategoryOrigin = saved.origin || 0
+                androidCategoryLimit = saved.limit || 12
+            }
+        }
         currentSection = section
         if (section <= 2)
             appHub.currentSection = section
@@ -380,7 +405,7 @@ Maui.ApplicationWindow {
 
     function submitSearch() {
         root.submittedQuery = root.searchText.trim()
-        if (root.currentSection === 5) {
+        if (root.androidSection) {
             if (contentLoader.item)
                 contentLoader.item.updateList()
         } else if (root.searchAvailable)
@@ -608,6 +633,7 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 anchors.rightMargin: 0
                 currentSection: root.currentSection
+                showIzzy: settings.izzyEnabled
                 showOtherRemotes: settings.showOtherRemotes
                 onSectionSelected: function(section) { root.selectSection(section) }
             }
@@ -714,7 +740,7 @@ Maui.ApplicationWindow {
                 },
 
                 ToolButton {
-                    visible: page.detailsVisible || (root.currentSection === 5 && contentLoader.item && !!contentLoader.item.category)
+                    visible: page.detailsVisible || (root.androidSection && contentLoader.item && !!contentLoader.item.category)
                     text: qsTr("Back")
                     display: AbstractButton.IconOnly
                     icon.name: "go-previous"
@@ -902,23 +928,20 @@ Maui.ApplicationWindow {
                 },
 
                 Maui.ToolButtonMenu {
+                    id: overflowButton
                     icon.name: "overflow-menu"
                     visible: root.currentSection !== 0 || page.detailsVisible
 
-                    MenuItem {
-                        visible: root.currentSection === 5 && !page.detailsVisible
-                        enabled: !androidApps.busy
-                        text: qsTr("Refresh F-Droid catalog")
-                        icon.name: "view-refresh"
-                        onTriggered: contentLoader.item.request("refresh")
-                    }
-
-                    MenuItem {
-                        visible: root.currentSection === 5 && !page.detailsVisible
-                        enabled: !androidApps.busy
-                        text: qsTr("Check Android versions")
-                        icon.name: "appfinder-update-all"
-                        onTriggered: contentLoader.item.confirm("sync", null)
+                    Instantiator {
+                        model: root.androidSection && !page.detailsVisible ? 1 : 0
+                        delegate: MenuItem {
+                            enabled: !androidApps.busy
+                            text: qsTr("Refresh %1 catalog").arg(root.androidRepository)
+                            icon.name: "view-refresh"
+                            onTriggered: contentLoader.item.request("refresh")
+                        }
+                        onObjectAdded: (index, object) => overflowButton.menu.insertItem(index, object)
+                        onObjectRemoved: (index, object) => overflowButton.menu.removeItem(object)
                     }
 
                     MenuItem {
@@ -940,19 +963,19 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 sourceComponent: root.currentSection === 0 ? flathubPage
                                  : root.currentSection === 1 ? appHubPage
-                                 : root.currentSection === 5 ? androidPage
+                                 : root.androidSection ? androidPage
                                  : root.currentSection === 3 ? otherRemotesPage
                                                               : distroboxPage
             }
             AppFinderActionBar {
                 id: actionBar
                 visible: !page.detailsVisible
-                         && (root.currentSection !== 5 || (contentLoader.item && androidApps.categories.length > 0))
+                         && (!root.androidSection || (contentLoader.item && androidApps.categories.length > 0))
                          && (root.currentSection !== 3 || !contentLoader.item || !contentLoader.item.selected)
                 z: 1
                 anchors.fill: parent
                 dragTarget: actionBar
-                actions: root.currentSection === 5 ? (contentLoader.item?.navigation ?? [])
+                actions: root.androidSection ? (contentLoader.item?.navigation ?? [])
                          : root.currentSection === 3 ? [otherRemotesExploreAction, otherRemotesInstalledAction, browseFlatpakRefAction] : root.actionBarActions
             }
         }
@@ -983,24 +1006,26 @@ Maui.ApplicationWindow {
         }
 
         function onChanged() { updateNext() }
+        function onSetupCompleted() {
+            Maui.App.rootComponent.notify("appfinder-android", "Waydroid", qsTr("Waydroid is ready."))
+        }
         function onOperationError(action, name, unconfirmed) {
             pendingUpdates = []
             let message
             if (unconfirmed) {
                 message = action === "install"
                     ? qsTr("Android couldn’t confirm the installation. Check your installed apps before trying again.")
-                    : qsTr("Android couldn’t confirm the change. Check Android versions to see whether it took effect.")
+                    : qsTr("Android couldn’t confirm the change.")
             } else {
                 switch (action) {
                 case "install": message = qsTr("Couldn’t install the app."); break
                 case "update": message = qsTr("Couldn’t update the app."); break
                 case "remove": message = qsTr("Couldn’t remove the app."); break
                 case "launch": message = qsTr("Couldn’t open the app."); break
-                case "sync": message = qsTr("Couldn’t check the installed Android apps."); break
                 default: message = qsTr("Couldn’t load the latest catalog.")
                 }
             }
-            Maui.App.rootComponent.notify("dialog-error", action === "browse" ? "F-Droid" : name || "Waydroid", message)
+            Maui.App.rootComponent.notify("dialog-error", name || "Waydroid", message)
         }
     }
 
@@ -1013,7 +1038,7 @@ Maui.ApplicationWindow {
             headBar.visible: false
             property var selected: null
             readonly property bool detailVisible: !!selected
-            readonly property bool izzy: settings.izzyEnabled
+            readonly property bool izzy: root.currentSection === 6
             property bool catalogReady: false
 
             function closeDetails() { selected = null }
@@ -1030,7 +1055,7 @@ Maui.ApplicationWindow {
             readonly property int categoryOrigin: root.androidCategoryOrigin
             property var updates: []
             property var categoryApps: []
-            property int categoryLimit: 12
+            readonly property int categoryLimit: root.androidCategoryLimit
             readonly property bool browsingCategory: !!category && !query
             readonly property var shownApps: categoryApps.slice(0, categoryLimit)
             readonly property string query: root.submittedQuery
@@ -1040,7 +1065,7 @@ Maui.ApplicationWindow {
             readonly property bool directory: mode === 3 && !category && !query
             readonly property list<Action> navigation: [
                 Action {
-                    text: qsTr("Explore F-Droid")
+                    text: qsTr("Explore %1").arg(root.androidRepository)
                     icon.name: "go-home"
                     checkable: true
                     checked: androidView.mode === 0
@@ -1075,7 +1100,7 @@ Maui.ApplicationWindow {
                 root.searchText = ""
                 root.androidMode = nextMode
                 root.androidCategory = name
-                categoryLimit = 12
+                root.androidCategoryLimit = 12
                 discovery.flickable.contentY = discovery.flickable.originY
                 updateList()
                 androidGrid.flickable.contentY = androidGrid.flickable.originY
@@ -1108,26 +1133,28 @@ Maui.ApplicationWindow {
                 confirmation.open()
             }
             function performAction(item) {
-                if (!item.installed)
-                    request("install", item)
+                if (item.installed && item.update)
+                    confirm("update", item)
+                else if (item.installed)
+                    request("remove", item)
+                else if (androidApps.needsSetup())
+                    confirm("install", item)
                 else
-                    confirm(item.update ? "update" : "remove", item)
-            }
-            function label(operation) {
-                switch (operation) {
-                case "update": return qsTr("Update")
-                case "remove": return qsTr("Remove")
-                default: return qsTr("Check Android versions")
-                }
+                    request("install", item)
             }
             Component.onCompleted: {
                 catalogReady = true
-                updateList()
-                if (!androidApps.busy) request("browse")
-            }
-            onIzzyChanged: if (catalogReady) {
-                closeDetails()
                 request("browse")
+                updateList()
+            }
+            onIzzyChanged: if (catalogReady && root.androidSection) {
+                closeDetails()
+                confirmation.close()
+                request("browse")
+                updateList()
+                highlights.slide = 0
+                discovery.flickable.contentY = discovery.flickable.originY
+                androidCategories.flickable.contentY = androidCategories.flickable.originY
             }
             Connections {
                 target: androidApps
@@ -1176,9 +1203,9 @@ Maui.ApplicationWindow {
 
                     Maui.SectionHeader {
                         Layout.fillWidth: true
-                        text1: androidView.category || qsTr("Explore F-Droid")
+                        text1: androidView.category || qsTr("Explore %1").arg(root.androidRepository)
                         text2: androidView.browsingCategory
-                            ? qsTr("Showing %1 applications from F-Droid.").arg(androidView.shownApps.length)
+                            ? qsTr("Showing %1 applications from %2.").arg(androidView.shownApps.length).arg(root.androidRepository)
                             : qsTr("Find and install Android apps and games with Waydroid.")
                         label2.wrapMode: Text.Wrap
                     }
@@ -1226,7 +1253,7 @@ Maui.ApplicationWindow {
                                 Layout.fillWidth: true
                                 visible: !androidView.browsingCategory
                                 text1: qsTr("Featured")
-                                text2: qsTr("Recently updated apps from F-Droid.")
+                                text2: qsTr("Recently updated apps from %1.").arg(root.androidRepository)
                                 label2.wrapMode: Text.Wrap
                             }
 
@@ -1397,7 +1424,7 @@ Maui.ApplicationWindow {
                                     : qsTr("More %1").arg(section.collection.title)
                                 onClicked: {
                                     if (section.modelData.categoryPage)
-                                        androidView.categoryLimit += 12
+                                        root.androidCategoryLimit += 12
                                     else
                                         androidView.showMode(3, section.collection.title)
                                 }
@@ -1411,9 +1438,9 @@ Maui.ApplicationWindow {
                     Layout.fillHeight: true
                     visible: !androidView.detailVisible && query.length > 0
                     query: androidView.query
-                    sourceTitle: qsTr("F-Droid")
-                    sourceDescription: qsTr("Search applications across F-Droid.")
-                    emptyTitle: qsTr("No F-Droid results")
+                    sourceTitle: root.androidRepository
+                    sourceDescription: qsTr("Search applications across %1.").arg(root.androidRepository)
+                    emptyTitle: qsTr("No %1 results").arg(root.androidRepository)
                     emptyBody: qsTranslate("FlathubPage", "Try a different application name or category.")
                     previewEnabled: true
                     busy: androidGrid.loadingCatalog
@@ -1518,7 +1545,7 @@ Maui.ApplicationWindow {
                                     enabled: !androidApps.busy || removing
                                     ToolTip.visible: hovered
                                     ToolTip.text: text
-                                    onClicked: if (!androidApps.busy) androidView.confirm("remove", installedRow.modelData)
+                                    onClicked: if (!androidApps.busy) androidView.request("remove", installedRow.modelData)
                                     Binding {
                                         target: androidRemoveButton.contentItem
                                         property: "opacity"
@@ -1542,7 +1569,7 @@ Maui.ApplicationWindow {
                     Layout.fillWidth: true
                     visible: !androidView.query && !androidView.detailVisible && !androidView.exploring && !androidView.browsingCategory
                              && !androidView.installedView && !androidGrid.loadingCatalog
-                    text1: androidView.directory ? qsTr("Browse F-Droid Categories") : qsTr("F-Droid")
+                    text1: androidView.directory ? qsTr("Browse %1 Categories").arg(root.androidRepository) : root.androidRepository
                     text2: androidView.directory ? qsTranslate("FlathubPage", "Explore applications by purpose.") : ""
                     label2.wrapMode: Text.Wrap
                 }
@@ -1603,7 +1630,7 @@ Maui.ApplicationWindow {
                     readonly property bool loadingCatalog: androidApps.sections.length === 0 && count === 0 && catalogBusy
                     holder.visible: loadingCatalog || (!androidApps.busy && count === 0)
                     holder.title: loadingCatalog ? qsTr("Loading…") : qsTr("No matching applications")
-                    holder.body: loadingCatalog && androidApps.stage !== "IzzyOnDroid" ? qsTr("Loading the F-Droid catalog…") : ""
+                    holder.body: loadingCatalog ? qsTr("Loading the %1 catalog…").arg(root.androidRepository) : ""
                     holder.content: Maui.ProgressIndicator {
                         id: androidProgress
                         visible: androidGrid.loadingCatalog
@@ -1653,7 +1680,7 @@ Maui.ApplicationWindow {
                     operationSource: androidApps
                     operationPrefix: "android-"
                     busy: androidApps.busy
-                    removeHandler: itemData && itemData.update ? item => androidView.confirm("remove", item) : null
+                    removeHandler: itemData && itemData.update ? item => androidView.request("remove", item) : null
                     actionHandler: (identifier, item) => androidView.performAction(item)
                     onBackRequested: androidView.closeDetails()
                 }
@@ -1663,13 +1690,10 @@ Maui.ApplicationWindow {
                 id: confirmation
                 property string operation: ""
                 property var app: ({})
-                title: androidView.label(operation)
+                title: operation === "install" ? "Waydroid" : qsTr("Update")
                 template.label2.textFormat: Text.PlainText
-                message: (operation === "sync" || !app.identifier ? "" : app.name + " · " + app.source + "\n" + app.identifier + "\n\n")
-                    + (operation === "update" ? qsTr("Installed version code %1 → %2").arg(app.installedCode).arg(app.code) + "\n\n" : "")
-                    + (operation === "remove" ? qsTr("Removing this app also deletes its Android data.")
-                       : qsTr("First use downloads Waydroid VANILLA images. Existing Android images are kept."))
-                    + "\n\n" + qsTr("Administrator approval is required to read installed version codes.")
+                message: operation === "install" ? qsTr("Waydroid hasn't been set up yet; press OK to begin.")
+                    : (app.name || "")
                 standardButtons: Dialog.Ok | Dialog.Cancel
                 onAccepted: {
                     close()

@@ -21,6 +21,7 @@ class FakeWorker final : public Android::Worker
 {
 public:
     QStringList calls;
+    QStringList stages;
     QJsonObject metadata;
     QJsonObject releases{{"stable", version(2, u"x86_64"_s)}};
     bool configured = false;
@@ -31,12 +32,14 @@ public:
     int installed = 0;
     int requested = 2;
     bool delayVersion = false;
+    bool systemApp = false;
+    QString uninstallReply = u"Success"_s;
 
     Android::Result request(const QString &action, bool izzy = false, const QString &source = u"F-Droid"_s,
                             const QString &digest = u"digest"_s)
     {
         return execute(action, izzy, {{"source", source}, {"identifier", "net.example"}, {"digest", digest}},
-                       [](const QString &) {});
+                       [this](const QString &stage) { stages << stage; });
     }
 
     QJsonObject repository(const Android::Source &source, bool) override
@@ -60,13 +63,14 @@ public:
     bool initialized() override { return configured; }
     void startSession() override { running = true; calls << u"session start"_s; }
 
-    QString run(QStringList args, bool privileged, int) override
+    QString run(QStringList args, bool privileged, int, const Android::Progress &progress) override
     {
         const auto command = args.join(u' ');
         calls << command;
-        if (privileged && command == u"init -s VANILLA"_s)
+        if (privileged && command == u"init -s VANILLA"_s) {
+            progress(u"init:25"_s);
             configured = true;
-        else if (command == u"status"_s)
+        } else if (command == u"status"_s)
             return frozen ? u"Session:\tRUNNING\nContainer:\tFROZEN"_s
                           : running ? u"Session: RUNNING"_s : u"Session: STOPPED"_s;
         else if (command == u"prop get sys.boot_completed"_s)
@@ -75,20 +79,30 @@ public:
             return u"33"_s;
         else if (command == u"prop get ro.product.cpu.abilist"_s)
             return u"x86_64,x86"_s;
-        else if (privileged && command == u"shell -- pm list packages --show-versioncode"_s) {
+        else if (privileged && command == u"shell -- pm list packages -s --show-versioncode"_s)
+            return u"package:android versionCode:33\n"_s + (systemApp ? u"package:net.example versionCode:1"_s : QString());
+        else if (privileged && command == u"shell -- sh -c pm list packages -3 --show-versioncode && echo complete"_s) {
             if (!authorized)
                 throw u"Authorization cancelled"_s;
             if (delayVersion) {
                 delayVersion = false;
-                return u"package:android versionCode:33"_s;
+                return u"complete"_s;
             }
+            return (installed && !systemApp ? u"package:net.example versionCode:%1\n"_s.arg(installed) : QString()) + u"complete"_s;
+        } else if (privileged && command == u"shell -- pm list packages --show-versioncode"_s) {
+            if (!authorized)
+                throw u"Authorization cancelled"_s;
             return u"package:android versionCode:33\n"_s
                 + (installed ? u"package:net.example versionCode:%1"_s.arg(installed) : QString());
         } else if (!privileged && command.startsWith(u"app install "_s))
             installed = requested;
-        else if (!privileged && command == u"app remove net.example"_s)
-            installed = 0;
-        else if (privileged || command != u"app launch net.example"_s)
+        else if (privileged && command == u"shell -- pm uninstall net.example"_s) {
+            if (!authorized)
+                throw u"Authorization cancelled"_s;
+            if (uninstallReply.trimmed() == u"Success"_s)
+                installed = 0;
+            return uninstallReply;
+        } else if (privileged || command != u"app launch net.example"_s)
             throw u"Unexpected command: "_s + command;
         return {};
     }
@@ -172,16 +186,45 @@ private slots:
         QCOMPARE(selected["manifest"]["versionCode"].toInt(), 2);
     }
 
-    void sourcePriority()
+    void separateRepositories()
     {
         FakeWorker worker;
         QCOMPARE(worker.request("browse").rows.size(), 1);
         QCOMPARE(worker.calls, QStringList{"F-Droid"});
-        QCOMPARE(worker.request("browse", true).rows.first().toMap().value("source").toString(), "F-Droid");
+        worker.calls.clear();
+        QCOMPARE(worker.request("browse", true).rows.first().toMap().value("source").toString(), "IzzyOnDroid");
+        QCOMPARE(worker.calls, QStringList{"IzzyOnDroid"});
+        QVERIFY(!worker.request("install", true, "F-Droid").error.isEmpty());
         QVERIFY(!worker.request("install", false, "IzzyOnDroid").error.isEmpty());
         const auto result = worker.request("install", true, "IzzyOnDroid");
         QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
         QCOMPARE(result.rows.first().toMap().value("source").toString(), "IzzyOnDroid");
+    }
+
+    void sharedInstallation()
+    {
+        for (const bool izzy : {false, true}) {
+            FakeWorker worker;
+            const auto owner = izzy ? u"IzzyOnDroid"_s : u"F-Droid"_s;
+            const auto other = izzy ? u"F-Droid"_s : u"IzzyOnDroid"_s;
+            QVERIFY(worker.request("install", izzy, owner).error.isEmpty());
+            worker.releases.insert("new", version(3));
+            const auto alternate = worker.request("browse", !izzy).rows.value(0).toMap();
+            QCOMPARE(alternate["source"].toString(), other);
+            QVERIFY(alternate["installed"].toBool());
+            QVERIFY(!alternate["update"].toBool());
+            QCOMPARE(alternate["actionText"].toString(), "Remove");
+            QVERIFY(!worker.request("update", !izzy, other).error.isEmpty());
+            QVERIFY(!worker.request("install", !izzy, other).error.isEmpty());
+            QCOMPARE(worker.calls.count("download"), 1);
+            const auto original = worker.request("browse", izzy).rows.value(0).toMap();
+            QVERIFY(original["update"].toBool());
+            worker.requested = 3;
+            QVERIFY(worker.request("update", izzy, owner).error.isEmpty());
+            QCOMPARE(worker.request("browse", !izzy).rows.first().toMap()["installedCode"].toInt(), 3);
+            QVERIFY(worker.request("remove", !izzy, other).error.isEmpty());
+            QVERIFY(!worker.request("browse", izzy).rows.first().toMap()["installed"].toBool());
+        }
     }
 
     void rejectUnverifiedCatalog()
@@ -237,6 +280,45 @@ private slots:
         }
     }
 
+    void legacyPackageInventory()
+    {
+        FakeWorker worker;
+        worker.configured = true;
+        worker.installed = 1;
+        QFile state(data.filePath("appfinder/android.json"));
+        QVERIFY(QDir().mkpath(QFileInfo(state).absolutePath()));
+        QVERIFY(state.open(QIODevice::WriteOnly));
+        state.write(R"({"installed":{"android":33,"net.example":1},"sources":{}})");
+        state.close();
+        QVERIFY(worker.request("browse").rows.isEmpty());
+        QVERIFY(worker.request("browse", true).rows.isEmpty());
+        QCOMPARE(worker.calls, QStringList({"F-Droid", "IzzyOnDroid"}));
+        const auto refreshed = worker.request("refresh");
+        QVERIFY2(refreshed.error.isEmpty(), qPrintable(refreshed.error));
+        QVERIFY(refreshed.rows.value(0).toMap()["installed"].toBool());
+    }
+
+    void systemPackages()
+    {
+        FakeWorker worker;
+        worker.systemApp = true;
+        worker.installed = 1;
+        worker.configured = true;
+        const auto refresh = worker.request("refresh");
+        QVERIFY2(refresh.error.isEmpty(), qPrintable(refresh.error));
+        QVERIFY(refresh.rows.isEmpty());
+        worker.calls.clear();
+        for (const bool izzy : {false, true}) {
+            QVERIFY(worker.request("browse", izzy).rows.isEmpty());
+            for (const auto action : {"install", "update", "remove"})
+                QVERIFY(!worker.request(action, izzy, izzy ? "IzzyOnDroid" : "F-Droid").error.isEmpty());
+        }
+        QVERIFY(!worker.calls.contains("download"));
+        QVERIFY(!worker.calls.contains("shell -- pm uninstall net.example"));
+        worker.systemApp = false;
+        QVERIFY(worker.request("refresh").rows.first().toMap()["installed"].toBool());
+    }
+
     void installedVersion()
     {
         FakeWorker worker;
@@ -251,6 +333,21 @@ private slots:
         QVERIFY(row["update"].toBool());
         worker.releases.remove("older");
         QVERIFY(worker.request("browse").rows.value(0).toMap()["installedVersion"].toString().isEmpty());
+    }
+
+    void setupProgress()
+    {
+        QCOMPARE(Android::imageDownloadPercent("[Downloading]  12.5 MB/50.0 MB  1.0 MB/s"), 25);
+        QCOMPARE(Android::imageDownloadPercent("[Downloading] 0 MB/0 MB"), -1);
+        QCOMPARE(Android::imageDownloadPercent("[Downloading] 2.5 MB/"), -1);
+        FakeWorker worker;
+        QVERIFY(worker.request("install").error.isEmpty());
+        QCOMPARE(worker.stages.mid(0, 6), QStringList({"init", "init:25", "setup-start", "setup-ready", "download", "install"}));
+        worker.stages.clear();
+        QVERIFY(worker.request("install").error.isEmpty());
+        QCOMPARE(worker.stages.first(), "start");
+        QVERIFY(!worker.stages.contains("setup-ready"));
+        QCOMPARE(worker.calls.count("init -s VANILLA"), 1);
     }
 
     void firstUseAndManagement()
@@ -275,6 +372,43 @@ private slots:
         QCOMPARE(worker.calls.count("session start"), 1);
     }
 
+    void packageManagerRemoval()
+    {
+        FakeWorker worker;
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.calls.clear();
+        worker.authorized = false;
+        QCOMPARE(worker.request("remove").error, u"Authorization cancelled"_s);
+        QVERIFY(worker.request("browse").rows.first().toMap()["installed"].toBool());
+        worker.authorized = true;
+        worker.uninstallReply = u"Failure [DELETE_FAILED_INTERNAL_ERROR]"_s;
+        QCOMPARE(worker.request("remove").error, worker.uninstallReply);
+        QVERIFY(worker.request("browse").rows.first().toMap()["installed"].toBool());
+        worker.uninstallReply.clear();
+        QVERIFY(worker.request("remove").error.contains("did not confirm"));
+        QVERIFY(worker.request("browse").rows.first().toMap()["installed"].toBool());
+        worker.uninstallReply = u"Success\r\n"_s;
+        const auto result = worker.request("remove");
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QVERIFY(!result.rows.first().toMap()["installed"].toBool());
+        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 1);
+        QVERIFY(!worker.calls.contains("init -s VANILLA"));
+    }
+
+    void alreadyRemovedOutsideAppFinder()
+    {
+        FakeWorker worker;
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.installed = 0;
+        worker.uninstallReply = u"Failure [DELETE_FAILED_INTERNAL_ERROR]"_s;
+        const auto result = worker.request("remove");
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QVERIFY(!result.rows.first().toMap()["installed"].toBool());
+        QVERIFY(!worker.request("browse").rows.first().toMap()["installed"].toBool());
+        QCOMPARE(worker.calls.count("shell -- pm uninstall net.example"), 1);
+        QVERIFY(worker.request("install", true, "IzzyOnDroid").error.isEmpty());
+    }
+
     void delayedVersion()
     {
         FakeWorker worker;
@@ -282,7 +416,7 @@ private slots:
         const auto result = worker.request("install");
         QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
         QCOMPARE(result.rows.first().toMap().value("installedCode").toInt(), 2);
-        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 2);
+        QCOMPARE(worker.calls.count("shell -- sh -c pm list packages -3 --show-versioncode && echo complete"), 2);
         QCOMPARE(worker.calls.count("download"), 1);
     }
 
@@ -291,10 +425,10 @@ private slots:
         FakeWorker worker;
         worker.requested = 1;
         QVERIFY(worker.request("install").error.contains("did not confirm"));
-        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 3);
+        QCOMPARE(worker.calls.count("shell -- sh -c pm list packages -3 --show-versioncode && echo complete"), 3);
         worker.authorized = false;
         QVERIFY(worker.request("install").error.contains("Request sent"));
-        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 4);
+        QCOMPARE(worker.calls.count("shell -- sh -c pm list packages -3 --show-versioncode && echo complete"), 4);
         QVERIFY(!QFileInfo::exists(data.filePath("appfinder/android.json")));
     }
 

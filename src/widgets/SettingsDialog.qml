@@ -59,7 +59,7 @@ Maui.SettingsDialog {
 
         Maui.FlexSectionItem {
             label1.text: qsTr("Enable IzzyOnDroid")
-            label2.text: qsTr("Include third-party Android apps alongside F-Droid. F-Droid takes precedence for new installations.")
+            label2.text: qsTr("Show IzzyOnDroid as a separate Android catalog in the sidebar.")
             label2.wrapMode: Text.WordWrap
             Switch {
                 enabled: !androidApps.busy

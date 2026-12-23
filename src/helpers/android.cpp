@@ -15,6 +15,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSettings>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -28,6 +29,9 @@
 
 #include <algorithm>
 #include <memory>
+#include <cstdlib>
+#include <fcntl.h>
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -207,14 +211,8 @@ bool fresh(const QFileInfo &jar)
 
 bool Worker::cacheFresh(bool izzy)
 {
-    for (const auto &source : sources) {
-        if (!izzy && source.name != sources[0].name)
-            continue;
-        const auto folder = catalogFolder(source);
-        if (!fresh(QFileInfo(folder + u"/entry.jar"_s)) || !QFileInfo::exists(folder + u"/index-v2.json"_s))
-            return false;
-    }
-    return true;
+    const auto folder = catalogFolder(sources[izzy ? 1 : 0]);
+    return fresh(QFileInfo(folder + u"/entry.jar"_s)) && QFileInfo::exists(folder + u"/index-v2.json"_s);
 }
 
 Result Worker::cachedCatalog(bool izzy)
@@ -297,7 +295,7 @@ QJsonObject release(const QJsonObject &package, int sdk, const QStringList &abis
     return selected;
 }
 
-QJsonObject versions(const QString &output)
+static QJsonObject parsePackages(const QString &output)
 {
     QJsonObject installed;
     static const QRegularExpression pattern(u"^package:([^\\s]+)\\s+versionCode:(\\d+)"_s,
@@ -307,6 +305,12 @@ QJsonObject versions(const QString &output)
         const auto match = matches.next();
         installed.insert(match.captured(1), match.captured(2).toLongLong());
     }
+    return installed;
+}
+
+QJsonObject versions(const QString &output)
+{
+    const auto installed = parsePackages(output);
     require(installed.contains("android"), u"Could not read installed Android versions"_s);
     return installed;
 }
@@ -421,7 +425,8 @@ QString artwork(const Source &source, const QJsonObject &info, bool icon)
 }
 
 QVariantMap describe(const Source &source, const QString &key, const QJsonObject &pkg,
-                     const QJsonObject &version, const QJsonObject &installed, const QJsonObject &categoryNames)
+                     const QJsonObject &version, const QJsonObject &installed, const QJsonObject &categoryNames,
+                     bool ownsUpdates)
 {
     const auto meta = pkg["metadata"].toObject();
     const auto manifest = version["manifest"].toObject();
@@ -434,6 +439,7 @@ QVariantMap describe(const Source &source, const QString &key, const QJsonObject
     const auto native = manifest["nativecode"].toVariant().toStringList();
     const auto code = manifest["versionCode"].toInteger();
     const auto current = installed.value(key).toInteger();
+    const bool update = ownsUpdates && current > 0 && current < code;
     QString installedVersion;
     if (current > 0) {
         for (const auto &build : pkg["versions"].toObject()) {
@@ -472,8 +478,8 @@ QVariantMap describe(const Source &source, const QString &key, const QJsonObject
         {u"size"_s, QLocale().formattedDataSize(file["size"].toInteger())},
         {u"version"_s, manifest["versionName"].toString()}, {u"code"_s, code},
         {u"digest"_s, file["sha256"].toString()}, {u"installed"_s, installed.contains(key)},
-        {u"actionText"_s, !installed.contains(key) ? u"Install"_s : current > 0 && current < code ? u"Update"_s : u"Remove"_s},
-        {u"installedVersion"_s, installedVersion}, {u"installedCode"_s, current}, {u"update"_s, current > 0 && current < code}
+        {u"actionText"_s, !installed.contains(key) ? u"Install"_s : update ? u"Update"_s : u"Remove"_s},
+        {u"installedVersion"_s, installedVersion}, {u"installedCode"_s, current}, {u"update"_s, update}
     };
 }
 }
@@ -486,58 +492,108 @@ Result Worker::catalog(bool izzy, bool refresh, const QJsonObject &state, const 
     result.lastSync = state["lastSync"].toInteger();
     const auto installed = state["installed"].toObject();
     const auto owners = state["sources"].toObject();
+    const auto system = state["system"].toObject();
     const auto abis = state["abis"].toVariant().toStringList();
-    QSet<QString> seen;
-    QStringList errors;
-    for (const auto &source : sources) {
-        if (QThread::currentThread()->isInterruptionRequested())
-            break;
-        if (!izzy && source.name != sources[0].name)
-            continue;
-        progress(source.name);
-        try {
-            const auto packages = repository(source, refresh);
-            for (auto it = packages.constBegin(); it != packages.constEnd(); ++it) {
-                const auto key = it.key();
-                if (seen.contains(key) || !packageName.match(key).hasMatch()
-                    || owners.value(key).toString(source.name) != source.name)
-                    continue;
-                const auto pkg = it.value().toObject();
-                const auto selected = release(pkg, state["sdk"].toInt(), abis);
-                if (!selected.isEmpty()) {
-                    result.rows.append(describe(source, key, pkg, selected, installed, m_categoryNames));
-                    seen.insert(key);
-                }
+    const auto &source = sources[izzy ? 1 : 0];
+    progress(source.name);
+    try {
+        const auto packages = repository(source, refresh);
+        for (auto it = packages.constBegin(); it != packages.constEnd(); ++it) {
+            if (QThread::currentThread()->isInterruptionRequested())
+                break;
+            const auto key = it.key();
+            // Legacy snapshots mixed preinstalled and user apps. Keep unclassified
+            // entries hidden until the next package inventory.
+            if (!packageName.match(key).hasMatch() || system.contains(key)
+                || (system.isEmpty() && installed.contains(key) && !owners.contains(key)))
+                continue;
+            const auto pkg = it.value().toObject();
+            const auto selected = release(pkg, state["sdk"].toInt(), abis);
+            if (!selected.isEmpty()) {
+                const bool ownsUpdates = owners.value(key).toString(sources[0].name) == source.name;
+                result.rows.append(describe(source, key, pkg, selected, installed, m_categoryNames, ownsUpdates));
             }
-        } catch (const QString &error) {
-            errors.append(source.name + u": "_s + error);
         }
+    } catch (const QString &error) {
+        result.error = source.name + u": "_s + error;
     }
     std::sort(result.rows.begin(), result.rows.end(), [](const QVariant &left, const QVariant &right) {
         return left.toMap().value(u"name"_s).toString().compare(right.toMap().value(u"name"_s).toString(),
                                                                Qt::CaseInsensitive) < 0;
     });
-    result.error = errors.join(u'\n');
     return result;
 }
 
-QString Worker::run(QStringList arguments, bool privileged, int timeout)
+int imageDownloadPercent(const QByteArray &output)
+{
+    static const QRegularExpression sizes(QStringLiteral(R"(\[Downloading\]\s+([0-9.]+) MB/([0-9.]+) MB)"));
+    const auto match = sizes.match(QString::fromLatin1(output));
+    const auto total = match.captured(2).toDouble();
+    bool ok = false;
+    const auto downloaded = match.captured(1).toDouble(&ok);
+    return ok && total > 0 ? qBound(0, qRound(100 * downloaded / total), 100) : -1;
+}
+
+QString Worker::run(QStringList arguments, bool privileged, int timeout, const Progress &downloadProgress)
 {
     require(QFileInfo(waydroid).isExecutable(), u"Install Waydroid and waydroid-openrc first."_s);
     QProcess process;
+    // Waydroid prints carriage-return progress without flushing when stdout is a pipe.
+    QFile terminal;
+    if (downloadProgress) {
+        const int fd = posix_openpt(O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+        if (fd >= 0) {
+            if (!terminal.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
+                ::close(fd);
+            } else {
+                char path[128];
+                if (!grantpt(fd) && !unlockpt(fd) && !ptsname_r(fd, path, sizeof(path)))
+                    process.setStandardOutputFile(QString::fromLocal8Bit(path), QIODevice::Append);
+            }
+        }
+    }
     if (privileged)
         arguments.prepend(waydroid);
     process.start(privileged ? u"/usr/bin/pkexec"_s : waydroid, arguments);
     QElapsedTimer timer;
     timer.start();
+    QByteArray diagnosticsBuffer;
+    QByteArray line;
+    int previous = -1;
     while (!process.waitForFinished(250)) {
+        if (downloadProgress) {
+            const auto log = process.readAllStandardError();
+            diagnosticsBuffer.append(log);
+            if (log.contains("Validating ") || log.contains("Extracting to ")) {
+                previous = -1;
+                line.clear();
+                downloadProgress(u"init"_s);
+            }
+            QByteArray chunk = process.readAllStandardOutput();
+            char buffer[4096];
+            while (terminal.isOpen()) {
+                const auto n = ::read(terminal.handle(), buffer, sizeof(buffer));
+                if (n <= 0)
+                    break;
+                chunk.append(buffer, n);
+            }
+            if (!chunk.isEmpty()) {
+                line.append(chunk);
+                line = line.mid(line.lastIndexOf('\r') + 1).right(512);
+                const int percent = imageDownloadPercent(line);
+                if (percent >= 0 && percent != previous) {
+                    previous = percent;
+                    downloadProgress(u"init:"_s + QString::number(percent));
+                }
+            }
+        }
         if (process.error() != QProcess::Timedout || timer.elapsed() >= timeout
             || QThread::currentThread()->isInterruptionRequested()) {
             process.kill();
             throw process.errorString();
         }
     }
-    const auto diagnostics = QString::fromUtf8(process.readAllStandardError()).trimmed();
+    const auto diagnostics = QString::fromUtf8(diagnosticsBuffer + process.readAllStandardError()).trimmed();
     static const QRegularExpression failure(u"Failed to|session is stopped|Failed with code"_s);
     require(process.exitStatus() == QProcess::NormalExit && !process.exitCode()
             && !failure.match(diagnostics).hasMatch(),
@@ -555,8 +611,12 @@ QString Worker::run(QStringList arguments, bool privileged, int timeout)
 
 bool Worker::initialized()
 {
-    return QFileInfo(u"/var/lib/waydroid/waydroid.cfg"_s).isFile()
-        && QFileInfo(u"/var/lib/waydroid/rootfs"_s).isDir();
+    const auto config = u"/var/lib/waydroid/waydroid.cfg"_s;
+    if (!QFileInfo(config).isFile() || !QFileInfo(u"/var/lib/waydroid/rootfs"_s).isDir())
+        return false;
+    const QSettings settings(config, QSettings::IniFormat);
+    const QDir images(settings.value(u"waydroid/images_path"_s, u"/var/lib/waydroid/images"_s).toString());
+    return QFileInfo(images, u"system.img"_s).size() > 0 && QFileInfo(images, u"vendor.img"_s).size() > 0;
 }
 
 void Worker::launchDetached(const QStringList &command)
@@ -577,19 +637,23 @@ void Worker::startSession()
 
 void Worker::ready(const Progress &progress)
 {
-    if (!initialized()) {
+    const bool setup = !initialized();
+    if (setup) {
         progress(u"init"_s);
-        run({u"init"_s, u"-s"_s, u"VANILLA"_s}, true, 3600000);
+        run({u"init"_s, u"-s"_s, u"VANILLA"_s}, true, 3600000, progress);
         require(initialized(), u"Waydroid image initialization failed"_s);
     }
-    progress(u"start"_s);
+    progress(setup ? u"setup-start"_s : u"start"_s);
     if (!run({u"status"_s}).contains(QRegularExpression(u"Session:\\s+RUNNING"_s))) {
         startSession();
     }
     for (int attempt = 0; attempt < 60 && !QThread::currentThread()->isInterruptionRequested(); ++attempt) {
         try {
-            if (run({u"prop"_s, u"get"_s, u"sys.boot_completed"_s}, false, 5000) == u"1"_s)
+            if (run({u"prop"_s, u"get"_s, u"sys.boot_completed"_s}, false, 5000) == u"1"_s) {
+                if (setup)
+                    progress(u"setup-ready"_s);
                 return;
+            }
         } catch (const QString &) {
             // The Android property service may still be starting.
         }
@@ -603,6 +667,13 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
 {
     const QString key = app.value(u"identifier"_s).toString();
     require(action == u"sync"_s || packageName.match(key).hasMatch(), u"Invalid application"_s);
+    auto system = state["system"].toObject();
+    if (action != u"sync"_s)
+        require(!system.contains(key), u"Waydroid system applications cannot be managed."_s);
+    const auto owner = state["sources"][key].toString();
+    if (action == u"update"_s || action == u"install"_s)
+        require(owner.isEmpty() ? action == u"install"_s || source.name == sources[0].name : owner == source.name,
+                u"Use the original repository to update this application."_s);
     if (action == u"launch"_s) {
         // Waydroid unfreezes a suspended session itself. Probing properties first
         // can refreeze it before the launcher gets a chance to display the app.
@@ -616,7 +687,41 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         }
         return;
     }
+    if (action == u"remove"_s)
+        require(initialized(), u"Waydroid is not initialized"_s);
     ready(progress);
+    if (system.isEmpty() || action == u"sync"_s) {
+        system = versions(run({u"shell"_s, u"--"_s, u"pm"_s, u"list"_s, u"packages"_s,
+                               u"-s"_s, u"--show-versioncode"_s}, true));
+        if (action != u"sync"_s && system.contains(key)) {
+            state.insert("system", system);
+            require(QDir().mkpath(QFileInfo(statePath).absolutePath()), u"Cannot create Android state directory"_s);
+            save(statePath, QJsonDocument(state).toJson(QJsonDocument::Compact));
+            return;
+        }
+    }
+    if (action == u"remove"_s) {
+        progress(action);
+        try {
+            const auto reply = run({u"shell"_s, u"--"_s, u"pm"_s, u"uninstall"_s, key}, true).trimmed();
+            require(reply == u"Success"_s, reply.isEmpty() ? u"Android did not confirm removal."_s : reply);
+        } catch (const QString &error) {
+            // An app removed outside AppFinder can still be present in our cache.
+            if (!error.contains(u"Failure [DELETE_FAILED_INTERNAL_ERROR]"_s))
+                throw;
+            const auto packages = versions(run({u"shell"_s, u"--"_s, u"pm"_s, u"list"_s, u"packages"_s,
+                                                u"--show-versioncode"_s}, true));
+            if (packages.contains(key))
+                throw;
+        }
+        for (const auto &field : {u"installed"_s, u"sources"_s}) {
+            auto entries = state.value(field).toObject();
+            entries.remove(key);
+            state.insert(field, entries);
+        }
+        save(statePath, QJsonDocument(state).toJson(QJsonDocument::Compact));
+        return;
+    }
     const int sdk = run({u"prop"_s, u"get"_s, u"ro.build.version.sdk"_s}).toInt();
     const auto abis = run({u"prop"_s, u"get"_s, u"ro.product.cpu.abilist"_s}).split(u',', Qt::SkipEmptyParts);
     require(sdk > 0 && !abis.isEmpty(), u"Could not identify Waydroid's Android version and CPU"_s);
@@ -627,7 +732,7 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         const auto selected = release(pkg, sdk, abis);
         const auto file = selected["file"].toObject();
         require(!selected.isEmpty() && file["sha256"].toString() == app.value(u"digest"_s).toString(),
-                u"The compatible release changed. Check Android versions and try again."_s);
+                u"The compatible release changed."_s);
         code = selected["manifest"]["versionCode"].toInteger();
         QTemporaryDir temp;
         require(temp.isValid(), temp.errorString());
@@ -636,9 +741,6 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         downloadFile(source, file, apk);
         progress(u"install"_s);
         run({u"app"_s, u"install"_s, apk}, false, 180000);
-    } else if (action == u"remove"_s) {
-        progress(action);
-        run({u"app"_s, u"remove"_s, key});
     }
 
     progress(u"versions"_s);
@@ -646,8 +748,12 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     try {
         // Waydroid can return before Android publishes the installed version.
         for (int attempt = 0; ; ++attempt) {
-            installed = versions(run({u"shell"_s, u"--"_s, u"pm"_s, u"list"_s, u"packages"_s,
-                                      u"--show-versioncode"_s}, true));
+            // The third-party list may legitimately be empty. Require a completion
+            // marker because Waydroid does not forward the shell command exit code.
+            const auto output = run({u"shell"_s, u"--"_s, u"sh"_s, u"-c"_s,
+                                     u"pm list packages -3 --show-versioncode && echo complete"_s}, true);
+            require(output.endsWith(u"complete"_s), u"Could not read installed Android versions"_s);
+            installed = parsePackages(output);
             if (!installing || installed.value(key).toInteger(-1) == code || attempt == 2)
                 break;
             QThread::sleep(attempt + 1);
@@ -657,20 +763,18 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     } catch (const QString &) {
         if (action == u"sync"_s)
             throw;
-        throw u"Request sent to Android. Check Android versions to confirm the result."_s;
+        throw u"Request sent to Android. Could not verify the result."_s;
     }
     auto owners = state.value("sources").toObject();
     if (installing) {
         require(installed.value(key).toInteger(-1) == code, u"Android did not confirm the requested version."_s);
         owners.insert(key, source.name);
     }
-    if (action == u"remove"_s)
-        require(!installed.contains(key), u"Android did not confirm removal."_s);
     for (const auto &name : owners.keys()) {
         if (!installed.contains(name))
             owners.remove(name);
     }
-    state = {{"installed", installed}, {"sdk", sdk}, {"abis", QJsonArray::fromStringList(abis)},
+    state = {{"installed", installed}, {"system", system}, {"sdk", sdk}, {"abis", QJsonArray::fromStringList(abis)},
              {"lastSync", QDateTime::currentSecsSinceEpoch()}, {"sources", owners}};
     require(QDir().mkpath(QFileInfo(statePath).absolutePath()), u"Cannot create Android state directory"_s);
     save(statePath, QJsonDocument(state).toJson(QJsonDocument::Compact));
@@ -681,13 +785,16 @@ Result Worker::execute(const QString &action, bool izzy, const QVariantMap &app,
     try {
         const auto path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/appfinder/android.json"_s;
         auto state = QFileInfo::exists(path) ? object(read(path)) : QJsonObject();
+        if (action == u"refresh"_s && initialized())
+            manage(u"sync"_s, sources[izzy ? 1 : 0], {}, path, state, progress);
         if (action != u"browse"_s && action != u"refresh"_s) {
             require(QStringList{u"sync"_s, u"launch"_s, u"install"_s, u"update"_s, u"remove"_s}.contains(action),
                     u"Unknown Android action"_s);
             const auto name = app.value(u"source"_s).toString();
-            require(action == u"sync"_s || name == sources[0].name || (izzy && name == sources[1].name),
+            const auto &source = sources[izzy ? 1 : 0];
+            require(action == u"sync"_s || name == source.name,
                     u"Invalid application source"_s);
-            manage(action, name == sources[1].name ? sources[1] : sources[0], app, path, state, progress);
+            manage(action, source, app, path, state, progress);
             if (action == u"launch"_s)
                 return {};
         }

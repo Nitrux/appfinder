@@ -1,6 +1,17 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
     <context>
+        <name>AndroidBackend</name>
+        <message>
+            <source>Setting up Waydroid…</source>
+            <translation>正在设置 Waydroid…</translation>
+        </message>
+        <message>
+            <source>Downloading… %1%</source>
+            <translation>正在下载… %1%</translation>
+        </message>
+    </context>
+    <context>
         <name>AppDetailsView</name>
         <message>
             <source>Additional permission</source>
@@ -4901,8 +4912,8 @@ TolkTolk records: [["48e4481e7cc9f1e9722f0e4f791351aa1634c37606bb2d8dd1893072a79
             <translation>启用 IzzyOnDroid</translation>
         </message>
         <message>
-            <source>Include third-party Android apps alongside F-Droid. F-Droid takes precedence for new installations.</source>
-            <translation>同时显示第三方 Android 应用和 F-Droid 应用。新安装应用时优先使用 F-Droid。</translation>
+            <source>Show IzzyOnDroid as a separate Android catalog in the sidebar.</source>
+            <translation>在侧边栏中将 IzzyOnDroid 显示为独立的 Android 应用目录。</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -5028,12 +5039,24 @@ TolkTolk records: [["287dd186b8e58b841df109dc4edc90e77db551da75840610d6f0bc3afc9
     <context>
         <name>main</name>
         <message>
+            <source>Waydroid hasn't been set up yet; press OK to begin.</source>
+            <translation>尚未设置 Waydroid。按“确定”开始。</translation>
+        </message>
+        <message>
+            <source>Waydroid is ready.</source>
+            <translation>Waydroid 已就绪。</translation>
+        </message>
+        <message>
+            <source>Android couldn’t confirm the change.</source>
+            <translation>Android 无法确认更改。</translation>
+        </message>
+        <message>
             <source>Update All Android Apps</source>
             <translation>更新所有 Android 应用</translation>
         </message>
         <message>
-            <source>Showing %1 applications from F-Droid.</source>
-            <translation>正在显示来自F-Droid的%1个应用程序。</translation>
+            <source>Showing %1 applications from %2.</source>
+            <translation>正在显示来自%2的%1个应用程序。</translation>
         </message>
         <message>
             <source>Manage Android Apps</source>
@@ -5056,20 +5079,12 @@ TolkTolk records: [["287dd186b8e58b841df109dc4edc90e77db551da75840610d6f0bc3afc9
             <translation>未安装 Android 应用</translation>
         </message>
         <message>
-            <source>Check Android versions to refresh this list.</source>
-            <translation>请检查 Android 版本以刷新此列表。</translation>
-        </message>
-        <message>
-            <source>Browse F-Droid Categories</source>
-            <translation>浏览 F-Droid 分类</translation>
+            <source>Browse %1 Categories</source>
+            <translation>浏览 %1 分类</translation>
         </message>
         <message>
             <source>Android couldn’t confirm the installation. Check your installed apps before trying again.</source>
             <translation>Android 无法确认安装结果。请先查看已安装的应用，再决定是否重试。</translation>
-        </message>
-        <message>
-            <source>Android couldn’t confirm the change. Check Android versions to see whether it took effect.</source>
-            <translation>Android 无法确认更改。请检查 Android 版本以确认更改是否生效。</translation>
         </message>
         <message>
             <source>Couldn’t install the app.</source>
@@ -5088,20 +5103,16 @@ TolkTolk records: [["287dd186b8e58b841df109dc4edc90e77db551da75840610d6f0bc3afc9
             <translation>无法打开应用。</translation>
         </message>
         <message>
-            <source>Couldn’t check the installed Android apps.</source>
-            <translation>无法检查已安装的 Android 应用。</translation>
-        </message>
-        <message>
             <source>Couldn’t load the latest catalog.</source>
             <translation>无法加载最新目录。</translation>
         </message>
         <message>
-            <source>Search applications across F-Droid.</source>
-            <translation>搜索 F-Droid 应用。</translation>
+            <source>Search applications across %1.</source>
+            <translation>搜索 %1 应用。</translation>
         </message>
         <message>
-            <source>No F-Droid results</source>
-            <translation>F-Droid 中没有结果</translation>
+            <source>No %1 results</source>
+            <translation>%1 中没有结果</translation>
         </message>
         <message>
             <source>Flathub</source>
@@ -5117,9 +5128,7 @@ TolkTolk records: [["a93e7a0ff5f03b289c253b9a24bba33952fc8576d07165821a7584ecee2
         </message>
         <message>
             <source>Other Remotes</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["b0ccba7c3ae2040befbd1368954bc1245f0131f4ecc14b2a80ae8b12ffda8486", "contextual:38cfb0cc2ae0d681ea5610b161fd0505a54c6f6b2b727887811cbd20aa30db4a"]]</translatorcomment>
-            <translation>其他远程资源</translation>
+            <translation>其他远程仓库</translation>
         </message>
         <message>
             <source>Distrobox</source>
@@ -5452,8 +5461,8 @@ TolkTolk records: [["52d25a9e30ba94f1fd31be6b2c885f95566ace7516e4351333d96a9fa3d
             <translation>关于</translation>
         </message>
         <message>
-            <source>Explore F-Droid</source>
-            <translation>探索 F-Droid</translation>
+            <source>Explore %1</source>
+            <translation>探索 %1</translation>
         </message>
         <message>
             <source>Find and install Android apps and games with Waydroid.</source>
@@ -5464,8 +5473,8 @@ TolkTolk records: [["52d25a9e30ba94f1fd31be6b2c885f95566ace7516e4351333d96a9fa3d
             <translation>精选</translation>
         </message>
         <message>
-            <source>Recently updated apps from F-Droid.</source>
-            <translation>F-Droid 最近更新的应用。</translation>
+            <source>Recently updated apps from %1.</source>
+            <translation>%1 最近更新的应用。</translation>
         </message>
         <message>
             <source>More %1</source>
@@ -5476,12 +5485,8 @@ TolkTolk records: [["52d25a9e30ba94f1fd31be6b2c885f95566ace7516e4351333d96a9fa3d
             <translation>更新</translation>
         </message>
         <message>
-            <source>Refresh F-Droid catalog</source>
-            <translation>刷新 F-Droid 目录</translation>
-        </message>
-        <message>
-            <source>Check Android versions</source>
-            <translation>检查 Android 版本</translation>
+            <source>Refresh %1 catalog</source>
+            <translation>刷新 %1 目录</translation>
         </message>
         <message>
             <source>No matching applications</source>
@@ -5492,20 +5497,12 @@ TolkTolk records: [["52d25a9e30ba94f1fd31be6b2c885f95566ace7516e4351333d96a9fa3d
             <translation>有可用更新</translation>
         </message>
         <message>
-            <source>Check Android versions to see installed apps, updates and compatible releases.</source>
-            <translation>检查 Android 版本以查看已安装的应用、更新和兼容版本。</translation>
-        </message>
-        <message>
-            <source>Android versions checked %1</source>
-            <translation>上次检查 Android 版本的时间为 %1</translation>
-        </message>
-        <message>
             <source>Loading…</source>
             <translation>正在加载…</translation>
         </message>
         <message>
-            <source>Loading the F-Droid catalog…</source>
-            <translation>正在加载 F-Droid 目录…</translation>
+            <source>Loading the %1 catalog…</source>
+            <translation>正在加载 %1 目录…</translation>
         </message>
         <message>
             <source>Verifying %1 catalog…</source>
@@ -5549,9 +5546,7 @@ TolkTolk records: [["542d8a7565f21d4820d9610a765927404e095d80fd6c56231d80c6d6e4e
         </message>
         <message>
             <source>Browse applications from third-party Flatpak remotes.</source>
-            <translatorcomment>Machine translated by TolkTolk.
-TolkTolk records: [["43965a8caaf3dd7ba21b5f869263e2dfd674c556827544d8aec158e869f96ea4", "contextual:8e6275f0e86c59df99ed767ca4361c7ef21d94018bc7c8271f49e64ada5c6e9a"]]</translatorcomment>
-            <translation>浏览第三方Flatpak远程应用。</translation>
+            <translation>浏览第三方 Flatpak 远程仓库中的应用。</translation>
         </message>
         <message>
             <source>Nitrux does not vet or support third-party catalogs or the applications they distribute.</source>

@@ -25,6 +25,7 @@ class Worker
 {
 public:
     virtual ~Worker() = default;
+    virtual bool initialized();
     static bool cacheFresh(bool izzy);
     Result cachedCatalog(bool izzy);
     Result execute(const QString &action, bool izzy, const QVariantMap &app, const Progress &progress);
@@ -32,8 +33,8 @@ public:
 protected:
     virtual QJsonObject repository(const Source &source, bool refresh);
     virtual void downloadFile(const Source &source, const QJsonObject &info, const QString &path);
-    virtual QString run(QStringList arguments, bool privileged = false, int timeout = 90000);
-    virtual bool initialized();
+    virtual QString run(QStringList arguments, bool privileged = false, int timeout = 90000,
+                        const Progress &downloadProgress = {});
     virtual void startSession();
     virtual void launchDetached(const QStringList &command);
 
@@ -49,5 +50,6 @@ private:
 // Shared with the native repository and compatibility tests.
 QJsonObject signedEntry(const QString &source, const QByteArray &jar);
 QJsonObject release(const QJsonObject &package, int sdk, const QStringList &abis);
+int imageDownloadPercent(const QByteArray &output);
 QJsonObject versions(const QString &output);
 }
