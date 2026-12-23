@@ -4897,6 +4897,14 @@ TolkTolk records: [["6932e5425c82ea2956dca768da76d20740d7f3865a5f7094cd3304cf826
     <context>
         <name>SettingsDialog</name>
         <message>
+            <source>Enable IzzyOnDroid</source>
+            <translation>Ativar IzzyOnDroid</translation>
+        </message>
+        <message>
+            <source>Include third-party Android apps alongside F-Droid. F-Droid takes precedence for new installations.</source>
+            <translation>Inclui aplicativos Android de terceiros junto com os do F-Droid. O F-Droid tem prioridade nas novas instalações.</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["76b0fb6ad18939aca1204d1c6ce78a9f8ed2c17c755ef808c56cd77e2a2800e9", "contextual:04c173d83764ce77141cc49014b6c023d83cb4c6f46d715283e444205ae652b4"]]</translatorcomment>
