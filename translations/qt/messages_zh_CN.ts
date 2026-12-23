@@ -5606,5 +5606,13 @@ TolkTolk records: [["2f9daa828907b93ff8a00d41a16828e0c6388bf3a95dadf816c8ee9c3bd
 TolkTolk records: [["a8b6c39dcabfc14bb136596e34a95b424257b82d54c3ac49a7728b876ae58526", "contextual:62edfd8a597921d89b186b46390ea893991e0e7d8d21c888d90066f98db6fc1f"]]</translatorcomment>
             <translation>已安装</translation>
         </message>
+        <message>
+            <source>Limited functionality in Live sessions</source>
+            <translation>Live 会话中的功能受限</translation>
+        </message>
+        <message>
+            <source>To use Waydroid, install Nitrux on a physical computer.</source>
+            <translation>要使用 Waydroid，请在实体计算机上安装 Nitrux。</translation>
+        </message>
     </context>
 </TS>

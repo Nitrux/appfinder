@@ -5606,5 +5606,13 @@ TolkTolk records: [["a3037dc71a43fa40bb1e03b5844b83474819caeffa882d2e7793e31daf0
 TolkTolk records: [["6684678516785d046c67eac09ba37409f4f98b461d51070e498223bc70f8e7ee", "contextual:ec575d67e85519478b4bc7d82f73b5e8156216eaa406cdd5b94ee881eba25503"]]</translatorcomment>
             <translation>Instalado</translation>
         </message>
+        <message>
+            <source>Limited functionality in Live sessions</source>
+            <translation>Funcionalidade limitada em sessões live</translation>
+        </message>
+        <message>
+            <source>To use Waydroid, install Nitrux on a physical computer.</source>
+            <translation>Para usar o Waydroid, instale o Nitrux em um computador físico.</translation>
+        </message>
     </context>
 </TS>

@@ -51,7 +51,7 @@ Maui.ApplicationWindow {
     property string searchText: ""
     property string submittedQuery: ""
     property bool closeApproved: false
-    readonly property bool searchAvailable: androidSection || currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
+    readonly property bool searchAvailable: (androidSection && !liveSession) || currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
     readonly property alias appSettings: settings
 
     Settings {
@@ -959,7 +959,7 @@ Maui.ApplicationWindow {
                     visible: root.currentSection !== 0 || page.detailsVisible
 
                     Instantiator {
-                        model: root.androidSection && !page.detailsVisible ? 1 : 0
+                        model: root.androidSection && !liveSession && !page.detailsVisible ? 1 : 0
                         delegate: MenuItem {
                             enabled: !androidApps.busy
                             text: qsTr("Refresh %1 catalog").arg(root.androidRepository)
@@ -986,12 +986,19 @@ Maui.ApplicationWindow {
 
             Loader {
                 id: contentLoader
+                active: !root.androidSection || !liveSession
                 anchors.fill: parent
                 sourceComponent: root.currentSection === 0 ? flathubPage
                                  : root.currentSection === 1 ? appHubPage
                                  : root.androidSection ? androidPage
                                  : root.currentSection === 3 ? otherRemotesPage
                                                               : distroboxPage
+            }
+            Maui.Holder {
+                anchors.fill: parent
+                visible: root.androidSection && liveSession
+                title: qsTr("Limited functionality in Live sessions")
+                body: qsTr("To use Waydroid, install Nitrux on a physical computer.")
             }
             AppFinderActionBar {
                 id: actionBar

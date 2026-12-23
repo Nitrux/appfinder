@@ -7,6 +7,8 @@
 #include <cstdlib>
 #include <QCoreApplication>
 #include <QDate>
+#include <QDir>
+#include <QFile>
 #include <QIcon>
 #include <QNetworkAccessManager>
 #include <QNetworkDiskCache>
@@ -76,6 +78,27 @@ bool portalDesktopFileIsAvailable()
                 .isEmpty();
 }
 
+static bool isLiveSession()
+{
+    QFile commandLine(QStringLiteral("/proc/cmdline"));
+    if (commandLine.open(QIODevice::ReadOnly)
+        && commandLine.readAll().simplified().split(' ').contains(QByteArrayLiteral("boot=casper")))
+        return true;
+
+    const QStringList directories {
+        QStringLiteral("/cdrom/casper"),
+        QStringLiteral("/run/live/medium/casper"),
+        QStringLiteral("/run/initramfs/live/casper")
+    };
+    for (const QString &directory : directories) {
+        const QDir dir(directory);
+        if (!dir.entryList({QStringLiteral("*.squashfs"), QStringLiteral("*.dwarfs")},
+                           QDir::Files).isEmpty())
+            return true;
+    }
+    return false;
+}
+
 } // namespace
 
 int main(int argc, char *argv[])
@@ -124,6 +147,7 @@ int main(int argc, char *argv[])
     engine.setNetworkAccessManagerFactory(&networkAccessManagerFactory);
     engine.rootContext()->setContextObject(new KLocalizedQmlContext(&engine));
     engine.rootContext()->setContextProperty(QStringLiteral("appHub"), &backend);
+    engine.rootContext()->setContextProperty(QStringLiteral("liveSession"), isLiveSession());
     engine.rootContext()->setContextProperty(QStringLiteral("androidApps"), &android);
     const QStringList arguments = application.arguments();
     engine.rootContext()->setContextProperty(QStringLiteral("openDistroboxView"),
