@@ -30,6 +30,7 @@ public:
     bool trusted = true;
     int installed = 0;
     int requested = 2;
+    bool delayVersion = false;
 
     Android::Result request(const QString &action, bool izzy = false, const QString &source = u"F-Droid"_s,
                             const QString &digest = u"digest"_s)
@@ -77,6 +78,10 @@ public:
         else if (privileged && command == u"shell -- pm list packages --show-versioncode"_s) {
             if (!authorized)
                 throw u"Authorization cancelled"_s;
+            if (delayVersion) {
+                delayVersion = false;
+                return u"package:android versionCode:33"_s;
+            }
             return u"package:android versionCode:33\n"_s
                 + (installed ? u"package:net.example versionCode:%1"_s.arg(installed) : QString());
         } else if (!privileged && command.startsWith(u"app install "_s))
@@ -270,13 +275,26 @@ private slots:
         QCOMPARE(worker.calls.count("session start"), 1);
     }
 
+    void delayedVersion()
+    {
+        FakeWorker worker;
+        worker.delayVersion = true;
+        const auto result = worker.request("install");
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QCOMPARE(result.rows.first().toMap().value("installedCode").toInt(), 2);
+        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 2);
+        QCOMPARE(worker.calls.count("download"), 1);
+    }
+
     void unconfirmedVersion()
     {
         FakeWorker worker;
         worker.requested = 1;
         QVERIFY(worker.request("install").error.contains("did not confirm"));
+        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 3);
         worker.authorized = false;
         QVERIFY(worker.request("install").error.contains("Request sent"));
+        QCOMPARE(worker.calls.count("shell -- pm list packages --show-versioncode"), 4);
         QVERIFY(!QFileInfo::exists(data.filePath("appfinder/android.json")));
     }
 

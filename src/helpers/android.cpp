@@ -644,8 +644,16 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     progress(u"versions"_s);
     QJsonObject installed;
     try {
-        installed = versions(run({u"shell"_s, u"--"_s, u"pm"_s, u"list"_s, u"packages"_s,
-                                  u"--show-versioncode"_s}, true));
+        // Waydroid can return before Android publishes the installed version.
+        for (int attempt = 0; ; ++attempt) {
+            installed = versions(run({u"shell"_s, u"--"_s, u"pm"_s, u"list"_s, u"packages"_s,
+                                      u"--show-versioncode"_s}, true));
+            if (!installing || installed.value(key).toInteger(-1) == code || attempt == 2)
+                break;
+            QThread::sleep(attempt + 1);
+            if (QThread::currentThread()->isInterruptionRequested())
+                break;
+        }
     } catch (const QString &) {
         if (action == u"sync"_s)
             throw;

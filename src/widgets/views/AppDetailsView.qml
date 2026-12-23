@@ -57,10 +57,12 @@ Maui.ScrollColumn {
     readonly property string itemIconUrl: control.value("iconUrl")
     readonly property string itemIcon: control.value("icon")
     readonly property string itemScreenshot: control.value("screenshot")
-    readonly property var itemScreenshots: {
+    property var itemScreenshots: []
+    readonly property var catalogScreenshots: {
         const values = control.listValue("screenshots")
         return values.length > 0 ? values : control.itemScreenshot.length > 0 ? [control.itemScreenshot] : []
     }
+    onCatalogScreenshotsChanged: itemScreenshots = catalogScreenshots
     readonly property var itemReleases: control.objectListValue("releases")
     readonly property var itemSimilarApps: control.objectListValue("similarApps")
     readonly property var itemLinks: {
@@ -470,7 +472,17 @@ Maui.ScrollColumn {
                 source: control.loadedScreenshotIndexes.indexOf(index) >= 0 ? String(modelData) : ""
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
-                cache: true
+                readonly property bool androidShot: String(modelData).startsWith("image://android/shot/")
+                cache: !androidShot
+                onStatusChanged: {
+                    if (androidShot && status === Image.Ready && sourceSize.width === 1 && sourceSize.height === 1) {
+                        const url = modelData
+                        Qt.callLater(() => {
+                            if (control.itemScreenshots.includes(url))
+                                control.itemScreenshots = control.itemScreenshots.filter(shot => shot !== url)
+                        })
+                    }
+                }
                 visible: index === control.screenshotIndex
 
                 Maui.Holder {
@@ -1097,8 +1109,9 @@ Maui.ScrollColumn {
                                         fillMode: Image.PreserveAspectCrop
                                         verticalAlignment: Image.AlignTop
                                         asynchronous: true
-                                        cache: true
-                                        visible: status === Image.Ready
+                                        readonly property bool androidShot: similarDelegate.itemScreenshot.startsWith("image://android/shot/")
+                                        cache: !androidShot
+                                        visible: status === Image.Ready && !(androidShot && sourceSize.width === 1 && sourceSize.height === 1)
                                     }
 
                                     Maui.IconItem {

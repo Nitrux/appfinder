@@ -45,6 +45,7 @@ Maui.ApplicationWindow {
     property int androidCategoryOrigin: 0
     property int currentSection: 1
     property string searchText: ""
+    property string submittedQuery: ""
     property bool closeApproved: false
     readonly property bool searchAvailable: currentSection === 5 || currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
     readonly property alias appSettings: settings
@@ -378,11 +379,12 @@ Maui.ApplicationWindow {
     }
 
     function submitSearch() {
+        root.submittedQuery = root.searchText.trim()
         if (root.currentSection === 5) {
             if (contentLoader.item)
                 contentLoader.item.updateList()
         } else if (root.searchAvailable)
-            appHub.search(root.searchText)
+            appHub.search(root.submittedQuery)
     }
 
     onClosing: function(close) {
@@ -819,14 +821,15 @@ Maui.ApplicationWindow {
 
                     onTextChanged: {
                         root.searchText = text
-                        searchTimer.restart()
+                        if (!text.trim()) {
+                            searchTimer.stop()
+                            if (root.submittedQuery)
+                                root.submitSearch()
+                        } else if (root.currentSection === 2) {
+                            searchTimer.restart()
+                        }
                     }
                     onAccepted: {
-                        searchTimer.stop()
-                        root.submitSearch()
-                    }
-                    onCleared: {
-                        root.searchText = ""
                         searchTimer.stop()
                         root.submitSearch()
                     }
@@ -959,7 +962,7 @@ Maui.ApplicationWindow {
         id: searchTimer
         interval: 250
         repeat: false
-        onTriggered: root.submitSearch()
+        onTriggered: if (root.currentSection === 2) root.submitSearch()
     }
 
     Connections {
@@ -1030,11 +1033,11 @@ Maui.ApplicationWindow {
             property int categoryLimit: 12
             readonly property bool browsingCategory: !!category && !query
             readonly property var shownApps: categoryApps.slice(0, categoryLimit)
-            readonly property string query: root.searchText.trim()
+            readonly property string query: root.submittedQuery
             ListModel { id: androidResults }
-            readonly property bool exploring: mode === 0 && !category && !root.searchText.trim() && androidApps.sections.length > 0
+            readonly property bool exploring: mode === 0 && !category && !query && androidApps.sections.length > 0
             readonly property bool installedView: mode === 1 && !query
-            readonly property bool directory: mode === 3 && !category && !root.searchText.trim()
+            readonly property bool directory: mode === 3 && !category && !query
             readonly property list<Action> navigation: [
                 Action {
                     text: qsTr("Explore F-Droid")
@@ -1413,7 +1416,7 @@ Maui.ApplicationWindow {
                     emptyTitle: qsTr("No F-Droid results")
                     emptyBody: qsTranslate("FlathubPage", "Try a different application name or category.")
                     previewEnabled: true
-                    busy: searchTimer.running || androidGrid.loadingCatalog
+                    busy: androidGrid.loadingCatalog
                     operationSource: androidApps
                     operationPrefix: "android-"
                     sourceModel: busy ? null : androidResults
@@ -1884,7 +1887,7 @@ Maui.ApplicationWindow {
     Component {
         id: flathubPage
         FlathubPage {
-            query: root.searchText
+            query: root.submittedQuery
             initialInstalledView: settings.startInInstalledView
             onViewModeChanged: settings.startInInstalledView = installed
         }
@@ -1901,7 +1904,7 @@ Maui.ApplicationWindow {
     Component {
         id: appHubPage
         AppHubPage {
-            query: root.searchText
+            query: root.submittedQuery
             onSectionLeaveApproved: function(section) { root.applySection(section) }
             onCloseApproved: {
                 root.closeApproved = true

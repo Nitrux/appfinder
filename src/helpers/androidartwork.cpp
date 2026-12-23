@@ -44,6 +44,7 @@ class AndroidArtwork::Response final : public QQuickImageResponse
 {
 public:
     QImage pixels;
+    bool screenshot = false;
     std::atomic_bool cancelled{false};
 
     void cancel() override { cancelled = true; }
@@ -58,6 +59,12 @@ public:
     void finish(const QImage &image)
     {
         pixels = image;
+        // A transparent pixel marks a missing optional screenshot for QML.
+        // Keep it out of the verified artwork cache so a later request can retry.
+        if (screenshot && pixels.isNull() && !cancelled) {
+            pixels = QImage(1, 1, QImage::Format_ARGB32);
+            pixels.fill(Qt::transparent);
+        }
         emit finished();
     }
 };
@@ -83,6 +90,7 @@ AndroidArtwork::~AndroidArtwork()
 QQuickImageResponse *AndroidArtwork::requestImageResponse(const QString &id, const QSize &)
 {
     auto *response = new Response;
+    response->screenshot = id.startsWith(u"shot/"_s);
     QMetaObject::invokeMethod(this, [this, id, response] {
         enqueue(id, Visible, response);
     }, Qt::QueuedConnection);
