@@ -3,6 +3,430 @@
     <context>
         <name>AppDetailsView</name>
         <message>
+            <source>Additional permission</source>
+            <translation>Autorizzazione aggiuntiva</translation>
+        </message>
+        <message>
+            <source>Flagged by the repository.</source>
+            <translation>Segnalato dal repository.</translation>
+        </message>
+        <message>
+            <source>Incoming SMS</source>
+            <translation>Ricezione SMS</translation>
+        </message>
+        <message>
+            <source>Receive text messages.</source>
+            <translation>Ricevere messaggi di testo.</translation>
+        </message>
+        <message>
+            <source>SMS access</source>
+            <translation>Lettura SMS</translation>
+        </message>
+        <message>
+            <source>Read text messages.</source>
+            <translation>Leggere i messaggi di testo.</translation>
+        </message>
+        <message>
+            <source>Outgoing SMS</source>
+            <translation>Invio SMS</translation>
+        </message>
+        <message>
+            <source>Send text messages.</source>
+            <translation>Inviare messaggi di testo.</translation>
+        </message>
+        <message>
+            <source>Wi-Fi settings</source>
+            <translation>Impostazioni Wi-Fi</translation>
+        </message>
+        <message>
+            <source>Change Wi-Fi connectivity.</source>
+            <translation>Modificare la connessione Wi-Fi.</translation>
+        </message>
+        <message>
+            <source>Do Not Disturb</source>
+            <translation>Non disturbare</translation>
+        </message>
+        <message>
+            <source>Access Do Not Disturb settings.</source>
+            <translation>Accedere alle impostazioni di Non disturbare.</translation>
+        </message>
+        <message>
+            <source>Protected settings</source>
+            <translation>Impostazioni protette</translation>
+        </message>
+        <message>
+            <source>Change protected Android settings.</source>
+            <translation>Modificare le impostazioni protette di Android.</translation>
+        </message>
+        <message>
+            <source>System settings</source>
+            <translation>Impostazioni di sistema</translation>
+        </message>
+        <message>
+            <source>Change Android system settings.</source>
+            <translation>Modificare le impostazioni di sistema Android.</translation>
+        </message>
+        <message>
+            <source>Loading images…</source>
+            <translation>Caricamento delle immagini…</translation>
+        </message>
+        <message>
+            <source>Fetching application screenshots…</source>
+            <translation>Recupero delle schermate dell’applicazione…</translation>
+        </message>
+        <message>
+            <source>Notifications</source>
+            <translation>Notifiche</translation>
+        </message>
+        <message>
+            <source>Show notifications.</source>
+            <translation>Mostrare notifiche.</translation>
+        </message>
+        <message>
+            <source>Calendar access</source>
+            <translation>Lettura calendario</translation>
+        </message>
+        <message>
+            <source>Read calendar events.</source>
+            <translation>Leggere gli eventi.</translation>
+        </message>
+        <message>
+            <source>Calendar editing</source>
+            <translation>Modifica calendario</translation>
+        </message>
+        <message>
+            <source>Add or change events.</source>
+            <translation>Aggiungere o modificare eventi.</translation>
+        </message>
+        <message>
+            <source>Private broadcasts</source>
+            <translation>Messaggi interni</translation>
+        </message>
+        <message>
+            <source>Receive messages within the app.</source>
+            <translation>Ricevere messaggi interni dell’app.</translation>
+        </message>
+        <message>
+            <source>Internet access</source>
+            <translation>Accesso a Internet</translation>
+        </message>
+        <message>
+            <source>Connect to the internet.</source>
+            <translation>Connettersi a Internet.</translation>
+        </message>
+        <message>
+            <source>Network status</source>
+            <translation>Stato della rete</translation>
+        </message>
+        <message>
+            <source>Check the network connection.</source>
+            <translation>Verificare la connessione di rete.</translation>
+        </message>
+        <message>
+            <source>Wi-Fi status</source>
+            <translation>Stato Wi-Fi</translation>
+        </message>
+        <message>
+            <source>View Wi-Fi connection details.</source>
+            <translation>Visualizzare i dettagli della connessione Wi-Fi.</translation>
+        </message>
+        <message>
+            <source>Foreground services</source>
+            <translation>Servizi in primo piano</translation>
+        </message>
+        <message>
+            <source>Run tasks with a visible notification.</source>
+            <translation>Eseguire attività con una notifica visibile.</translation>
+        </message>
+        <message>
+            <source>Startup</source>
+            <translation>Avvio</translation>
+        </message>
+        <message>
+            <source>Receive a signal when Android starts.</source>
+            <translation>Ricevere un avviso all’avvio di Android.</translation>
+        </message>
+        <message>
+            <source>Keep awake</source>
+            <translation>Mantieni attivo</translation>
+        </message>
+        <message>
+            <source>Prevent the device from sleeping.</source>
+            <translation>Impedire la sospensione del dispositivo.</translation>
+        </message>
+        <message>
+            <source>Shared storage</source>
+            <translation>Memoria condivisa</translation>
+        </message>
+        <message>
+            <source>Read shared files.</source>
+            <translation>Leggere i file condivisi.</translation>
+        </message>
+        <message>
+            <source>File editing</source>
+            <translation>Modifica file</translation>
+        </message>
+        <message>
+            <source>Save or change shared files.</source>
+            <translation>Salvare o modificare file condivisi.</translation>
+        </message>
+        <message>
+            <source>All files</source>
+            <translation>Tutti i file</translation>
+        </message>
+        <message>
+            <source>Manage files in shared storage.</source>
+            <translation>Gestire i file nella memoria condivisa.</translation>
+        </message>
+        <message>
+            <source>Vibration</source>
+            <translation>Vibrazione</translation>
+        </message>
+        <message>
+            <source>Control device vibration.</source>
+            <translation>Controllare la vibrazione del dispositivo.</translation>
+        </message>
+        <message>
+            <source>Camera</source>
+            <translation>Fotocamera</translation>
+        </message>
+        <message>
+            <source>Take photos and record video.</source>
+            <translation>Scattare foto e registrare video.</translation>
+        </message>
+        <message>
+            <source>Microphone</source>
+            <translation>Microfono</translation>
+        </message>
+        <message>
+            <source>Record audio.</source>
+            <translation>Registrare audio.</translation>
+        </message>
+        <message>
+            <source>Precise location</source>
+            <translation>Posizione precisa</translation>
+        </message>
+        <message>
+            <source>Determine your precise position.</source>
+            <translation>Determinare la posizione esatta.</translation>
+        </message>
+        <message>
+            <source>Approximate location</source>
+            <translation>Posizione approssimativa</translation>
+        </message>
+        <message>
+            <source>Estimate your location.</source>
+            <translation>Stimare la posizione.</translation>
+        </message>
+        <message>
+            <source>Background location</source>
+            <translation>Posizione in background</translation>
+        </message>
+        <message>
+            <source>Access location while the app is closed.</source>
+            <translation>Accedere alla posizione in background.</translation>
+        </message>
+        <message>
+            <source>Biometric authentication</source>
+            <translation>Autenticazione biometrica</translation>
+        </message>
+        <message>
+            <source>Verify your identity using biometrics.</source>
+            <translation>Verificare l’identità tramite biometria.</translation>
+        </message>
+        <message>
+            <source>Exact alarms</source>
+            <translation>Sveglie esatte</translation>
+        </message>
+        <message>
+            <source>Schedule alarms at precise times.</source>
+            <translation>Programmare sveglie a orari precisi.</translation>
+        </message>
+        <message>
+            <source>Installed apps</source>
+            <translation>App installate</translation>
+        </message>
+        <message>
+            <source>List installed Android apps.</source>
+            <translation>Elencare le app Android installate.</translation>
+        </message>
+        <message>
+            <source>Screen overlays</source>
+            <translation>Sovrapposizione</translation>
+        </message>
+        <message>
+            <source>Display content over other apps.</source>
+            <translation>Mostrare contenuti sopra altre app.</translation>
+        </message>
+        <message>
+            <source>Contacts</source>
+            <translation>Contatti</translation>
+        </message>
+        <message>
+            <source>Read your contacts.</source>
+            <translation>Leggere i contatti.</translation>
+        </message>
+        <message>
+            <source>Contact editing</source>
+            <translation>Modifica contatti</translation>
+        </message>
+        <message>
+            <source>Add or change contacts.</source>
+            <translation>Aggiungere o modificare contatti.</translation>
+        </message>
+        <message>
+            <source>Bluetooth</source>
+            <translation>Bluetooth</translation>
+        </message>
+        <message>
+            <source>Connect to paired devices.</source>
+            <translation>Connettersi ai dispositivi associati.</translation>
+        </message>
+        <message>
+            <source>Bluetooth scanning</source>
+            <translation>Ricerca Bluetooth</translation>
+        </message>
+        <message>
+            <source>Find nearby Bluetooth devices.</source>
+            <translation>Trovare dispositivi Bluetooth vicini.</translation>
+        </message>
+        <message>
+            <source>Battery optimization</source>
+            <translation>Ottimizzazione batteria</translation>
+        </message>
+        <message>
+            <source>Request an exemption from power saving.</source>
+            <translation>Richiedere un’eccezione al risparmio energetico.</translation>
+        </message>
+        <message>
+            <source>App installation</source>
+            <translation>Installazione app</translation>
+        </message>
+        <message>
+            <source>Request installation of other apps.</source>
+            <translation>Richiedere l’installazione di altre app.</translation>
+        </message>
+        <message>
+            <source>App removal</source>
+            <translation>Disinstallazione app</translation>
+        </message>
+        <message>
+            <source>Request removal of other apps.</source>
+            <translation>Richiedere la rimozione di altre app.</translation>
+        </message>
+        <message>
+            <source>Phone status</source>
+            <translation>Stato telefono</translation>
+        </message>
+        <message>
+            <source>Read call and mobile network status.</source>
+            <translation>Leggere lo stato delle chiamate e della rete mobile.</translation>
+        </message>
+        <message>
+            <source>Audio settings</source>
+            <translation>Impostazioni audio</translation>
+        </message>
+        <message>
+            <source>Change system audio settings.</source>
+            <translation>Modificare l’audio di sistema.</translation>
+        </message>
+        <message>
+            <source>Photos</source>
+            <translation>Foto</translation>
+        </message>
+        <message>
+            <source>Read shared images.</source>
+            <translation>Leggere le immagini condivise.</translation>
+        </message>
+        <message>
+            <source>Audio files</source>
+            <translation>File audio</translation>
+        </message>
+        <message>
+            <source>Read shared audio files.</source>
+            <translation>Leggere i file audio condivisi.</translation>
+        </message>
+        <message>
+            <source>Videos</source>
+            <translation>Video</translation>
+        </message>
+        <message>
+            <source>Read shared videos.</source>
+            <translation>Leggere i video condivisi.</translation>
+        </message>
+        <message>
+            <source>Data sync</source>
+            <translation>Sincronizzazione</translation>
+        </message>
+        <message>
+            <source>Sync data with a visible notification.</source>
+            <translation>Sincronizzare dati con una notifica visibile.</translation>
+        </message>
+        <message>
+            <source>Media playback</source>
+            <translation>Riproduzione multimediale</translation>
+        </message>
+        <message>
+            <source>Keep playing audio or video.</source>
+            <translation>Continuare a riprodurre audio o video.</translation>
+        </message>
+        <message>
+            <source>Tracking</source>
+            <translation>Tracciamento</translation>
+        </message>
+        <message>
+            <source>May track your activity.</source>
+            <translation>Può monitorare le tue attività.</translation>
+        </message>
+        <message>
+            <source>Advertising</source>
+            <translation>Pubblicità</translation>
+        </message>
+        <message>
+            <source>May display ads.</source>
+            <translation>Può mostrare annunci.</translation>
+        </message>
+        <message>
+            <source>Proprietary services</source>
+            <translation>Servizi proprietari</translation>
+        </message>
+        <message>
+            <source>Uses non-free network services.</source>
+            <translation>Usa servizi di rete non liberi.</translation>
+        </message>
+        <message>
+            <source>Proprietary dependencies</source>
+            <translation>Dipendenze proprietarie</translation>
+        </message>
+        <message>
+            <source>Requires non-free software.</source>
+            <translation>Richiede software non libero.</translation>
+        </message>
+        <message>
+            <source>Requested by this app.</source>
+            <translation>Richiesto da questa app.</translation>
+        </message>
+        <message>
+            <source>Changelog</source>
+            <translation>Registro delle modifiche</translation>
+        </message>
+        <message>
+            <source>Android permissions and notices</source>
+            <translation>Autorizzazioni e avvisi Android</translation>
+        </message>
+        <message>
+            <source>Permissions</source>
+            <translation>Autorizzazioni</translation>
+        </message>
+        <message>
+            <source>No permissions listed by the repository.</source>
+            <translation>Nessuna autorizzazione indicata dal repository.</translation>
+        </message>
+        <message>
+            <source>Repository notice</source>
+            <translation>Avviso del repository</translation>
+        </message>
+        <message>
             <source>Application</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["735222532f6fe68321f5b2fedf5cbd6157e7adc17f54a63e201423bc6c26d6d9", "contextual:d528e2539229dd9f4e40e7d6dca44a85867a0959ae11e7c126409934574156c3"]]</translatorcomment>
@@ -4596,6 +5020,82 @@ TolkTolk records: [["aaef34e2e95cc5ca08adf01ba5ba5add539c1fdee07154a4298a3343828
     <context>
         <name>main</name>
         <message>
+            <source>Update All Android Apps</source>
+            <translation>Aggiorna tutte le app Android</translation>
+        </message>
+        <message>
+            <source>Showing %1 applications from F-Droid.</source>
+            <translation>%1 applicazioni di F-Droid visualizzate.</translation>
+        </message>
+        <message>
+            <source>Manage Android Apps</source>
+            <translation>Gestisci le app Android</translation>
+        </message>
+        <message>
+            <source>Browse and manage apps installed in Waydroid.</source>
+            <translation>Sfoglia e gestisci le app installate in Waydroid.</translation>
+        </message>
+        <message>
+            <source>Installed Apps (%1)</source>
+            <translation>App installate (%1)</translation>
+        </message>
+        <message>
+            <source>Android apps available to the current user.</source>
+            <translation>App Android disponibili per l’utente attuale.</translation>
+        </message>
+        <message>
+            <source>No installed Android apps</source>
+            <translation>Nessuna app Android installata</translation>
+        </message>
+        <message>
+            <source>Check Android versions to refresh this list.</source>
+            <translation>Verifica le versioni Android per aggiornare questo elenco.</translation>
+        </message>
+        <message>
+            <source>Browse F-Droid Categories</source>
+            <translation>Sfoglia le categorie di F-Droid</translation>
+        </message>
+        <message>
+            <source>Android couldn’t confirm the installation. Check your installed apps before trying again.</source>
+            <translation>Android non ha potuto confermare l’installazione. Controlla le app installate prima di riprovare.</translation>
+        </message>
+        <message>
+            <source>Android couldn’t confirm the change. Check Android versions to see whether it took effect.</source>
+            <translation>Android non ha potuto confermare la modifica. Verifica le versioni Android per controllare il risultato.</translation>
+        </message>
+        <message>
+            <source>Couldn’t install the app.</source>
+            <translation>Impossibile installare l’app.</translation>
+        </message>
+        <message>
+            <source>Couldn’t update the app.</source>
+            <translation>Impossibile aggiornare l’app.</translation>
+        </message>
+        <message>
+            <source>Couldn’t remove the app.</source>
+            <translation>Impossibile rimuovere l’app.</translation>
+        </message>
+        <message>
+            <source>Couldn’t open the app.</source>
+            <translation>Impossibile aprire l’app.</translation>
+        </message>
+        <message>
+            <source>Couldn’t check the installed Android apps.</source>
+            <translation>Impossibile verificare le app Android installate.</translation>
+        </message>
+        <message>
+            <source>Couldn’t load the latest catalog.</source>
+            <translation>Impossibile caricare il catalogo più recente.</translation>
+        </message>
+        <message>
+            <source>Search applications across F-Droid.</source>
+            <translation>Cerca applicazioni su F-Droid.</translation>
+        </message>
+        <message>
+            <source>No F-Droid results</source>
+            <translation>Nessun risultato su F-Droid</translation>
+        </message>
+        <message>
             <source>Flathub</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb5389280b19c", "contextual:4302c87ce00522e080896e8d04687a0fe3ae2b614f54d17b5058baa5468650df"]]</translatorcomment>
@@ -4942,6 +5442,66 @@ TolkTolk records: [["7b855ce7525ebc189ccc123e62029548b2fcae15429d851c9db5bd52909
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["46b2417557e86aa9d0c9ea57ac4e66db5bcf86475c8603c76eb8c9368c5bd644", "contextual:521323505b9abd13d4eaa4f7d5b9aad2d7801b74aad821d7a8c6392ed3b3a128"]]</translatorcomment>
             <translation>Informazioni</translation>
+        </message>
+        <message>
+            <source>Explore F-Droid</source>
+            <translation>Esplora F-Droid</translation>
+        </message>
+        <message>
+            <source>Find and install Android apps and games with Waydroid.</source>
+            <translation>Trova e installa app e giochi Android con Waydroid.</translation>
+        </message>
+        <message>
+            <source>Featured</source>
+            <translation>In evidenza</translation>
+        </message>
+        <message>
+            <source>Recently updated apps from F-Droid.</source>
+            <translation>App di F-Droid aggiornate di recente.</translation>
+        </message>
+        <message>
+            <source>More %1</source>
+            <translation>Altre app in %1</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Aggiornamenti</translation>
+        </message>
+        <message>
+            <source>Refresh F-Droid catalog</source>
+            <translation>Aggiorna il catalogo di F-Droid</translation>
+        </message>
+        <message>
+            <source>Check Android versions</source>
+            <translation>Verifica le versioni Android</translation>
+        </message>
+        <message>
+            <source>No matching applications</source>
+            <translation>Nessuna applicazione corrispondente</translation>
+        </message>
+        <message>
+            <source>Update available</source>
+            <translation>Aggiornamento disponibile</translation>
+        </message>
+        <message>
+            <source>Check Android versions to see installed apps, updates and compatible releases.</source>
+            <translation>Verifica le versioni Android per vedere le app installate, gli aggiornamenti e le versioni compatibili.</translation>
+        </message>
+        <message>
+            <source>Android versions checked %1</source>
+            <translation>Versioni Android verificate il %1</translation>
+        </message>
+        <message>
+            <source>Loading…</source>
+            <translation>Caricamento…</translation>
+        </message>
+        <message>
+            <source>Loading the F-Droid catalog…</source>
+            <translation>Caricamento del catalogo di F-Droid…</translation>
+        </message>
+        <message>
+            <source>Verifying %1 catalog…</source>
+            <translation>Verifica del catalogo di %1…</translation>
         </message>
         <message>
             <source>Loading catalog…</source>

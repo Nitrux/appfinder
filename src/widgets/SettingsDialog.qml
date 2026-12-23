@@ -57,6 +57,17 @@ Maui.SettingsDialog {
     Maui.SectionGroup {
         title: qsTr("Third-Party Catalogs")
 
+        Maui.FlexSectionItem {
+            label1.text: qsTr("Enable IzzyOnDroid")
+            label2.text: qsTr("Include third-party Android apps alongside F-Droid. F-Droid takes precedence for new installations.")
+            label2.wrapMode: Text.WordWrap
+            Switch {
+                enabled: !androidApps.busy
+                checked: control.appSettings && control.appSettings.izzyEnabled
+                onToggled: control.appSettings.izzyEnabled = checked
+            }
+        }
+
         Maui.ListDelegate {
             Layout.fillWidth: true
             label: qsTr("Other Remotes")

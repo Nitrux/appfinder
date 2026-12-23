@@ -39,7 +39,8 @@ Priority: optional
 Architecture: ${TARGET_ARCH}
 Maintainer: uri_herrera@nxos.org
 Provides: appfinder
-Depends: libkf6coreaddons6,libkf6i18n6,libqt6core6t64,libqt6gui6,libqt6network6,libqt6qml6,libqt6quick6,libqt6widgets6,distrobox,libnotify-bin,libyaml-cpp0.9,mauikit (>= 4.0.5),qml6-module-qtquick,qml6-module-qtquick-controls,qml6-module-qtquick-layouts,qml6-module-qtquick-effects,flatpak,libpolkit-agent-1-0
+Depends: libkf6coreaddons6,libkf6i18n6,libqt6core6t64,libqt6gui6,libqt6network6,libqt6qml6,libqt6quick6,libqt6widgets6,distrobox,libnotify-bin,libyaml-cpp0.9,mauikit (>= 4.0.5),qml6-module-qtquick,qml6-module-qtquick-controls,qml6-module-qtquick-layouts,qml6-module-qtquick-effects,flatpak,libpolkit-agent-1-0,libarchive13t64,libssl3t64,pkexec,ca-certificates
+Recommends: waydroid-openrc
 Description: AppFinder application launcher.
  AppFinder application launcher.
 CONTROL

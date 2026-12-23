@@ -36,6 +36,8 @@ $APT_COMMAND install -y --no-install-recommends \
     git \
     gnupg \
     gnupg2 \
+    libarchive-dev \
+    libssl-dev \
     libkf6coreaddons-dev \
     libkf6i18n-dev \
     libkf6kio-dev \

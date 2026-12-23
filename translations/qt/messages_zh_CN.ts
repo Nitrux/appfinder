@@ -3,6 +3,430 @@
     <context>
         <name>AppDetailsView</name>
         <message>
+            <source>Additional permission</source>
+            <translation>其他权限</translation>
+        </message>
+        <message>
+            <source>Flagged by the repository.</source>
+            <translation>软件仓库已标记此应用。</translation>
+        </message>
+        <message>
+            <source>Incoming SMS</source>
+            <translation>接收短信</translation>
+        </message>
+        <message>
+            <source>Receive text messages.</source>
+            <translation>接收新短信。</translation>
+        </message>
+        <message>
+            <source>SMS access</source>
+            <translation>读取短信</translation>
+        </message>
+        <message>
+            <source>Read text messages.</source>
+            <translation>查看短信内容。</translation>
+        </message>
+        <message>
+            <source>Outgoing SMS</source>
+            <translation>发送短信</translation>
+        </message>
+        <message>
+            <source>Send text messages.</source>
+            <translation>发送文字短信。</translation>
+        </message>
+        <message>
+            <source>Wi-Fi settings</source>
+            <translation>无线网络设置</translation>
+        </message>
+        <message>
+            <source>Change Wi-Fi connectivity.</source>
+            <translation>更改无线网络连接。</translation>
+        </message>
+        <message>
+            <source>Do Not Disturb</source>
+            <translation>勿扰模式</translation>
+        </message>
+        <message>
+            <source>Access Do Not Disturb settings.</source>
+            <translation>访问勿扰模式设置。</translation>
+        </message>
+        <message>
+            <source>Protected settings</source>
+            <translation>受保护的设置</translation>
+        </message>
+        <message>
+            <source>Change protected Android settings.</source>
+            <translation>修改 Android 受保护的设置。</translation>
+        </message>
+        <message>
+            <source>System settings</source>
+            <translation>系统设置</translation>
+        </message>
+        <message>
+            <source>Change Android system settings.</source>
+            <translation>修改 Android 系统设置。</translation>
+        </message>
+        <message>
+            <source>Loading images…</source>
+            <translation>正在加载图片…</translation>
+        </message>
+        <message>
+            <source>Fetching application screenshots…</source>
+            <translation>正在获取应用截图…</translation>
+        </message>
+        <message>
+            <source>Notifications</source>
+            <translation>通知</translation>
+        </message>
+        <message>
+            <source>Show notifications.</source>
+            <translation>显示通知。</translation>
+        </message>
+        <message>
+            <source>Calendar access</source>
+            <translation>读取日历</translation>
+        </message>
+        <message>
+            <source>Read calendar events.</source>
+            <translation>查看日历活动。</translation>
+        </message>
+        <message>
+            <source>Calendar editing</source>
+            <translation>编辑日历</translation>
+        </message>
+        <message>
+            <source>Add or change events.</source>
+            <translation>添加或修改活动。</translation>
+        </message>
+        <message>
+            <source>Private broadcasts</source>
+            <translation>内部广播</translation>
+        </message>
+        <message>
+            <source>Receive messages within the app.</source>
+            <translation>接收应用内部消息。</translation>
+        </message>
+        <message>
+            <source>Internet access</source>
+            <translation>互联网访问</translation>
+        </message>
+        <message>
+            <source>Connect to the internet.</source>
+            <translation>连接互联网。</translation>
+        </message>
+        <message>
+            <source>Network status</source>
+            <translation>网络状态</translation>
+        </message>
+        <message>
+            <source>Check the network connection.</source>
+            <translation>检查网络连接。</translation>
+        </message>
+        <message>
+            <source>Wi-Fi status</source>
+            <translation>无线网络状态</translation>
+        </message>
+        <message>
+            <source>View Wi-Fi connection details.</source>
+            <translation>查看无线网络连接详情。</translation>
+        </message>
+        <message>
+            <source>Foreground services</source>
+            <translation>前台服务</translation>
+        </message>
+        <message>
+            <source>Run tasks with a visible notification.</source>
+            <translation>运行任务并显示通知。</translation>
+        </message>
+        <message>
+            <source>Startup</source>
+            <translation>启动</translation>
+        </message>
+        <message>
+            <source>Receive a signal when Android starts.</source>
+            <translation>接收 Android 启动通知。</translation>
+        </message>
+        <message>
+            <source>Keep awake</source>
+            <translation>保持唤醒</translation>
+        </message>
+        <message>
+            <source>Prevent the device from sleeping.</source>
+            <translation>防止设备休眠。</translation>
+        </message>
+        <message>
+            <source>Shared storage</source>
+            <translation>共享存储</translation>
+        </message>
+        <message>
+            <source>Read shared files.</source>
+            <translation>读取共享文件。</translation>
+        </message>
+        <message>
+            <source>File editing</source>
+            <translation>文件编辑</translation>
+        </message>
+        <message>
+            <source>Save or change shared files.</source>
+            <translation>保存或更改共享文件。</translation>
+        </message>
+        <message>
+            <source>All files</source>
+            <translation>所有文件</translation>
+        </message>
+        <message>
+            <source>Manage files in shared storage.</source>
+            <translation>管理共享存储中的文件。</translation>
+        </message>
+        <message>
+            <source>Vibration</source>
+            <translation>振动</translation>
+        </message>
+        <message>
+            <source>Control device vibration.</source>
+            <translation>控制设备振动。</translation>
+        </message>
+        <message>
+            <source>Camera</source>
+            <translation>相机</translation>
+        </message>
+        <message>
+            <source>Take photos and record video.</source>
+            <translation>拍摄照片和视频。</translation>
+        </message>
+        <message>
+            <source>Microphone</source>
+            <translation>麦克风</translation>
+        </message>
+        <message>
+            <source>Record audio.</source>
+            <translation>录制音频。</translation>
+        </message>
+        <message>
+            <source>Precise location</source>
+            <translation>精确位置</translation>
+        </message>
+        <message>
+            <source>Determine your precise position.</source>
+            <translation>获取精确位置。</translation>
+        </message>
+        <message>
+            <source>Approximate location</source>
+            <translation>大致位置</translation>
+        </message>
+        <message>
+            <source>Estimate your location.</source>
+            <translation>估算所在位置。</translation>
+        </message>
+        <message>
+            <source>Background location</source>
+            <translation>后台定位</translation>
+        </message>
+        <message>
+            <source>Access location while the app is closed.</source>
+            <translation>在后台获取位置。</translation>
+        </message>
+        <message>
+            <source>Biometric authentication</source>
+            <translation>生物识别</translation>
+        </message>
+        <message>
+            <source>Verify your identity using biometrics.</source>
+            <translation>通过生物识别验证身份。</translation>
+        </message>
+        <message>
+            <source>Exact alarms</source>
+            <translation>精确闹钟</translation>
+        </message>
+        <message>
+            <source>Schedule alarms at precise times.</source>
+            <translation>在指定时间触发闹钟。</translation>
+        </message>
+        <message>
+            <source>Installed apps</source>
+            <translation>已安装应用</translation>
+        </message>
+        <message>
+            <source>List installed Android apps.</source>
+            <translation>列出已安装的 Android 应用。</translation>
+        </message>
+        <message>
+            <source>Screen overlays</source>
+            <translation>悬浮窗</translation>
+        </message>
+        <message>
+            <source>Display content over other apps.</source>
+            <translation>在其他应用上方显示内容。</translation>
+        </message>
+        <message>
+            <source>Contacts</source>
+            <translation>联系人</translation>
+        </message>
+        <message>
+            <source>Read your contacts.</source>
+            <translation>读取联系人。</translation>
+        </message>
+        <message>
+            <source>Contact editing</source>
+            <translation>编辑联系人</translation>
+        </message>
+        <message>
+            <source>Add or change contacts.</source>
+            <translation>添加或更改联系人。</translation>
+        </message>
+        <message>
+            <source>Bluetooth</source>
+            <translation>蓝牙</translation>
+        </message>
+        <message>
+            <source>Connect to paired devices.</source>
+            <translation>连接已配对的设备。</translation>
+        </message>
+        <message>
+            <source>Bluetooth scanning</source>
+            <translation>蓝牙扫描</translation>
+        </message>
+        <message>
+            <source>Find nearby Bluetooth devices.</source>
+            <translation>查找附近的蓝牙设备。</translation>
+        </message>
+        <message>
+            <source>Battery optimization</source>
+            <translation>电池优化</translation>
+        </message>
+        <message>
+            <source>Request an exemption from power saving.</source>
+            <translation>请求不受省电模式限制。</translation>
+        </message>
+        <message>
+            <source>App installation</source>
+            <translation>安装应用</translation>
+        </message>
+        <message>
+            <source>Request installation of other apps.</source>
+            <translation>请求安装其他应用。</translation>
+        </message>
+        <message>
+            <source>App removal</source>
+            <translation>卸载应用</translation>
+        </message>
+        <message>
+            <source>Request removal of other apps.</source>
+            <translation>请求卸载其他应用。</translation>
+        </message>
+        <message>
+            <source>Phone status</source>
+            <translation>电话状态</translation>
+        </message>
+        <message>
+            <source>Read call and mobile network status.</source>
+            <translation>读取通话和移动网络状态。</translation>
+        </message>
+        <message>
+            <source>Audio settings</source>
+            <translation>音频设置</translation>
+        </message>
+        <message>
+            <source>Change system audio settings.</source>
+            <translation>更改系统音频设置。</translation>
+        </message>
+        <message>
+            <source>Photos</source>
+            <translation>照片</translation>
+        </message>
+        <message>
+            <source>Read shared images.</source>
+            <translation>读取共享图片。</translation>
+        </message>
+        <message>
+            <source>Audio files</source>
+            <translation>音频文件</translation>
+        </message>
+        <message>
+            <source>Read shared audio files.</source>
+            <translation>读取共享音频。</translation>
+        </message>
+        <message>
+            <source>Videos</source>
+            <translation>视频</translation>
+        </message>
+        <message>
+            <source>Read shared videos.</source>
+            <translation>读取共享视频。</translation>
+        </message>
+        <message>
+            <source>Data sync</source>
+            <translation>数据同步</translation>
+        </message>
+        <message>
+            <source>Sync data with a visible notification.</source>
+            <translation>显示通知并同步数据。</translation>
+        </message>
+        <message>
+            <source>Media playback</source>
+            <translation>媒体播放</translation>
+        </message>
+        <message>
+            <source>Keep playing audio or video.</source>
+            <translation>继续播放音频或视频。</translation>
+        </message>
+        <message>
+            <source>Tracking</source>
+            <translation>跟踪</translation>
+        </message>
+        <message>
+            <source>May track your activity.</source>
+            <translation>可能跟踪你的活动。</translation>
+        </message>
+        <message>
+            <source>Advertising</source>
+            <translation>广告</translation>
+        </message>
+        <message>
+            <source>May display ads.</source>
+            <translation>可能显示广告。</translation>
+        </message>
+        <message>
+            <source>Proprietary services</source>
+            <translation>专有服务</translation>
+        </message>
+        <message>
+            <source>Uses non-free network services.</source>
+            <translation>使用非自由网络服务。</translation>
+        </message>
+        <message>
+            <source>Proprietary dependencies</source>
+            <translation>专有依赖</translation>
+        </message>
+        <message>
+            <source>Requires non-free software.</source>
+            <translation>需要非自由软件。</translation>
+        </message>
+        <message>
+            <source>Requested by this app.</source>
+            <translation>此应用请求的权限。</translation>
+        </message>
+        <message>
+            <source>Changelog</source>
+            <translation>更新日志</translation>
+        </message>
+        <message>
+            <source>Android permissions and notices</source>
+            <translation>Android 权限与提示</translation>
+        </message>
+        <message>
+            <source>Permissions</source>
+            <translation>权限</translation>
+        </message>
+        <message>
+            <source>No permissions listed by the repository.</source>
+            <translation>软件仓库未列出任何权限。</translation>
+        </message>
+        <message>
+            <source>Repository notice</source>
+            <translation>软件仓库提示</translation>
+        </message>
+        <message>
             <source>Application</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["6a59400b83ffb70e7be7063e24f186d77dbd17cb1b3892a56738f32105958d2c", "contextual:a5aa376cb78d2ed13335de47c042d78f6aa6f6f07c1e61c75edc78c6c2676bb6"]]</translatorcomment>
@@ -4596,6 +5020,82 @@ TolkTolk records: [["287dd186b8e58b841df109dc4edc90e77db551da75840610d6f0bc3afc9
     <context>
         <name>main</name>
         <message>
+            <source>Update All Android Apps</source>
+            <translation>更新所有 Android 应用</translation>
+        </message>
+        <message>
+            <source>Showing %1 applications from F-Droid.</source>
+            <translation>正在显示来自F-Droid的%1个应用程序。</translation>
+        </message>
+        <message>
+            <source>Manage Android Apps</source>
+            <translation>管理 Android 应用</translation>
+        </message>
+        <message>
+            <source>Browse and manage apps installed in Waydroid.</source>
+            <translation>浏览并管理 Waydroid 中已安装的应用。</translation>
+        </message>
+        <message>
+            <source>Installed Apps (%1)</source>
+            <translation>已安装的应用（%1）</translation>
+        </message>
+        <message>
+            <source>Android apps available to the current user.</source>
+            <translation>当前用户可用的 Android 应用。</translation>
+        </message>
+        <message>
+            <source>No installed Android apps</source>
+            <translation>未安装 Android 应用</translation>
+        </message>
+        <message>
+            <source>Check Android versions to refresh this list.</source>
+            <translation>请检查 Android 版本以刷新此列表。</translation>
+        </message>
+        <message>
+            <source>Browse F-Droid Categories</source>
+            <translation>浏览 F-Droid 分类</translation>
+        </message>
+        <message>
+            <source>Android couldn’t confirm the installation. Check your installed apps before trying again.</source>
+            <translation>Android 无法确认安装结果。请先查看已安装的应用，再决定是否重试。</translation>
+        </message>
+        <message>
+            <source>Android couldn’t confirm the change. Check Android versions to see whether it took effect.</source>
+            <translation>Android 无法确认更改。请检查 Android 版本以确认更改是否生效。</translation>
+        </message>
+        <message>
+            <source>Couldn’t install the app.</source>
+            <translation>无法安装应用。</translation>
+        </message>
+        <message>
+            <source>Couldn’t update the app.</source>
+            <translation>无法更新应用。</translation>
+        </message>
+        <message>
+            <source>Couldn’t remove the app.</source>
+            <translation>无法卸载应用。</translation>
+        </message>
+        <message>
+            <source>Couldn’t open the app.</source>
+            <translation>无法打开应用。</translation>
+        </message>
+        <message>
+            <source>Couldn’t check the installed Android apps.</source>
+            <translation>无法检查已安装的 Android 应用。</translation>
+        </message>
+        <message>
+            <source>Couldn’t load the latest catalog.</source>
+            <translation>无法加载最新目录。</translation>
+        </message>
+        <message>
+            <source>Search applications across F-Droid.</source>
+            <translation>搜索 F-Droid 应用。</translation>
+        </message>
+        <message>
+            <source>No F-Droid results</source>
+            <translation>F-Droid 中没有结果</translation>
+        </message>
+        <message>
             <source>Flathub</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["a25fab301873a70bc487815ddf1036fc17e271ef17aaf0a99e4cb5389280b19c", "contextual:867b11ff7e84778fd21fcd79acdb132f12c32a496ca59fad2f2f158e13888dea"]]</translatorcomment>
@@ -4942,6 +5442,66 @@ TolkTolk records: [["df3d58c7d84b85f2037cdd20ffca0f386668645ea53008c11b0c8887182
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["52d25a9e30ba94f1fd31be6b2c885f95566ace7516e4351333d96a9fa3d5689e", "contextual:af4aa0f2c59b11c680755eb415c80347e92c660c0aea8e7603700e031a4bae4c"]]</translatorcomment>
             <translation>关于</translation>
+        </message>
+        <message>
+            <source>Explore F-Droid</source>
+            <translation>探索 F-Droid</translation>
+        </message>
+        <message>
+            <source>Find and install Android apps and games with Waydroid.</source>
+            <translation>使用 Waydroid 查找并安装 Android 应用和游戏。</translation>
+        </message>
+        <message>
+            <source>Featured</source>
+            <translation>精选</translation>
+        </message>
+        <message>
+            <source>Recently updated apps from F-Droid.</source>
+            <translation>F-Droid 最近更新的应用。</translation>
+        </message>
+        <message>
+            <source>More %1</source>
+            <translation>更多%1应用</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>Refresh F-Droid catalog</source>
+            <translation>刷新 F-Droid 目录</translation>
+        </message>
+        <message>
+            <source>Check Android versions</source>
+            <translation>检查 Android 版本</translation>
+        </message>
+        <message>
+            <source>No matching applications</source>
+            <translation>没有匹配的应用</translation>
+        </message>
+        <message>
+            <source>Update available</source>
+            <translation>有可用更新</translation>
+        </message>
+        <message>
+            <source>Check Android versions to see installed apps, updates and compatible releases.</source>
+            <translation>检查 Android 版本以查看已安装的应用、更新和兼容版本。</translation>
+        </message>
+        <message>
+            <source>Android versions checked %1</source>
+            <translation>上次检查 Android 版本的时间为 %1</translation>
+        </message>
+        <message>
+            <source>Loading…</source>
+            <translation>正在加载…</translation>
+        </message>
+        <message>
+            <source>Loading the F-Droid catalog…</source>
+            <translation>正在加载 F-Droid 目录…</translation>
+        </message>
+        <message>
+            <source>Verifying %1 catalog…</source>
+            <translation>正在验证 %1 目录…</translation>
         </message>
         <message>
             <source>Loading catalog…</source>

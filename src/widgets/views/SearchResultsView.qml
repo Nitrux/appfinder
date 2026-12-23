@@ -22,6 +22,7 @@ Maui.ScrollColumn {
     property bool previewEnabled: false
     property bool busy: false
     property string operationPrefix: ""
+    property var operationSource: appHub
     property Component delegateComponent: null
     readonly property bool searching: control.busy && (!control.sourceModel || control.sourceModel.count === 0)
     readonly property real targetItemSize: Maui.Style.units.gridUnit * 18
@@ -75,13 +76,13 @@ Maui.ScrollColumn {
     Maui.GridBrowser {
                 id: resultsGrid
                 readonly property real availableLayoutWidth: control.availableWidth
-                readonly property int fittedColumns: Math.max(1, Math.min(count, Math.floor(availableLayoutWidth / control.targetItemSize)))
+                readonly property int fittedColumns: Math.max(1, Math.min(control.sourceModel?.count ?? 0, Math.floor(availableLayoutWidth / control.targetItemSize)))
                 readonly property real fittedItemSize: Math.max(control.minimumItemSize,
                                                                  Math.min(control.maximumItemSize,
                                                                           availableLayoutWidth / fittedColumns))
 
                 Layout.fillWidth: holder.visible
-                Layout.preferredWidth: holder.visible ? availableLayoutWidth : Math.min(availableLayoutWidth, fittedItemSize * fittedColumns)
+                Layout.preferredWidth: holder.visible ? availableLayoutWidth : Math.min(availableLayoutWidth, control.maximumItemSize * fittedColumns)
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredHeight: holder.visible ? Math.max(holder.implicitHeight, control.availableHeight - y) : contentHeight
                 padding: 0
@@ -134,10 +135,10 @@ Maui.ScrollColumn {
                                                                : Maui.Theme.backgroundColor
                     readonly property string primaryActionText: control.actionTextResolver(model)
                     readonly property string displayActionText: primaryActionText.length > 0
-                                                                && appHub.operationAction.startsWith(control.operationPrefix)
+                                                                && control.operationSource.operationAction.startsWith(control.operationPrefix)
                                                                 && control.operationPrefix.length > 0
-                                                                && appHub.operationIdentifier === itemIdentifier
-                                                                ? appHub.operationLabel : control.translatedAction(primaryActionText)
+                                                                && control.operationSource.operationIdentifier === itemIdentifier
+                                                                ? control.operationSource.operationLabel : control.translatedAction(primaryActionText)
                     readonly property bool secondaryActionVisible: control.secondaryActionVisibleResolver(model)
                     readonly property bool statusPositive: resultDelegate.itemStatus === "Installed" || resultDelegate.itemStatus === "Active"
                                                        || resultDelegate.itemStatus.toLowerCase().indexOf("up") >= 0
@@ -278,7 +279,7 @@ Maui.ScrollColumn {
                                             text: parent.text
                         textFont: parent.font
                         textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
-                                            busy: appHub.busy && appHub.operationAction.startsWith(control.operationPrefix) && control.operationPrefix.length > 0 && appHub.operationIdentifier === resultDelegate.itemIdentifier
+                                            busy: control.operationSource.busy && control.operationSource.operationAction.startsWith(control.operationPrefix) && control.operationPrefix.length > 0 && control.operationSource.operationIdentifier === resultDelegate.itemIdentifier
                                         }
                                     }
 

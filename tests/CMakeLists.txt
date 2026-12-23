@@ -26,3 +26,11 @@ target_precompile_headers(userbundlestoretest PRIVATE
     <QObject>
     <QString>
 )
+
+qt_add_executable(androidtest
+    androidtest.cpp
+    ../src/helpers/android.cpp
+    ../src/helpers/android.h
+)
+target_link_libraries(androidtest PRIVATE Qt6::Core Qt6::Network Qt6::Test LibArchive::LibArchive OpenSSL::Crypto)
+add_test(NAME androidtest COMMAND androidtest)

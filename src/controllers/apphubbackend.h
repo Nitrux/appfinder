@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QObject>
+#include <QImage>
 #include <QByteArray>
 #include <QDateTime>
 #include <QUrl>
@@ -109,6 +110,7 @@ public:
     AppModel *systemFlatpakModel();
     AppModel *flatpakAddonsModel();
     AppModel *flathubFeaturedModel();
+    static QString featuredIconAccent(const QImage &image);
     AppModel *flathubBrowseModel();
     AppModel *flathubBrowseFeaturedModel();
     AppModel *flathubCollectionModel();

@@ -40,15 +40,19 @@ Maui.ApplicationWindow {
 
     property string requestedRemote: ""
     property bool otherInstalledView: false
+    property int androidMode: 0
+    property string androidCategory: ""
+    property int androidCategoryOrigin: 0
     property int currentSection: 1
     property string searchText: ""
     property bool closeApproved: false
-    readonly property bool searchAvailable: currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
+    readonly property bool searchAvailable: currentSection === 5 || currentSection <= 2 && !(currentSection === 1 && contentLoader.item && contentLoader.item.viewMode === AppHubPage.Builder)
     readonly property alias appSettings: settings
 
     Settings {
         id: settings
         category: "AppFinder"
+        property bool izzyEnabled: false
         property bool showOtherRemotes: false
         onShowOtherRemotesChanged: {
             if (!showOtherRemotes) {
@@ -63,7 +67,8 @@ Maui.ApplicationWindow {
         property string flatpakSortMode: "name"
     }
 
-    readonly property string currentTitle: currentSection === 0 ? qsTr("Flathub")
+    readonly property string currentTitle: currentSection === 5 ? qsTr("F-Droid")
+                                           : currentSection === 0 ? qsTr("Flathub")
                                            : currentSection === 1 ? qsTr("NX AppHub")
                                                                   : currentSection === 3 ? qsTr("Other Remotes") : qsTr("Distrobox")
 
@@ -373,7 +378,10 @@ Maui.ApplicationWindow {
     }
 
     function submitSearch() {
-        if (root.searchAvailable)
+        if (root.currentSection === 5) {
+            if (contentLoader.item)
+                contentLoader.item.updateList()
+        } else if (root.searchAvailable)
             appHub.search(root.searchText)
     }
 
@@ -704,13 +712,18 @@ Maui.ApplicationWindow {
                 },
 
                 ToolButton {
-                    visible: page.detailsVisible
+                    visible: page.detailsVisible || (root.currentSection === 5 && contentLoader.item && !!contentLoader.item.category)
                     text: qsTr("Back")
                     display: AbstractButton.IconOnly
                     icon.name: "go-previous"
                     ToolTip.visible: hovered
                     ToolTip.text: text
-                    onClicked: contentLoader.item.closeDetails()
+                    onClicked: {
+                        if (page.detailsVisible)
+                            contentLoader.item.closeDetails()
+                        else
+                            contentLoader.item.showMode(contentLoader.item.categoryOrigin)
+                    }
                 },
 
                 ToolButton {
@@ -890,6 +903,22 @@ Maui.ApplicationWindow {
                     visible: root.currentSection !== 0 || page.detailsVisible
 
                     MenuItem {
+                        visible: root.currentSection === 5 && !page.detailsVisible
+                        enabled: !androidApps.busy
+                        text: qsTr("Refresh F-Droid catalog")
+                        icon.name: "view-refresh"
+                        onTriggered: contentLoader.item.request("refresh")
+                    }
+
+                    MenuItem {
+                        visible: root.currentSection === 5 && !page.detailsVisible
+                        enabled: !androidApps.busy
+                        text: qsTr("Check Android versions")
+                        icon.name: "appfinder-update-all"
+                        onTriggered: contentLoader.item.confirm("sync", null)
+                    }
+
+                    MenuItem {
                         text: qsTr("Settings")
                         icon.name: "settings-configure"
                         onTriggered: root.selectSection(4)
@@ -908,16 +937,20 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 sourceComponent: root.currentSection === 0 ? flathubPage
                                  : root.currentSection === 1 ? appHubPage
+                                 : root.currentSection === 5 ? androidPage
                                  : root.currentSection === 3 ? otherRemotesPage
                                                               : distroboxPage
             }
             AppFinderActionBar {
                 id: actionBar
-                visible: !page.detailsVisible && (root.currentSection !== 3 || !contentLoader.item || !contentLoader.item.selected)
+                visible: !page.detailsVisible
+                         && (root.currentSection !== 5 || (contentLoader.item && androidApps.categories.length > 0))
+                         && (root.currentSection !== 3 || !contentLoader.item || !contentLoader.item.selected)
                 z: 1
                 anchors.fill: parent
                 dragTarget: actionBar
-                actions: root.currentSection === 3 ? [otherRemotesExploreAction, otherRemotesInstalledAction, browseFlatpakRefAction] : root.actionBarActions
+                actions: root.currentSection === 5 ? (contentLoader.item?.navigation ?? [])
+                         : root.currentSection === 3 ? [otherRemotesExploreAction, otherRemotesInstalledAction, browseFlatpakRefAction] : root.actionBarActions
             }
         }
     }
@@ -927,6 +960,721 @@ Maui.ApplicationWindow {
         interval: 250
         repeat: false
         onTriggered: root.submitSearch()
+    }
+
+    Connections {
+        id: androidOperations
+        target: androidApps
+        property var pendingUpdates: []
+        property bool includeIzzy: false
+
+        function updateAll(updates, izzy) {
+            pendingUpdates = updates.slice()
+            includeIzzy = izzy
+            updateNext()
+        }
+
+        function updateNext() {
+            if (!androidApps.busy && pendingUpdates.length)
+                androidApps.request("update", includeIzzy, pendingUpdates.shift())
+        }
+
+        function onChanged() { updateNext() }
+        function onOperationError(action, name, unconfirmed) {
+            pendingUpdates = []
+            let message
+            if (unconfirmed) {
+                message = action === "install"
+                    ? qsTr("Android couldn’t confirm the installation. Check your installed apps before trying again.")
+                    : qsTr("Android couldn’t confirm the change. Check Android versions to see whether it took effect.")
+            } else {
+                switch (action) {
+                case "install": message = qsTr("Couldn’t install the app."); break
+                case "update": message = qsTr("Couldn’t update the app."); break
+                case "remove": message = qsTr("Couldn’t remove the app."); break
+                case "launch": message = qsTr("Couldn’t open the app."); break
+                case "sync": message = qsTr("Couldn’t check the installed Android apps."); break
+                default: message = qsTr("Couldn’t load the latest catalog.")
+                }
+            }
+            Maui.App.rootComponent.notify("dialog-error", action === "browse" ? "F-Droid" : name || "Waydroid", message)
+        }
+    }
+
+    Component {
+        id: androidPage
+
+        Maui.Page {
+            id: androidView
+            background: null
+            headBar.visible: false
+            property var selected: null
+            readonly property bool detailVisible: !!selected
+            readonly property bool izzy: settings.izzyEnabled
+            property bool catalogReady: false
+
+            function closeDetails() { selected = null }
+            function openDetails(item) {
+                const current = androidApps.details(item.identifier)
+                selected = current.identifier ? current : null
+                androidDetails.flickable.contentY = androidDetails.flickable.originY
+            }
+            function request(action, app) {
+                androidApps.request(action, izzy, app || {})
+            }
+            readonly property int mode: root.androidMode
+            readonly property string category: root.androidCategory
+            readonly property int categoryOrigin: root.androidCategoryOrigin
+            property var updates: []
+            property var categoryApps: []
+            property int categoryLimit: 12
+            readonly property bool browsingCategory: !!category && !query
+            readonly property var shownApps: categoryApps.slice(0, categoryLimit)
+            readonly property string query: root.searchText.trim()
+            ListModel { id: androidResults }
+            readonly property bool exploring: mode === 0 && !category && !root.searchText.trim() && androidApps.sections.length > 0
+            readonly property bool installedView: mode === 1 && !query
+            readonly property bool directory: mode === 3 && !category && !root.searchText.trim()
+            readonly property list<Action> navigation: [
+                Action {
+                    text: qsTr("Explore F-Droid")
+                    icon.name: "go-home"
+                    checkable: true
+                    checked: androidView.mode === 0
+                    onTriggered: androidView.showMode(0)
+                },
+                Action {
+                    text: qsTr("Browse Categories")
+                    icon.name: "appfinder-flathub-store"
+                    checkable: true
+                    checked: androidView.mode === 3
+                    onTriggered: androidView.showMode(3)
+                },
+                Action {
+                    text: qsTr("Installed")
+                    icon.name: "appfinder-library"
+                    checkable: true
+                    checked: androidView.mode === 1
+                    onTriggered: androidView.showMode(1)
+                },
+                Action {
+                    property bool actionVisible: androidView.installedView
+                    text: qsTr("Update All Android Apps")
+                    icon.name: "appfinder-update-all"
+                    Maui.Controls.status: Maui.Controls.Positive
+                    enabled: actionVisible && !androidApps.busy && androidView.updates.length > 0
+                    onTriggered: androidOperations.updateAll(androidView.updates, androidView.izzy)
+                }
+            ]
+
+            function showMode(nextMode, name = "") {
+                if (name) root.androidCategoryOrigin = mode
+                root.searchText = ""
+                root.androidMode = nextMode
+                root.androidCategory = name
+                categoryLimit = 12
+                discovery.flickable.contentY = discovery.flickable.originY
+                updateList()
+                androidGrid.flickable.contentY = androidGrid.flickable.originY
+            }
+            function updateList() {
+                if (!catalogReady) return
+                androidResults.clear()
+                if (!query) {
+                    const rows = exploring || directory ? [] : androidApps.filter("", category, mode)
+                    installedAndroid.model = installedView ? rows : []
+                    updates = installedView ? rows.filter(app => app.update) : []
+                    categoryApps = category ? rows : []
+                    androidGrid.model = installedView || category ? [] : rows
+                    return
+                }
+
+                for (const app of androidApps.filter(query, category, mode)) {
+                    androidResults.append({
+                        identifier: app.identifier, name: app.name, summary: app.summary,
+                        icon: app.icon, iconUrl: app.iconUrl, screenshot: app.screenshots[0] || "",
+                        status: app.installed ? "Installed" : "",
+                        actionText: app.update ? qsTr("Update") : app.installed ? "Remove" : "Install"
+                    })
+                }
+                androidSearch.flickable.contentY = androidSearch.flickable.originY
+            }
+            function confirm(action, item) {
+                confirmation.operation = action
+                confirmation.app = item || {}
+                confirmation.open()
+            }
+            function performAction(item) {
+                if (!item.installed)
+                    request("install", item)
+                else
+                    confirm(item.update ? "update" : "remove", item)
+            }
+            function label(operation) {
+                switch (operation) {
+                case "update": return qsTr("Update")
+                case "remove": return qsTr("Remove")
+                default: return qsTr("Check Android versions")
+                }
+            }
+            Component.onCompleted: {
+                catalogReady = true
+                updateList()
+                if (!androidApps.busy) request("browse")
+            }
+            onIzzyChanged: if (catalogReady) {
+                closeDetails()
+                request("browse")
+            }
+            Connections {
+                target: androidApps
+                function onCatalogChanged() {
+                    Qt.callLater(androidView.updateList)
+                    if (androidView.selected) {
+                        const current = androidApps.details(androidView.selected.identifier)
+                        androidView.selected = current.identifier ? current : null
+                    }
+                }
+            }
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Maui.Style.contentMargins
+                spacing: Maui.Style.space.small
+                Maui.SectionHeader {
+                    Layout.fillWidth: true
+                    visible: !androidView.detailVisible && androidView.installedView
+                    text1: qsTr("Manage Android Apps")
+                    text2: qsTr("Browse and manage apps installed in Waydroid.")
+                    label2.wrapMode: Text.Wrap
+                }
+                Maui.ScrollColumn {
+                    id: discovery
+                    padding: 0
+                    visible: (androidView.exploring || androidView.browsingCategory) && !androidView.detailVisible
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: Maui.Style.space.big
+
+                    function forwardGridWheel(wheel) {
+                        const usePixelDelta = wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0
+                        const horizontalDelta = usePixelDelta ? wheel.pixelDelta.x : wheel.angleDelta.x
+                        const verticalDelta = usePixelDelta ? wheel.pixelDelta.y : wheel.angleDelta.y
+
+                        if (Math.abs(verticalDelta) < Math.abs(horizontalDelta)) {
+                            wheel.accepted = false
+                            return
+                        }
+
+                        const pageFlickable = discovery.flickable
+                        const maximumContentY = Math.max(0, pageFlickable.contentHeight - pageFlickable.height)
+                        pageFlickable.contentY = Math.max(0, Math.min(maximumContentY, pageFlickable.contentY - verticalDelta))
+                        wheel.accepted = true
+                    }
+
+                    Maui.SectionHeader {
+                        Layout.fillWidth: true
+                        text1: androidView.category || qsTr("Explore F-Droid")
+                        text2: androidView.browsingCategory
+                            ? qsTr("Showing %1 applications from F-Droid.").arg(androidView.shownApps.length)
+                            : qsTr("Find and install Android apps and games with Waydroid.")
+                        label2.wrapMode: Text.Wrap
+                    }
+
+                    Rectangle {
+                        id: highlights
+                        Layout.fillWidth: true
+                        readonly property var slides: androidView.browsingCategory ? androidView.categoryApps.slice(0, 12) : androidApps.featured
+                        visible: slides.length > 0
+                        color: Maui.Theme.alternateBackgroundColor
+                        radius: Maui.Style.radiusV
+                        border.color: Maui.Theme.backgroundColor
+                        implicitHeight: featuredLayout.implicitHeight + featuredLayout.anchors.margins * 2
+
+                        readonly property string accent: androidArtwork.accent
+                        readonly property bool showScreenshots: width >= Maui.Style.units.gridUnit * 42
+                        function prepareSlides() {
+                            if (!visible || !app) return
+                            androidArtwork.prepare(app, slides[(slide + 1) % slides.length], showScreenshots)
+                        }
+                        onAppChanged: prepareSlides()
+                        onShowScreenshotsChanged: prepareSlides()
+                        onVisibleChanged: prepareSlides()
+                        readonly property color bannerBackground: Maui.ColorUtils.tintWithAlpha(Maui.Theme.alternateBackgroundColor,
+                                                                                                accent || Maui.Theme.alternateBackgroundColor, 0.28)
+                        readonly property color bannerForeground: Maui.ColorUtils.brightnessForColor(bannerBackground) === Maui.ColorUtils.Light
+                                                                  ? "#20202a" : "#ffffff"
+                        readonly property color bannerSecondaryForeground: Maui.ColorUtils.tintWithAlpha(bannerForeground, bannerBackground, 0.55)
+                        property int slide: 0
+                        readonly property var app: slides[slide] || slides[0] || null
+                        Timer {
+                            interval: 6500
+                            repeat: true
+                            running: highlights.visible && highlights.slides.length > 1
+                            onTriggered: highlights.slide = (highlights.slide + 1) % highlights.slides.length
+                        }
+
+                        ColumnLayout {
+                            id: featuredLayout
+                            anchors.fill: parent
+                            anchors.margins: androidView.browsingCategory ? 0 : Maui.Style.contentMargins
+                            spacing: Maui.Style.space.small
+
+                            Maui.SectionHeader {
+                                Layout.fillWidth: true
+                                visible: !androidView.browsingCategory
+                                text1: qsTr("Featured")
+                                text2: qsTr("Recently updated apps from F-Droid.")
+                                label2.wrapMode: Text.Wrap
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Maui.Style.units.gridUnit * 16
+                                radius: Maui.Style.radiusV
+                                color: highlights.bannerBackground
+                                border.color: Maui.ColorUtils.tintWithAlpha(highlights.bannerBackground, highlights.bannerForeground, 0.18)
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    spacing: Maui.Style.space.medium
+                                    TapHandler {
+                                        onTapped: if (highlights.app) androidView.openDetails(highlights.app)
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        Layout.minimumWidth: 0
+                                        spacing: Maui.Style.space.small
+                                        Maui.IconItem {
+                                            iconSource: highlights.app ? highlights.app.icon : ""
+                                            Layout.alignment: Qt.AlignHCenter
+                                            Layout.preferredWidth: Maui.Style.iconSizes.huge
+                                            Layout.preferredHeight: Maui.Style.iconSizes.huge
+                                            iconSizeHint: Maui.Style.iconSizes.huge
+                                            imageSource: highlights.visible && highlights.app ? highlights.app.iconUrl : ""
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
+                                            color: highlights.bannerForeground
+                                            font: Maui.Style.h2Font
+                                            elide: Text.ElideRight
+                                            text: highlights.app ? highlights.app.name : ""
+                                        }
+                                        Label {
+                                            Layout.fillWidth: true
+                                            horizontalAlignment: Text.AlignHCenter
+                                            color: highlights.bannerSecondaryForeground
+                                            wrapMode: Text.WordWrap
+                                            maximumLineCount: 3
+                                            elide: Text.ElideRight
+                                            text: highlights.app ? highlights.app.summary : ""
+                                        }
+                                        AppFinderChip {
+                                            Layout.alignment: Qt.AlignHCenter
+                                            visible: !!text
+                                            text: androidView.category || (highlights.app ? highlights.app.categories[0] || "" : "")
+                                        }
+                                    }
+                                    Repeater {
+                                        model: highlights.visible && highlights.app && highlights.showScreenshots
+                                               ? Array.from(highlights.app.screenshots).slice(0, 3) : []
+                                        delegate: Image {
+                                            required property string modelData
+                                            Layout.fillHeight: true
+                                            Layout.preferredWidth: Math.min(highlights.width / 5, Maui.Style.units.gridUnit * 10)
+                                            source: modelData
+                                            asynchronous: true
+                                            fillMode: Image.PreserveAspectFit
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Maui.TabBar {
+                        id: categoryTabs
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: Maui.Style.units.gridUnit * 40
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: Maui.Style.space.medium
+                        Layout.bottomMargin: Maui.Style.space.medium
+                        showNewTabButton: false
+                        Maui.Controls.showCSD: false
+                        clip: true
+                        visible: !androidView.browsingCategory && titles.length > 0
+
+                        readonly property var titles: {
+                            const shown = Array.from(androidApps.sections, section => section.title)
+                            const available = Array.from(androidApps.categories).filter(name => !shown.includes(name))
+                            if (available.length <= 4) return available
+
+                            // Rotate four categories per local calendar day.
+                            const today = new Date()
+                            const day = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000
+                            const start = (day * 4) % available.length
+                            return [0, 1, 2, 3].map(offset => available[(start + offset) % available.length])
+                        }
+                        readonly property int tabCount: Math.max(1, titles.length)
+                        readonly property real uniformTabWidth: Math.max(0, (width - leftPadding - rightPadding - spacing * (tabCount - 1)) / tabCount)
+                        readonly property var collection: {
+                            const title = titles[currentIndex] || titles[0] || ""
+                            const apps = title ? androidApps.filter("", title, 0) : []
+                            return { title: title, apps: apps.slice(0, 12), hasMore: apps.length > 12 }
+                        }
+
+                        background: Rectangle {
+                            color: Maui.Theme.alternateBackgroundColor
+                            radius: height / 2
+                        }
+
+                        Instantiator {
+                            model: categoryTabs.titles
+                            delegate: Maui.TabButton {
+                                required property string modelData
+                                width: categoryTabs.uniformTabWidth
+                                text: modelData
+                                closeButtonVisible: false
+                            }
+                            onObjectAdded: (index, object) => categoryTabs.insertItem(index, object)
+                            onObjectRemoved: (index, object) => categoryTabs.removeItem(object)
+                        }
+                    }
+
+                    Repeater {
+                        model: androidView.browsingCategory ? [{ categoryPage: true }]
+                             : categoryTabs.titles.length ? [{ tabbed: true }].concat(Array.from(androidApps.sections)) : androidApps.sections
+                        delegate: ColumnLayout {
+                            id: section
+                            required property var modelData
+                            readonly property var collection: modelData.categoryPage
+                                ? { title: androidView.category, apps: androidView.shownApps, hasMore: androidView.categoryApps.length > androidView.categoryLimit }
+                                : modelData.tabbed ? categoryTabs.collection : modelData
+                            Layout.fillWidth: true
+                            spacing: Maui.Style.space.small
+                            Maui.SectionHeader {
+                                visible: !section.modelData.tabbed && !section.modelData.categoryPage
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.preferredWidth: preview.width
+                                text1: section.collection.title
+                            }
+                            Maui.GridBrowser {
+                                id: preview
+                                readonly property int columns: Math.max(1, Math.min(4, count, Math.floor(discovery.container.width / itemSize)))
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.preferredWidth: Math.min(discovery.container.width, itemSize * columns)
+                                Layout.preferredHeight: contentHeight
+                                padding: 0
+                                itemSize: androidGrid.itemSize
+                                itemHeight: androidGrid.itemHeight
+                                adaptContent: true
+                                wheelResizeEnabled: false
+                                pinchEnabled: false
+                                verticalScrollBarPolicy: ScrollBar.AlwaysOff
+                                flickable.interactive: false
+                                readonly property bool inViewport: discovery.visible && section.y > 0 && height > 0
+                                    && section.y + y < discovery.flickable.contentY + discovery.availableHeight + itemHeight
+                                    && section.y + y + height > discovery.flickable.contentY - itemHeight
+                                // Keep all cells in the layout but defer their images until near the viewport.
+                                model: section.collection.apps.map(app => Object.assign({}, app, { artworkGrid: preview }))
+                                delegate: androidGrid.delegate
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.NoButton
+                                    scrollGestureEnabled: true
+                                    z: 100
+                                    onWheel: (wheel) => discovery.forwardGridWheel(wheel)
+                                }
+                            }
+                            Button {
+                                Layout.alignment: Qt.AlignHCenter
+                                visible: section.collection.hasMore
+                                text: section.modelData.categoryPage ? qsTranslate("FlathubPage", "More Applications")
+                                    : qsTr("More %1").arg(section.collection.title)
+                                onClicked: {
+                                    if (section.modelData.categoryPage)
+                                        androidView.categoryLimit += 12
+                                    else
+                                        androidView.showMode(3, section.collection.title)
+                                }
+                            }
+                        }
+                    }
+                }
+                SearchResultsView {
+                    id: androidSearch
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: !androidView.detailVisible && query.length > 0
+                    query: androidView.query
+                    sourceTitle: qsTr("F-Droid")
+                    sourceDescription: qsTr("Search applications across F-Droid.")
+                    emptyTitle: qsTr("No F-Droid results")
+                    emptyBody: qsTranslate("FlathubPage", "Try a different application name or category.")
+                    previewEnabled: true
+                    busy: searchTimer.running || androidGrid.loadingCatalog
+                    operationSource: androidApps
+                    operationPrefix: "android-"
+                    sourceModel: busy ? null : androidResults
+                    enabled: !androidApps.busy || busy
+                    detailHandler: (identifier, item) => androidView.openDetails(item)
+                    actionHandler: identifier => {
+                        const app = androidApps.details(identifier)
+                        if (app.identifier) androidView.performAction(app)
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    implicitHeight: installedLayout.implicitHeight + Maui.Style.contentMargins * 2
+                    Layout.maximumHeight: installedAndroid.count ? implicitHeight : Infinity
+                    Layout.topMargin: Maui.Style.space.medium
+                    visible: androidView.installedView && !androidView.detailVisible
+                    color: Maui.Theme.alternateBackgroundColor
+                    radius: Maui.Style.radiusV
+                    border.color: Maui.Theme.backgroundColor
+
+                    ColumnLayout {
+                        id: installedLayout
+                        anchors.fill: parent
+                        anchors.margins: Maui.Style.contentMargins
+                        spacing: Maui.Style.space.small
+
+                        Maui.SectionHeader {
+                            Layout.fillWidth: true
+                            text1: qsTr("Installed Apps (%1)").arg(installedAndroid.count)
+                            text2: qsTr("Android apps available to the current user.")
+                            label2.wrapMode: Text.Wrap
+                        }
+
+                        Maui.ListBrowser {
+                            id: installedAndroid
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            padding: 0
+                            clip: true
+                            holder.visible: count === 0
+                            holder.title: androidApps.busy ? qsTr("Loading…") : qsTr("No installed Android apps")
+                            holder.body: androidApps.busy ? qsTranslate("FlathubPage", "Reading installed applications…")
+                                : ""
+
+                            delegate: Maui.ListBrowserDelegate {
+                                id: installedRow
+                                required property var modelData
+                                width: ListView.view.width
+                                mouseArea.preventStealing: true
+                                mouseArea.z: -1
+                                isCurrentItem: androidView.selected?.identifier === modelData.identifier
+                                onClicked: androidView.openDetails(modelData)
+                                imageSource: modelData.iconUrl
+                                iconSource: modelData.icon
+                                iconSizeHint: Maui.Style.iconSizes.big
+                                template.leftLabels.spacing: Maui.Style.space.small
+                                label1.text: modelData.name
+                                label1.font.weight: Font.DemiBold
+                                label1.elide: Text.ElideRight
+                                label2.text: modelData.installedVersion && modelData.installedCode === modelData.code
+                                    ? qsTr("%1 • %2").arg(modelData.installedVersion).arg(modelData.size)
+                                    : modelData.installedVersion || qsTranslate("FlathubPage", "Version unavailable")
+                                label2.elide: Text.ElideRight
+
+                                ToolButton {
+                                    text: qsTranslate("AppDetailsView", "Open")
+                                    icon.name: "media-playback-start"
+                                    display: ToolButton.IconOnly
+                                    enabled: !androidApps.busy
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: text
+                                    onClicked: androidView.request("launch", installedRow.modelData)
+                                }
+
+                                Button {
+                                    visible: installedRow.modelData.update
+                                    readonly property bool updating: androidApps.operationAction === "android-update"
+                                        && androidApps.operationIdentifier === installedRow.modelData.identifier
+                                    text: updating ? androidApps.operationLabel : qsTr("Update")
+                                    enabled: !androidApps.busy
+                                    onClicked: androidView.confirm("update", installedRow.modelData)
+                                    contentItem: ActionOperationLabel {
+                                        text: parent.text
+                                        textFont: parent.font
+                                        textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
+                                        busy: parent.updating
+                                    }
+                                }
+
+                                Button {
+                                    id: androidRemoveButton
+                                    readonly property bool removing: androidApps.operationAction === "android-remove"
+                                        && androidApps.operationIdentifier === installedRow.modelData.identifier
+                                    text: qsTr("Remove")
+                                    icon.name: "edit-delete"
+                                    Maui.Controls.status: Maui.Controls.Negative
+                                    display: Button.IconOnly
+                                    enabled: !androidApps.busy || removing
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: text
+                                    onClicked: if (!androidApps.busy) androidView.confirm("remove", installedRow.modelData)
+                                    Binding {
+                                        target: androidRemoveButton.contentItem
+                                        property: "opacity"
+                                        value: androidRemoveButton.removing ? 0 : 1
+                                    }
+                                    ActionBusyIndicator {
+                                        anchors.centerIn: parent
+                                        Maui.Theme.textColor: androidRemoveButton.icon.color
+                                        running: androidRemoveButton.removing
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Item {
+                    visible: androidView.installedView && !androidView.detailVisible && installedAndroid.count > 0
+                    Layout.fillHeight: true
+                }
+                Maui.SectionHeader {
+                    Layout.fillWidth: true
+                    visible: !androidView.query && !androidView.detailVisible && !androidView.exploring && !androidView.browsingCategory
+                             && !androidView.installedView && !androidGrid.loadingCatalog
+                    text1: androidView.directory ? qsTr("Browse F-Droid Categories") : qsTr("F-Droid")
+                    text2: androidView.directory ? qsTranslate("FlathubPage", "Explore applications by purpose.") : ""
+                    label2.wrapMode: Text.Wrap
+                }
+                Maui.GridBrowser {
+                    id: androidCategories
+                    clip: true
+                    visible: androidView.directory && !androidView.detailVisible
+                    readonly property var colors: ["#ff7043", "#795548", "#43a047", "#ec407a", "#8e5cb5",
+                                                   "#f44336", "#29b6f6", "#42a5a8", "#8d6e63", "#ef9a9a"]
+                    readonly property int fittedColumns: Math.max(1, Math.min(4, androidApps.categories.length, Math.floor(parent.width / itemSize)))
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: Math.min(parent.width, itemSize * fittedColumns)
+                    Layout.fillHeight: true
+                    Layout.topMargin: Maui.Style.space.medium
+                    padding: 0
+                    itemSize: Maui.Style.units.gridUnit * 16
+                    itemHeight: Maui.Style.units.gridUnit * 10
+                    adaptContent: true
+                    wheelResizeEnabled: false
+                    pinchEnabled: false
+                    model: androidApps.categories
+                    delegate: Item {
+                        required property string modelData
+                        required property int index
+                        readonly property color cardColor: androidCategories.colors[index % androidCategories.colors.length]
+                        width: GridView.view.cellWidth
+                        height: GridView.view.cellHeight
+                        Maui.GridBrowserDelegate {
+                            anchors.fill: parent
+                            anchors.margins: Maui.Style.space.small
+                            iconSource: "application-vnd.android.package-archive"
+                            iconSizeHint: Maui.Style.iconSizes.huge
+                            label1.text: modelData
+                            label1.font: Maui.Style.h2Font
+                            label1.color: Maui.ColorUtils.brightnessForColor(cardColor) === Maui.ColorUtils.Light ? "#20202a" : "#ffffff"
+                            label1.wrapMode: Text.Wrap
+                            label1.maximumLineCount: 2
+                            label1.elide: Text.ElideRight
+                            background: Rectangle {
+                                color: cardColor
+                                radius: Maui.Style.radiusV
+                            }
+                            onClicked: androidView.showMode(3, modelData)
+                        }
+                    }
+                }
+                Maui.GridBrowser {
+                    id: androidGrid
+                    visible: !androidView.query && !androidView.detailVisible && !androidView.exploring && !androidView.browsingCategory && !androidView.directory && !androidView.installedView
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    itemSize: Maui.Style.units.gridUnit * 17
+                    itemHeight: Maui.Style.units.gridUnit * 6
+                    adaptContent: true
+                    wheelResizeEnabled: false
+                    pinchEnabled: false
+                    readonly property bool catalogBusy: androidApps.busy && ["browse", "F-Droid", "IzzyOnDroid"].includes(androidApps.stage)
+                    readonly property bool loadingCatalog: androidApps.sections.length === 0 && count === 0 && catalogBusy
+                    holder.visible: loadingCatalog || (!androidApps.busy && count === 0)
+                    holder.title: loadingCatalog ? qsTr("Loading…") : qsTr("No matching applications")
+                    holder.body: loadingCatalog && androidApps.stage !== "IzzyOnDroid" ? qsTr("Loading the F-Droid catalog…") : ""
+                    holder.content: Maui.ProgressIndicator {
+                        id: androidProgress
+                        visible: androidGrid.loadingCatalog
+                        width: androidGrid.width * 0.7
+
+                        Binding {
+                            target: androidProgress.background
+                            property: "radius"
+                            value: Maui.Style.radiusV
+                        }
+                    }
+                    delegate: Item {
+                        required property var modelData
+                        width: GridView.view.cellWidth
+                        height: GridView.view.cellHeight
+                        Maui.ListBrowserDelegate {
+                            anchors.fill: parent
+                            anchors.margins: Maui.Style.space.small
+                            flat: false
+                            imageSource: !modelData.artworkGrid || modelData.artworkGrid.inViewport ? modelData.iconUrl : ""
+                            iconSource: modelData.icon
+                            iconSizeHint: Maui.Style.iconSizes.big
+                            template.leftLabels.spacing: Maui.Style.space.small
+                            label1.text: modelData.name
+                            label1.font.weight: Font.DemiBold
+                            label1.elide: Text.ElideRight
+                            label2.text: modelData.update ? qsTr("Update available") : modelData.summary
+                            label2.wrapMode: Text.WordWrap
+                            label2.maximumLineCount: 2
+                            label2.elide: Text.ElideRight
+                            onClicked: androidView.openDetails(modelData)
+                        }
+                    }
+                }
+                AppDetailsView {
+                    id: androidDetails
+                    onSimilarRequested: item => androidView.openDetails(item)
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: androidView.detailVisible
+                    itemData: androidView.selected
+                    sourceTitle: itemData ? itemData.source : ""
+                    developerFallback: sourceTitle
+                    enabled: !androidApps.busy
+                    openVisibleResolver: item => !!item && item.installed
+                    openHandler: (identifier, item) => androidView.request("launch", item)
+                    operationSource: androidApps
+                    operationPrefix: "android-"
+                    busy: androidApps.busy
+                    removeHandler: itemData && itemData.update ? item => androidView.confirm("remove", item) : null
+                    actionHandler: (identifier, item) => androidView.performAction(item)
+                    onBackRequested: androidView.closeDetails()
+                }
+            }
+
+            Maui.InfoDialog {
+                id: confirmation
+                property string operation: ""
+                property var app: ({})
+                title: androidView.label(operation)
+                template.label2.textFormat: Text.PlainText
+                message: (operation === "sync" || !app.identifier ? "" : app.name + " · " + app.source + "\n" + app.identifier + "\n\n")
+                    + (operation === "update" ? qsTr("Installed version code %1 → %2").arg(app.installedCode).arg(app.code) + "\n\n" : "")
+                    + (operation === "remove" ? qsTr("Removing this app also deletes its Android data.")
+                       : qsTr("First use downloads Waydroid VANILLA images. Existing Android images are kept."))
+                    + "\n\n" + qsTr("Administrator approval is required to read installed version codes.")
+                standardButtons: Dialog.Ok | Dialog.Cancel
+                onAccepted: {
+                    close()
+                    androidView.request(operation, app)
+                }
+                onRejected: close()
+            }
+        }
     }
 
     Component {

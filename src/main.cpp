@@ -23,6 +23,8 @@
 #include <KLocalizedString>
 #include <KLocalizedQmlContext>
 
+#include "controllers/androidbackend.h"
+#include "helpers/androidartwork.h"
 #include "controllers/apphubbackend.h"
 
 namespace {
@@ -112,12 +114,17 @@ int main(int argc, char *argv[])
 
     MauiApp::instance()->setIconName(QStringLiteral("nx-software-center"));
 
+    AndroidBackend android;
     AppHubBackend backend;
     CachedNetworkAccessManagerFactory networkAccessManagerFactory;
     QQmlApplicationEngine engine;
+    auto *artwork = new AndroidArtwork(AppHubBackend::featuredIconAccent);
+    engine.addImageProvider(QStringLiteral("android"), artwork);
+    engine.rootContext()->setContextProperty(QStringLiteral("androidArtwork"), artwork);
     engine.setNetworkAccessManagerFactory(&networkAccessManagerFactory);
     engine.rootContext()->setContextObject(new KLocalizedQmlContext(&engine));
     engine.rootContext()->setContextProperty(QStringLiteral("appHub"), &backend);
+    engine.rootContext()->setContextProperty(QStringLiteral("androidApps"), &android);
     const QStringList arguments = application.arguments();
     engine.rootContext()->setContextProperty(QStringLiteral("openDistroboxView"),
                                              arguments.size() == 2 && arguments.at(1) == QLatin1String("--distrobox"));

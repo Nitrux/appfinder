@@ -19,6 +19,8 @@ Maui.ScrollColumn {
     property var openHandler: null
     property var openVisibleResolver: function(item) { return false }
     property var actionHandler: null
+    property var removeHandler: null
+    property var operationSource: appHub
     property var actionTextResolver: function(item) {
         return item && item.actionText ? String(item.actionText) : ""
     }
@@ -67,14 +69,21 @@ Maui.ScrollColumn {
             links.push({ title: qsTr("Flathub Page"), url: "https://flathub.org/apps/" + control.itemIdentifier, icon: "applications-internet" })
         if (control.itemHomepage.length > 0)
             links.push({ title: qsTr("Project Website"), url: control.itemHomepage, icon: "globe" })
+        const changelog = control.value("changelog")
+        if (control.itemRuntime === "Waydroid" && changelog.length > 0)
+            links.push({ title: qsTr("Changelog"), url: changelog, icon: "documentinfo" })
         return links
     }
     readonly property string resolvedActionText: control.actionTextResolver(control.itemData)
     readonly property bool itemOperationActive: control.resolvedActionText.length > 0
-                                                && appHub.operationAction.startsWith(control.operationPrefix)
+                                                && control.operationSource.operationAction.startsWith(control.operationPrefix)
                                                 && control.operationPrefix.length > 0
-                                                && appHub.operationIdentifier === control.itemIdentifier
-    readonly property string actionText: control.itemOperationActive ? appHub.operationLabel : control.translatedAction(control.resolvedActionText)
+                                                && control.operationSource.operationIdentifier === control.itemIdentifier
+    readonly property bool removingSeparately: control.removeHandler !== null && control.itemOperationActive
+                                              && control.operationSource.operationAction === control.operationPrefix + "remove"
+    readonly property string actionText: control.itemOperationActive && !control.removingSeparately
+                                         ? control.operationSource.operationLabel : control.translatedAction(control.resolvedActionText)
+    readonly property string removeText: control.removingSeparately ? control.operationSource.operationLabel : control.translatedAction("Remove")
     readonly property bool actionEnabled: control.actionEnabledResolver(control.itemData)
     readonly property bool compactLayout: Maui.Handy.isMobile || control.availableWidth < Maui.Style.units.gridUnit * 30
     readonly property int actionStatus: {
@@ -87,6 +96,7 @@ Maui.ScrollColumn {
     function translatedAction(action) {
         switch (action) {
         case "Install": return qsTr("Install")
+        case "Update": return qsTranslate("FlathubPage", "Update")
         case "Activate": return qsTranslate("AppHubPage", "Activate")
         case "Remove": return qsTranslate("FlathubPage", "Remove")
         default: return action
@@ -313,20 +323,25 @@ Maui.ScrollColumn {
                              && control.actionText.length > 0 && control.actionHandler !== null
                 }
 
-                Button {
-                    Layout.alignment: Qt.AlignVCenter
-                    visible: !control.compactLayout
-                             && control.actionText.length > 0 && control.actionHandler !== null
-                    text: control.actionText
-                    display: Button.TextOnly
-                    enabled: control.actionEnabled
-                    Maui.Controls.status: control.actionStatus
-                    onClicked: control.actionHandler(control.itemIdentifier, control.itemData)
-                    contentItem: ActionOperationLabel {
-                        text: parent.text
-                        textFont: parent.font
-                        textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
-                        busy: control.itemOperationActive
+                Repeater {
+                    model: control.removeHandler ? 2 : 1
+                    delegate: Button {
+                        required property int index
+                        readonly property bool secondary: index === 1
+                        Layout.alignment: Qt.AlignVCenter
+                        visible: !control.compactLayout
+                                 && control.actionText.length > 0 && control.actionHandler !== null
+                        text: secondary ? control.removeText : control.actionText
+                        display: Button.TextOnly
+                        enabled: control.actionEnabled
+                        Maui.Controls.status: secondary ? Maui.Controls.Negative : control.actionStatus
+                        onClicked: secondary ? control.removeHandler(control.itemData) : control.actionHandler(control.itemIdentifier, control.itemData)
+                        contentItem: ActionOperationLabel {
+                            text: parent.text
+                            textFont: parent.font
+                            textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
+                            busy: parent.secondary ? control.removingSeparately : control.itemOperationActive && !control.removingSeparately
+                        }
                     }
                 }
             }
@@ -356,23 +371,28 @@ Maui.ScrollColumn {
             onClicked: control.openHandler(control.itemIdentifier, control.itemData)
         }
 
-        Button {
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            Layout.preferredWidth: (compactActionGrid.width - compactActionGrid.columnSpacing * (compactActionGrid.columns - 1))
-                                   / compactActionGrid.columns
-            Layout.minimumHeight: Maui.Style.rowHeight
-            visible: control.actionText.length > 0 && control.actionHandler !== null
-            text: control.actionText
-            display: Button.TextOnly
-            enabled: control.actionEnabled
-            Maui.Controls.status: control.actionStatus
-            onClicked: control.actionHandler(control.itemIdentifier, control.itemData)
-            contentItem: ActionOperationLabel {
-                text: parent.text
-                textFont: parent.font
-                textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
-                busy: control.itemOperationActive
+        Repeater {
+            model: control.removeHandler ? 2 : 1
+            delegate: Button {
+                required property int index
+                readonly property bool secondary: index === 1
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: (compactActionGrid.width - compactActionGrid.columnSpacing * (compactActionGrid.columns - 1))
+                                       / compactActionGrid.columns
+                Layout.minimumHeight: Maui.Style.rowHeight
+                visible: control.actionText.length > 0 && control.actionHandler !== null
+                text: secondary ? control.removeText : control.actionText
+                display: Button.TextOnly
+                enabled: control.actionEnabled
+                Maui.Controls.status: secondary ? Maui.Controls.Negative : control.actionStatus
+                onClicked: secondary ? control.removeHandler(control.itemData) : control.actionHandler(control.itemIdentifier, control.itemData)
+                contentItem: ActionOperationLabel {
+                    text: parent.text
+                    textFont: parent.font
+                    textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
+                    busy: parent.secondary ? control.removingSeparately : control.itemOperationActive && !control.removingSeparately
+                }
             }
         }
     }
@@ -453,11 +473,22 @@ Maui.ScrollColumn {
                 cache: true
                 visible: index === control.screenshotIndex
 
-                Maui.ProgressIndicator {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
+                Maui.Holder {
+                    id: screenshotHolder
+                    anchors.fill: parent
                     visible: parent.status === Image.Loading
+                    title: qsTr("Loading images…")
+                    body: qsTr("Fetching application screenshots…")
+                    content: Maui.ProgressIndicator {
+                        id: screenshotProgress
+                        width: screenshotHolder.width * 0.7
+
+                        Binding {
+                            target: screenshotProgress.background
+                            property: "radius"
+                            value: Maui.Style.radiusV
+                        }
+                    }
                 }
             }
         }
@@ -701,11 +732,175 @@ Maui.ScrollColumn {
                 Layout.leftMargin: Maui.Style.contentMargins
                 Layout.rightMargin: Maui.Style.contentMargins
                 text: control.itemDescription
-                wrapMode: Text.WrapAnywhere
+                wrapMode: control.itemRuntime === "Waydroid" ? Text.Wrap : Text.WrapAnywhere
                 textFormat: control.descriptionIsMarkdown ? Text.MarkdownText : Text.RichText
                 color: Maui.Theme.textColor
             }
 
+        }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        visible: control.itemRuntime === "Waydroid"
+        spacing: Maui.Style.space.big
+
+        Maui.SectionHeader {
+            Layout.fillWidth: true
+            text1: qsTr("Android permissions and notices")
+            text2: control.itemIdentifier
+        }
+
+        GridLayout {
+            Layout.fillWidth: true
+            columns: Math.max(1, Math.min(2, Math.floor(control.availableWidth / (Maui.Style.units.gridUnit * 24))))
+            columnSpacing: Maui.Style.space.medium
+            rowSpacing: Maui.Style.space.medium
+
+            Repeater {
+                function permissionCard(name, notice) {
+                    const key = name.split(".").pop()
+                    const standard = name.startsWith("android.permission.")
+                    const internal = key === "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+                    switch (notice || standard || internal ? key : "") {
+                    case "RECEIVE_SMS":
+                        return { icon: "email", title: qsTr("Incoming SMS"), detail: qsTr("Receive text messages.") }
+                    case "READ_SMS":
+                        return { icon: "email", title: qsTr("SMS access"), detail: qsTr("Read text messages.") }
+                    case "SEND_SMS":
+                        return { icon: "send-email", title: qsTr("Outgoing SMS"), detail: qsTr("Send text messages.") }
+                    case "CHANGE_WIFI_STATE":
+                        return { icon: "network-wireless", title: qsTr("Wi-Fi settings"), detail: qsTr("Change Wi-Fi connectivity.") }
+                    case "ACCESS_NOTIFICATION_POLICY":
+                        return { icon: "notifications-disabled", title: qsTr("Do Not Disturb"), detail: qsTr("Access Do Not Disturb settings.") }
+                    case "WRITE_SECURE_SETTINGS":
+                        return { icon: "lock", title: qsTr("Protected settings"), detail: qsTr("Change protected Android settings.") }
+                    case "WRITE_SETTINGS":
+                        return { icon: "configure", title: qsTr("System settings"), detail: qsTr("Change Android system settings.") }
+                    case "POST_NOTIFICATIONS":
+                        return { icon: "notifications", title: qsTr("Notifications"), detail: qsTr("Show notifications.") }
+                    case "READ_CALENDAR":
+                        return { icon: "view-calendar", title: qsTr("Calendar access"), detail: qsTr("Read calendar events.") }
+                    case "WRITE_CALENDAR":
+                        return { icon: "view-calendar", title: qsTr("Calendar editing"), detail: qsTr("Add or change events.") }
+                    case "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION":
+                        return { icon: "lock", title: qsTr("Private broadcasts"), detail: qsTr("Receive messages within the app.") }
+                    case "INTERNET":
+                        return { icon: "applications-internet", title: qsTr("Internet access"), detail: qsTr("Connect to the internet.") }
+                    case "ACCESS_NETWORK_STATE":
+                        return { icon: "network-connect", title: qsTr("Network status"), detail: qsTr("Check the network connection.") }
+                    case "ACCESS_WIFI_STATE":
+                        return { icon: "network-wireless", title: qsTr("Wi-Fi status"), detail: qsTr("View Wi-Fi connection details.") }
+                    case "FOREGROUND_SERVICE":
+                        return { icon: "system-run", title: qsTr("Foreground services"), detail: qsTr("Run tasks with a visible notification.") }
+                    case "RECEIVE_BOOT_COMPLETED":
+                        return { icon: "system-run", title: qsTr("Startup"), detail: qsTr("Receive a signal when Android starts.") }
+                    case "WAKE_LOCK":
+                        return { icon: "battery-full", title: qsTr("Keep awake"), detail: qsTr("Prevent the device from sleeping.") }
+                    case "READ_EXTERNAL_STORAGE":
+                        return { icon: "folder", title: qsTr("Shared storage"), detail: qsTr("Read shared files.") }
+                    case "WRITE_EXTERNAL_STORAGE":
+                        return { icon: "document-edit", title: qsTr("File editing"), detail: qsTr("Save or change shared files.") }
+                    case "MANAGE_EXTERNAL_STORAGE":
+                        return { icon: "drive-harddisk", title: qsTr("All files"), detail: qsTr("Manage files in shared storage.") }
+                    case "VIBRATE":
+                        return { icon: "phone", title: qsTr("Vibration"), detail: qsTr("Control device vibration.") }
+                    case "CAMERA":
+                        return { icon: "camera-web", title: qsTr("Camera"), detail: qsTr("Take photos and record video.") }
+                    case "RECORD_AUDIO":
+                        return { icon: "audio-input-microphone", title: qsTr("Microphone"), detail: qsTr("Record audio.") }
+                    case "ACCESS_FINE_LOCATION":
+                        return { icon: "gps", title: qsTr("Precise location"), detail: qsTr("Determine your precise position.") }
+                    case "ACCESS_COARSE_LOCATION":
+                        return { icon: "gps", title: qsTr("Approximate location"), detail: qsTr("Estimate your location.") }
+                    case "ACCESS_BACKGROUND_LOCATION":
+                        return { icon: "gps", title: qsTr("Background location"), detail: qsTr("Access location while the app is closed.") }
+                    case "USE_BIOMETRIC":
+                    case "USE_FINGERPRINT":
+                        return { icon: "lock", title: qsTr("Biometric authentication"), detail: qsTr("Verify your identity using biometrics.") }
+                    case "SCHEDULE_EXACT_ALARM":
+                    case "USE_EXACT_ALARM":
+                        return { icon: "alarm", title: qsTr("Exact alarms"), detail: qsTr("Schedule alarms at precise times.") }
+                    case "QUERY_ALL_PACKAGES":
+                        return { icon: "applications-system", title: qsTr("Installed apps"), detail: qsTr("List installed Android apps.") }
+                    case "SYSTEM_ALERT_WINDOW":
+                        return { icon: "video-display", title: qsTr("Screen overlays"), detail: qsTr("Display content over other apps.") }
+                    case "READ_CONTACTS":
+                        return { icon: "view-contacts", title: qsTr("Contacts"), detail: qsTr("Read your contacts.") }
+                    case "WRITE_CONTACTS":
+                        return { icon: "view-contacts", title: qsTr("Contact editing"), detail: qsTr("Add or change contacts.") }
+                    case "BLUETOOTH":
+                    case "BLUETOOTH_CONNECT":
+                        return { icon: "bluetooth-active", title: qsTr("Bluetooth"), detail: qsTr("Connect to paired devices.") }
+                    case "BLUETOOTH_SCAN":
+                        return { icon: "bluetooth-active", title: qsTr("Bluetooth scanning"), detail: qsTr("Find nearby Bluetooth devices.") }
+                    case "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS":
+                        return { icon: "battery-full", title: qsTr("Battery optimization"), detail: qsTr("Request an exemption from power saving.") }
+                    case "REQUEST_INSTALL_PACKAGES":
+                        return { icon: "applications-system", title: qsTr("App installation"), detail: qsTr("Request installation of other apps.") }
+                    case "REQUEST_DELETE_PACKAGES":
+                        return { icon: "applications-system", title: qsTr("App removal"), detail: qsTr("Request removal of other apps.") }
+                    case "READ_PHONE_STATE":
+                        return { icon: "phone", title: qsTr("Phone status"), detail: qsTr("Read call and mobile network status.") }
+                    case "MODIFY_AUDIO_SETTINGS":
+                        return { icon: "audio-volume-high", title: qsTr("Audio settings"), detail: qsTr("Change system audio settings.") }
+                    case "READ_MEDIA_IMAGES":
+                        return { icon: "folder-images", title: qsTr("Photos"), detail: qsTr("Read shared images.") }
+                    case "READ_MEDIA_AUDIO":
+                        return { icon: "audio-volume-high", title: qsTr("Audio files"), detail: qsTr("Read shared audio files.") }
+                    case "READ_MEDIA_VIDEO":
+                        return { icon: "media-playback-start", title: qsTr("Videos"), detail: qsTr("Read shared videos.") }
+                    case "FOREGROUND_SERVICE_DATA_SYNC":
+                        return { icon: "view-refresh", title: qsTr("Data sync"), detail: qsTr("Sync data with a visible notification.") }
+                    case "FOREGROUND_SERVICE_MEDIA_PLAYBACK":
+                        return { icon: "media-playback-start", title: qsTr("Media playback"), detail: qsTr("Keep playing audio or video.") }
+                    case "Tracking":
+                        return { icon: "dialog-warning", title: qsTr("Tracking"), detail: qsTr("May track your activity.") }
+                    case "Ads":
+                        return { icon: "dialog-warning", title: qsTr("Advertising"), detail: qsTr("May display ads.") }
+                    case "NonFreeNet":
+                        return { icon: "dialog-warning", title: qsTr("Proprietary services"), detail: qsTr("Uses non-free network services.") }
+                    case "NonFreeDep":
+                        return { icon: "dialog-warning", title: qsTr("Proprietary dependencies"), detail: qsTr("Requires non-free software.") }
+                    }
+                    return {
+                        icon: notice ? "dialog-warning" : "lock",
+                        title: notice ? qsTr("Repository notice") : qsTr("Additional permission"),
+                        detail: notice ? qsTr("Flagged by the repository.") : qsTr("Requested by this app."),
+                        identifier: name
+                    }
+                }
+
+                model: {
+                    if (control.itemRuntime !== "Waydroid") return []
+                    const cards = control.listValue("permissions").map(name => permissionCard(name, false))
+                    if (!cards.length)
+                        cards.push({ icon: "lock", title: qsTr("Permissions"), detail: qsTr("No permissions listed by the repository.") })
+                    for (const warning of control.listValue("warnings"))
+                        cards.push(permissionCard(warning, true))
+                    return cards
+                }
+
+                delegate: Maui.FlexSectionItem {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    Layout.preferredWidth: Maui.Style.units.gridUnit * 24
+                    flat: false
+                    iconSource: modelData.icon
+                    iconSizeHint: Maui.Style.iconSizes.small
+                    ToolTip.text: modelData.identifier || ""
+                    ToolTip.visible: hovered && ToolTip.text.length > 0
+                    label1.text: modelData.title
+                    label1.textFormat: Text.PlainText
+                    label1.font.weight: Font.DemiBold
+                    label1.elide: Text.ElideRight
+                    label2.text: modelData.detail
+                    label2.textFormat: Text.PlainText
+                    label2.color: Maui.Theme.disabledTextColor
+                    label2.wrapMode: Text.Wrap
+                }
+            }
         }
     }
 
@@ -850,10 +1045,10 @@ Maui.ScrollColumn {
                 readonly property string itemIdentifier: modelData.identifier ? String(modelData.identifier) : ""
                 readonly property string itemStatus: modelData.status ? String(modelData.status) : ""
                 readonly property string primaryActionText: modelData.actionText ? String(modelData.actionText) : qsTr("Install")
-                readonly property string displayActionText: appHub.operationAction.startsWith(control.operationPrefix)
+                readonly property string displayActionText: control.operationSource.operationAction.startsWith(control.operationPrefix)
                                                             && control.operationPrefix.length > 0
-                                                            && appHub.operationIdentifier === itemIdentifier
-                                                            ? appHub.operationLabel : control.translatedAction(primaryActionText)
+                                                            && control.operationSource.operationIdentifier === itemIdentifier
+                                                            ? control.operationSource.operationLabel : control.translatedAction(primaryActionText)
                 readonly property color previewBackground: itemAccentColor.length > 0
                                                            ? Maui.ColorUtils.tintWithAlpha(Maui.Theme.alternateBackgroundColor,
                                                                                             itemAccentColor,
@@ -990,7 +1185,7 @@ Maui.ScrollColumn {
                                                 text: parent.text
                         textFont: parent.font
                         textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
-                                                busy: appHub.busy && appHub.operationAction.startsWith(control.operationPrefix) && control.operationPrefix.length > 0 && appHub.operationIdentifier === similarDelegate.itemIdentifier
+                                                busy: control.operationSource.busy && control.operationSource.operationAction.startsWith(control.operationPrefix) && control.operationPrefix.length > 0 && control.operationSource.operationIdentifier === similarDelegate.itemIdentifier
                                             }
                                         }
                                     }

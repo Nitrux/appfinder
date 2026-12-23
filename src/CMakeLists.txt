@@ -2,6 +2,12 @@ set(APPFINDER_SOURCES
     main.cpp
     models/appmodel.cpp
     models/appmodel.h
+    helpers/android.cpp
+    helpers/android.h
+    helpers/androidartwork.cpp
+    helpers/androidartwork.h
+    controllers/androidbackend.cpp
+    controllers/androidbackend.h
     controllers/apphubbackend.cpp
     controllers/apphubbackend.h
     controllers/userbundlestore.cpp
@@ -45,6 +51,8 @@ qt_add_qml_module(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
+        LibArchive::LibArchive
+        OpenSSL::Crypto
         PkgConfig::GLIB
         MauiKit4
         KF6::CoreAddons

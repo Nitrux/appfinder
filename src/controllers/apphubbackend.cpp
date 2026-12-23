@@ -4063,6 +4063,12 @@ void AppHubBackend::parseFlathubFeaturedAppstream(const QByteArray &output, int 
     item.screenshotCaption = screenshotCaption;
 }
 
+QString AppHubBackend::featuredIconAccent(const QImage &image)
+{
+    const QColor accent = accentFromArtwork(image);
+    return accent.isValid() ? accent.name(QColor::HexRgb) : QString();
+}
+
 void AppHubBackend::finalizeFlathubFeatured()
 {
     QList<AppModel::Item> readyItems;
