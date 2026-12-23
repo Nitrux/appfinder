@@ -1243,6 +1243,8 @@ bool AppHubBackend::startOperation(const QString &program,
     }
 
     QStringList processArguments = arguments;
+    if (operation == Operation::FlatpakRemove)
+        processArguments.insert(1, QStringLiteral("--delete-data"));
     if (usePseudoTerminal) {
         const QString script = findExecutable(QStringLiteral("script"));
         if (script.isEmpty()) {
