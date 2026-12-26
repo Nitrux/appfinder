@@ -493,6 +493,7 @@ Result Worker::catalog(bool izzy, bool refresh, const QJsonObject &state, const 
     result.lastSync = state["lastSync"].toInteger();
     const auto installed = state["installed"].toObject();
     const auto owners = state["sources"].toObject();
+    const auto pending = state["pendingLaunchers"].toObject();
     const auto system = state["system"].toObject();
     const auto abis = state["abis"].toVariant().toStringList();
     const auto &source = sources[izzy ? 1 : 0];
@@ -512,7 +513,13 @@ Result Worker::catalog(bool izzy, bool refresh, const QJsonObject &state, const 
             const auto selected = release(pkg, state["sdk"].toInt(), abis);
             if (!selected.isEmpty()) {
                 const bool ownsUpdates = owners.value(key).toString(sources[0].name) == source.name;
-                result.rows.append(describe(source, key, pkg, selected, installed, m_categoryNames, ownsUpdates));
+                auto row = describe(source, key, pkg, selected, installed, m_categoryNames, ownsUpdates);
+                if (pending.contains(key)) {
+                    row.insert(u"launcherPending"_s, true);
+                    if (!row.value(u"update"_s).toBool())
+                        row.insert(u"actionText"_s, QString());
+                }
+                result.rows.append(row);
             }
         }
     } catch (const QString &error) {
@@ -535,7 +542,7 @@ int imageDownloadPercent(const QByteArray &output)
     return ok && total > 0 ? qBound(0, qRound(100 * downloaded / total), 100) : -1;
 }
 
-QString Worker::run(QStringList arguments, bool privileged, int timeout, const Progress &downloadProgress)
+QString Worker::run(QStringList arguments, bool privileged, int timeout, const Progress &downloadProgress, const Progress &onSystemInventory)
 {
     require(QFileInfo(waydroid).isExecutable(), u"Install Waydroid and waydroid-openrc first."_s);
     QProcess process;
@@ -558,6 +565,20 @@ QString Worker::run(QStringList arguments, bool privileged, int timeout, const P
     process.start(privileged ? u"/usr/bin/pkexec"_s : waydroid, arguments);
     QElapsedTimer timer;
     timer.start();
+    if (onSystemInventory) {
+        QByteArray inventory;
+        while (!inventory.endsWith("inventory-ready\n")) {
+            if (QThread::currentThread()->isInterruptionRequested() || timer.elapsed() >= timeout
+                || process.state() == QProcess::NotRunning)
+                throw u"Could not read Android system packages"_s;
+            process.waitForReadyRead(250);
+            inventory += process.readAllStandardOutput();
+        }
+        onSystemInventory(QString::fromUtf8(inventory));
+        process.write("verify\n");
+        process.closeWriteChannel();
+        timer.restart();
+    }
     QByteArray diagnosticsBuffer;
     QByteArray line;
     int previous = -1;
@@ -658,6 +679,36 @@ void Worker::ready(const Progress &progress)
     throw u"Android did not start. Check waydroid-openrc and your Wayland session."_s;
 }
 
+static QSet<QString> launcherPackages(const QString &apps)
+{
+    QSet<QString> packages;
+    const auto prefix = u"packageName: "_s;
+    QString package;
+    for (const auto &line : apps.split(u'\n')) {
+        if (line.startsWith(prefix))
+            package = line.mid(prefix.size()).trimmed();
+        else if (!package.isEmpty() && line.trimmed() == u"android.intent.category.LAUNCHER"_s)
+            packages.insert(package);
+    }
+    return packages;
+}
+
+bool Worker::waitForLauncher(const QString &key)
+{
+    QDeadlineTimer deadline(10000);
+    while (!deadline.hasExpired() && !QThread::currentThread()->isInterruptionRequested()) {
+        try {
+            const auto apps = run({u"app"_s, u"list"_s}, false, qMin<qint64>(3000, deadline.remainingTime()));
+            if (launcherPackages(apps).contains(key))
+                return true;
+        } catch (const QString &) {
+            // The platform service may still be registering the launcher.
+        }
+        QThread::msleep(qMin<qint64>(500, deadline.remainingTime()));
+    }
+    return false;
+}
+
 void Worker::manage(const QString &action, const Source &source, const QVariantMap &app,
             const QString &statePath, QJsonObject &state, const Progress &progress)
 {
@@ -677,22 +728,22 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         static const QRegularExpression transient(
             u"Sending reply failed|Failed to access IPlatform|Service Manager never appeared|container is not listening|session is stopped"_s,
             QRegularExpression::CaseInsensitiveOption);
-        auto status = run({u"status"_s});
         for (int attempt = 0; attempt < 3; ++attempt) {
-            if (stopped.match(status).hasMatch())
-                ready(progress);
+            // A running Waydroid session can still be booting Android.
+            ready(progress);
+            if (!owner.isEmpty())
+                require(waitForLauncher(key), u"Waydroid did not publish a launcher for "_s + key);
             try {
                 run(command);
             } catch (const QString &error) {
                 if (attempt == 2 || !transient.match(error).hasMatch())
                     throw;
                 QThread::msleep(500);
-                status = run({u"status"_s});
                 continue;
             }
             // A successful CLI exit can still leave the container suspended.
             QThread::msleep(500);
-            status = run({u"status"_s});
+            const auto status = run({u"status"_s});
             if (!frozen.match(status).hasMatch() && !stopped.match(status).hasMatch())
                 return;
         }
@@ -701,7 +752,9 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     if (action == u"remove"_s)
         require(initialized(), u"Waydroid is not initialized"_s);
     ready(progress);
-    if (system.isEmpty() || action == u"sync"_s) {
+    const bool installing = action == u"install"_s || action == u"update"_s;
+    const bool checkSystem = installing && system.isEmpty();
+    if (!installing && (system.isEmpty() || action == u"sync"_s)) {
         system = versions(run({u"shell"_s, u"--"_s, u"pm"_s, u"list"_s, u"packages"_s,
                                u"-s"_s, u"--show-versioncode"_s}, true));
         if (action != u"sync"_s && system.contains(key)) {
@@ -725,7 +778,7 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
             if (packages.contains(key))
                 throw;
         }
-        for (const auto &field : {u"installed"_s, u"sources"_s}) {
+        for (const auto &field : {u"installed"_s, u"sources"_s, u"pendingLaunchers"_s}) {
             auto entries = state.value(field).toObject();
             entries.remove(key);
             state.insert(field, entries);
@@ -736,7 +789,8 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     const int sdk = run({u"prop"_s, u"get"_s, u"ro.build.version.sdk"_s}).toInt();
     const auto abis = run({u"prop"_s, u"get"_s, u"ro.product.cpu.abilist"_s}).split(u',', Qt::SkipEmptyParts);
     require(sdk > 0 && !abis.isEmpty(), u"Could not identify Waydroid's Android version and CPU"_s);
-    const bool installing = action == u"install"_s || action == u"update"_s;
+    Progress onSystemInventory;
+    bool submitted = false;
     qint64 code = 0;
     if (installing) {
         const auto pkg = repository(source, false).value(key).toObject();
@@ -745,73 +799,96 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         require(!selected.isEmpty() && file["sha256"].toString() == app.value(u"digest"_s).toString(),
                 u"The compatible release changed."_s);
         code = selected["manifest"]["versionCode"].toInteger();
-        QTemporaryDir temp;
-        require(temp.isValid(), temp.errorString());
-        const auto apk = temp.filePath(u"base.apk"_s);
-        progress(u"download"_s);
-        downloadFile(source, file, apk);
-        progress(u"install"_s);
-        run({u"app"_s, u"install"_s, apk}, false, 180000);
+        const auto install = [&, file] {
+            QTemporaryDir temp;
+            require(temp.isValid(), temp.errorString());
+            const auto apk = temp.filePath(u"base.apk"_s);
+            progress(u"download"_s);
+            downloadFile(source, file, apk);
+            progress(u"install"_s);
+            run({u"app"_s, u"install"_s, apk}, false, 180000);
+            submitted = true;
+            progress(u"versions"_s);
+        };
+        if (checkSystem) {
+            onSystemInventory = [&, install](const QString &inventory) {
+                system = versions(inventory);
+                require(!system.contains(key), u"Waydroid system applications cannot be managed."_s);
+                install();
+            };
+        } else {
+            install();
+        }
+    } else {
+        progress(u"versions"_s);
     }
 
-    progress(u"versions"_s);
     QJsonObject installed;
     try {
-        // Waydroid can return before Android publishes the installed version.
-        for (int attempt = 0; ; ++attempt) {
-            // The third-party list may legitimately be empty. Require a completion
-            // marker because Waydroid does not forward the shell command exit code.
-            const auto output = run({u"shell"_s, u"--"_s, u"sh"_s, u"-c"_s,
-                                     u"pm list packages -3 --show-versioncode && echo complete"_s}, true);
-            require(output.endsWith(u"complete"_s), u"Could not read installed Android versions"_s);
-            installed = parsePackages(output);
-            if (!installing || installed.value(key).toInteger(-1) == code || attempt == 2)
-                break;
-            QThread::sleep(attempt + 1);
-            if (QThread::currentThread()->isInterruptionRequested())
-                break;
+        // Poll inside one authorized shell while Android publishes the installed version.
+        QStringList query{u"shell"_s, u"--"_s, u"sh"_s, u"-c"_s};
+        if (installing) {
+            // Keep the same authorization across the inventory and the unprivileged install.
+            const auto preflight = checkSystem ? uR"(pm list packages -s --show-versioncode || exit 1
+echo inventory-ready
+read -r phase && [ "$phase" = verify ] || exit 1
+)"_s : QString();
+            query << preflight + uR"(remaining=30
+while true; do
+    packages=$(pm list packages -3 --show-versioncode) || exit 1
+    printf '%s\n' "$packages" | grep -Fxq "package:$1 versionCode:$2" && break
+    [ "$remaining" -gt 0 ] || break
+    sleep 1
+    remaining=$((remaining - 1))
+done
+printf '%s\n' "$packages" && echo complete)"_s << u"sh"_s << key << QString::number(code);
+        } else {
+            query << u"pm list packages -3 --show-versioncode && echo complete"_s;
         }
+        // Waydroid does not forward the shell exit code, and the list may be empty.
+        const auto output = run(query, true, 90000, {}, onSystemInventory);
+        require(output.endsWith(u"complete"_s), u"Could not read installed Android versions"_s);
+        installed = parsePackages(output);
     } catch (const QString &) {
-        if (action == u"sync"_s)
+        if (!submitted)
             throw;
         throw u"Request sent to Android. Could not verify the result."_s;
     }
     auto owners = state.value("sources").toObject();
+    auto pending = state.value("pendingLaunchers").toObject();
     if (installing) {
+        if (action == u"update"_s && installed.value(key).toInteger(-1) != code)
+            throw u"Android did not confirm the requested version for %1 (expected %2, reported %3)."_s
+                .arg(key).arg(code).arg(installed.contains(key) ? QString::number(installed.value(key).toInteger()) : u"missing"_s);
         require(installed.value(key).toInteger(-1) == code, u"Android did not confirm the requested version."_s);
         owners.insert(key, source.name);
         // Package Manager can see a new APK before Waydroid publishes its launcher.
         // Apps without a launcher are still valid installations.
-        if (action == u"install"_s) {
-            QDeadlineTimer deadline(10000);
-            bool launchable = false;
-            while (!deadline.hasExpired() && !QThread::currentThread()->isInterruptionRequested()) {
-                try {
-                    const auto apps = run({u"app"_s, u"list"_s}, false, qMin<qint64>(3000, deadline.remainingTime()));
-                    bool target = false;
-                    for (const auto &line : apps.split(u'\n')) {
-                        if (line.startsWith(u"packageName: "_s))
-                            target = line.trimmed() == u"packageName: "_s + key;
-                        else if (target && line.trimmed() == u"android.intent.category.LAUNCHER"_s) {
-                            launchable = true;
-                            break;
-                        }
-                    }
-                } catch (const QString &) {
-                    // The platform service may still be registering the launcher.
-                }
-                if (launchable)
-                    break;
-                QThread::msleep(qMin<qint64>(500, deadline.remainingTime()));
-            }
+        if (action == u"install"_s || pending.contains(key)) {
+            if (waitForLauncher(key))
+                pending.remove(key);
+            else
+                pending.insert(key, true);
         }
+    } else if (action == u"sync"_s && !pending.isEmpty()) {
+        try {
+            const auto launchers = launcherPackages(run({u"app"_s, u"list"_s}, false, 3000));
+            for (const auto &name : launchers)
+                pending.remove(name);
+        } catch (const QString &) {
+            // Keep unverified launchers pending until the next refresh.
+        }
+    }
+    for (const auto &name : pending.keys()) {
+        if (!installed.contains(name))
+            pending.remove(name);
     }
     for (const auto &name : owners.keys()) {
         if (!installed.contains(name))
             owners.remove(name);
     }
     state = {{"installed", installed}, {"system", system}, {"sdk", sdk}, {"abis", QJsonArray::fromStringList(abis)},
-             {"lastSync", QDateTime::currentSecsSinceEpoch()}, {"sources", owners}};
+             {"lastSync", QDateTime::currentSecsSinceEpoch()}, {"sources", owners}, {"pendingLaunchers", pending}};
     require(QDir().mkpath(QFileInfo(statePath).absolutePath()), u"Cannot create Android state directory"_s);
     save(statePath, QJsonDocument(state).toJson(QJsonDocument::Compact));
 }

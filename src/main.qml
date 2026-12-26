@@ -1090,6 +1090,18 @@ Maui.ApplicationWindow {
             readonly property string category: root.androidCategory
             readonly property int categoryOrigin: root.androidCategoryOrigin
             property var updates: []
+            property string completedUpdate: ""
+            NumberAnimation {
+                id: androidUpdateRemoval
+                property: "opacity"
+                to: 0
+                duration: Maui.Style.units.longDuration
+                easing.type: Easing.InOutQuad
+                onStopped: {
+                    target = null
+                    androidUpdateRows.model = androidView.updates
+                }
+            }
             property var categoryApps: []
             readonly property int categoryLimit: root.androidCategoryLimit
             readonly property bool browsingCategory: !!category && !query
@@ -1147,7 +1159,20 @@ Maui.ApplicationWindow {
                 if (!query) {
                     const rows = exploring || directory ? [] : androidApps.filter("", category, mode)
                     installedAndroid.model = installedView ? rows : []
-                    updates = installedView ? rows.filter(app => app.update) : []
+                    const nextUpdates = installedView ? rows.filter(app => app.update) : []
+                    const removedIndex = completedUpdate && installedView && !detailVisible
+                        && rows.some(app => app.identifier === completedUpdate && !app.update)
+                        ? updates.findIndex(app => app.identifier === completedUpdate) : -1
+                    completedUpdate = ""
+                    androidUpdateRemoval.stop()
+                    updates = nextUpdates
+                    const removedRow = removedIndex >= 0 ? androidUpdateRows.itemAt(removedIndex) : null
+                    if (removedRow) {
+                        androidUpdateRemoval.target = removedRow
+                        androidUpdateRemoval.start()
+                    } else {
+                        androidUpdateRows.model = updates
+                    }
                     categoryApps = category ? rows : []
                     androidGrid.model = installedView || category ? [] : rows
                     return
@@ -1158,7 +1183,7 @@ Maui.ApplicationWindow {
                         identifier: app.identifier, name: app.name, summary: app.summary,
                         icon: app.icon, iconUrl: app.iconUrl, screenshot: app.screenshots[0] || "",
                         status: app.installed ? "Installed" : "",
-                        actionText: app.update ? qsTr("Update") : app.installed ? "Remove" : "Install"
+                        actionText: app.update ? qsTr("Update") : app.actionText
                     })
                 }
                 androidSearch.flickable.contentY = androidSearch.flickable.originY
@@ -1170,7 +1195,7 @@ Maui.ApplicationWindow {
             }
             function performAction(item) {
                 if (item.installed && item.update)
-                    confirm("update", item)
+                    request("update", item)
                 else if (item.installed)
                     request("remove", item)
                 else if (androidApps.needsSetup())
@@ -1195,6 +1220,8 @@ Maui.ApplicationWindow {
             Connections {
                 target: androidApps
                 function onCatalogChanged() {
+                    androidView.completedUpdate = androidApps.operationAction === "android-update"
+                        && androidView.installedView ? androidApps.operationIdentifier : ""
                     Qt.callLater(androidView.updateList)
                     if (androidView.selected) {
                         const current = androidApps.details(androidView.selected.identifier)
@@ -1206,13 +1233,6 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: Maui.Style.contentMargins
                 spacing: Maui.Style.space.small
-                Maui.SectionHeader {
-                    Layout.fillWidth: true
-                    visible: !androidView.detailVisible && androidView.installedView
-                    text1: qsTr("Manage Android Apps")
-                    text2: qsTr("Browse and manage apps installed in Waydroid.")
-                    label2.wrapMode: Text.Wrap
-                }
                 Maui.ScrollColumn {
                     id: discovery
                     padding: 0
@@ -1491,116 +1511,201 @@ Maui.ApplicationWindow {
                         if (app.identifier) androidView.performAction(app)
                     }
                 }
-                Rectangle {
+                Maui.ScrollColumn {
+                    id: androidInstalledScroll
+                    visible: androidView.installedView && !androidView.detailVisible
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    implicitHeight: installedLayout.implicitHeight + Maui.Style.contentMargins * 2
-                    Layout.maximumHeight: installedAndroid.count ? implicitHeight : Infinity
-                    Layout.topMargin: Maui.Style.space.medium
-                    visible: androidView.installedView && !androidView.detailVisible
-                    color: Maui.Theme.alternateBackgroundColor
-                    radius: Maui.Style.radiusV
-                    border.color: Maui.Theme.backgroundColor
+                    padding: 0
+                    spacing: Maui.Style.space.big
 
-                    ColumnLayout {
-                        id: installedLayout
-                        anchors.fill: parent
-                        anchors.margins: Maui.Style.contentMargins
-                        spacing: Maui.Style.space.small
+                    function forwardListWheel(wheel) {
+                        const usePixelDelta = wheel.pixelDelta.x !== 0 || wheel.pixelDelta.y !== 0
+                        const horizontalDelta = usePixelDelta ? wheel.pixelDelta.x : wheel.angleDelta.x
+                        const verticalDelta = usePixelDelta ? wheel.pixelDelta.y : wheel.angleDelta.y
 
-                        Maui.SectionHeader {
-                            Layout.fillWidth: true
-                            text1: qsTr("Installed Apps (%1)").arg(installedAndroid.count)
-                            text2: qsTr("Android apps available to the current user.")
-                            label2.wrapMode: Text.Wrap
+                        if (Math.abs(verticalDelta) < Math.abs(horizontalDelta)) {
+                            wheel.accepted = false
+                            return
                         }
 
-                        Maui.ListBrowser {
-                            id: installedAndroid
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            padding: 0
-                            clip: true
-                            holder.visible: count === 0
-                            holder.title: androidApps.busy ? qsTr("Loading…") : qsTr("No installed Android apps")
-                            holder.body: androidApps.busy ? qsTranslate("FlathubPage", "Reading installed applications…")
-                                : ""
+                        const pageFlickable = androidInstalledScroll.flickable
+                        const maximumContentY = Math.max(0, pageFlickable.contentHeight - pageFlickable.height)
+                        pageFlickable.contentY = Math.max(0, Math.min(maximumContentY, pageFlickable.contentY - verticalDelta))
+                        wheel.accepted = true
+                    }
 
-                            delegate: Maui.ListBrowserDelegate {
-                                id: installedRow
-                                required property var modelData
-                                width: ListView.view.width
-                                mouseArea.preventStealing: true
-                                mouseArea.z: -1
-                                isCurrentItem: androidView.selected?.identifier === modelData.identifier
-                                onClicked: androidView.openDetails(modelData.identifier)
-                                imageSource: modelData.iconUrl
-                                iconSource: modelData.icon
-                                iconSizeHint: Maui.Style.iconSizes.big
-                                template.leftLabels.spacing: Maui.Style.space.small
-                                label1.text: modelData.name
-                                label1.font.weight: Font.DemiBold
-                                label1.elide: Text.ElideRight
-                                label2.text: modelData.installedVersion && modelData.installedCode === modelData.code
-                                    ? qsTr("%1 • %2").arg(modelData.installedVersion).arg(modelData.size)
-                                    : modelData.installedVersion || qsTranslate("FlathubPage", "Version unavailable")
-                                label2.elide: Text.ElideRight
+                    Maui.SectionHeader {
+                        Layout.fillWidth: true
+                        text1: qsTr("Manage Android Apps")
+                        text2: qsTr("Browse and manage apps installed in Waydroid.")
+                        label2.wrapMode: Text.Wrap
+                    }
 
-                                ToolButton {
-                                    text: qsTranslate("AppDetailsView", "Open")
-                                    icon.name: "media-playback-start"
-                                    display: ToolButton.IconOnly
-                                    enabled: !androidApps.busy
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: text
-                                    onClicked: androidView.request("launch", installedRow.modelData)
-                                }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: androidUpdatesLayout.implicitHeight + Maui.Style.contentMargins * 2
+                        visible: androidUpdateRows.count > 0
+                        color: Maui.Theme.alternateBackgroundColor
+                        radius: Maui.Style.radiusV
+                        border.color: Maui.Theme.backgroundColor
 
-                                Button {
-                                    visible: installedRow.modelData.update
-                                    readonly property bool updating: androidApps.operationAction === "android-update"
-                                        && androidApps.operationIdentifier === installedRow.modelData.identifier
-                                    text: updating ? androidApps.operationLabel : qsTr("Update")
-                                    enabled: !androidApps.busy
-                                    onClicked: androidView.confirm("update", installedRow.modelData)
-                                    contentItem: ActionOperationLabel {
-                                        text: parent.text
-                                        textFont: parent.font
-                                        textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
-                                        busy: parent.updating
-                                    }
-                                }
+                        ColumnLayout {
+                            id: androidUpdatesLayout
+                            anchors.fill: parent
+                            anchors.margins: Maui.Style.contentMargins
+                            spacing: Maui.Style.space.small
 
-                                Button {
-                                    id: androidRemoveButton
-                                    readonly property bool removing: androidApps.operationAction === "android-remove"
-                                        && androidApps.operationIdentifier === installedRow.modelData.identifier
-                                    text: qsTr("Remove")
-                                    icon.name: "edit-delete"
-                                    Maui.Controls.status: Maui.Controls.Negative
-                                    display: Button.IconOnly
-                                    enabled: !androidApps.busy || removing
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: text
-                                    onClicked: if (!androidApps.busy) androidView.request("remove", installedRow.modelData)
-                                    Binding {
-                                        target: androidRemoveButton.contentItem
-                                        property: "opacity"
-                                        value: androidRemoveButton.removing ? 0 : 1
-                                    }
-                                    ActionBusyIndicator {
-                                        anchors.centerIn: parent
-                                        Maui.Theme.textColor: androidRemoveButton.icon.color
-                                        running: androidRemoveButton.removing
+                            Maui.SectionHeader {
+                                Layout.fillWidth: true
+                                text1: qsTranslate("FlathubPage", "Available Updates (%1)").arg(androidUpdateRows.count)
+                                text2: qsTr("New Android app versions available from %1.").arg(root.androidRepository)
+                                label2.wrapMode: Text.Wrap
+                            }
+
+                            Repeater {
+                                id: androidUpdateRows
+
+                                delegate: Maui.ListBrowserDelegate {
+                                    id: androidUpdateRow
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    mouseArea.z: -1
+                                    isCurrentItem: androidView.selected?.identifier === modelData.identifier
+                                    onClicked: androidView.openDetails(modelData.identifier)
+                                    imageSource: modelData.iconUrl
+                                    iconSource: modelData.icon
+                                    iconSizeHint: Maui.Style.iconSizes.big
+                                    template.leftLabels.spacing: Maui.Style.space.small
+                                    label1.text: modelData.name
+                                    label1.font.weight: Font.DemiBold
+                                    label1.elide: Text.ElideRight
+                                    label2.text: modelData.version
+                                        ? qsTranslate("FlathubPage", "Version %1 • %2 download").arg(modelData.version).arg(modelData.size)
+                                        : qsTranslate("FlathubPage", "A new version is available")
+                                    label2.elide: Text.ElideRight
+
+                                    Button {
+                                        readonly property bool updating: androidApps.operationAction === "android-update"
+                                            && androidApps.operationIdentifier === androidUpdateRow.modelData.identifier
+                                        text: updating ? androidApps.operationLabel : qsTr("Update")
+                                        enabled: !androidApps.busy && androidUpdateRemoval.target !== androidUpdateRow
+                                        onClicked: androidView.request("update", androidUpdateRow.modelData)
+                                        contentItem: ActionOperationLabel {
+                                            text: parent.text
+                                            textFont: parent.font
+                                            textColor: parent.enabled ? Maui.Theme.textColor : Maui.Theme.disabledTextColor
+                                            busy: parent.updating
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
-                Item {
-                    visible: androidView.installedView && !androidView.detailVisible && installedAndroid.count > 0
-                    Layout.fillHeight: true
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: installedAndroid.holder.visible
+                            ? Math.max(implicitHeight, androidInstalledScroll.availableHeight - y) : implicitHeight
+                        implicitHeight: installedLayout.implicitHeight + Maui.Style.contentMargins * 2
+                        color: Maui.Theme.alternateBackgroundColor
+                        radius: Maui.Style.radiusV
+                        border.color: Maui.Theme.backgroundColor
+
+                        ColumnLayout {
+                            id: installedLayout
+                            anchors.fill: parent
+                            anchors.margins: Maui.Style.contentMargins
+                            spacing: Maui.Style.space.small
+
+                            Maui.SectionHeader {
+                                Layout.fillWidth: true
+                                text1: qsTr("Installed Apps (%1)").arg(installedAndroid.count)
+                                text2: qsTr("Android apps available to the current user.")
+                                label2.wrapMode: Text.Wrap
+                            }
+
+                            Maui.ListBrowser {
+                                id: installedAndroid
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                verticalScrollBarPolicy: ScrollBar.AlwaysOff
+                                flickable.interactive: false
+                                flickable.reuseItems: false
+                                padding: 0
+                                clip: true
+                                holder.visible: count === 0
+                                holder.title: androidApps.busy ? qsTr("Loading…") : qsTr("No installed Android apps")
+                                holder.body: androidApps.busy ? qsTranslate("FlathubPage", "Reading installed applications…")
+                                    : ""
+
+                                delegate: Maui.ListBrowserDelegate {
+                                    id: installedRow
+                                    required property var modelData
+                                    width: ListView.view.width
+                                    mouseArea.preventStealing: true
+                                    mouseArea.z: -1
+                                    isCurrentItem: androidView.selected?.identifier === modelData.identifier
+                                    onClicked: androidView.openDetails(modelData.identifier)
+                                    imageSource: modelData.iconUrl
+                                    iconSource: modelData.icon
+                                    iconSizeHint: Maui.Style.iconSizes.big
+                                    template.leftLabels.spacing: Maui.Style.space.small
+                                    label1.text: modelData.name
+                                    label1.font.weight: Font.DemiBold
+                                    label1.elide: Text.ElideRight
+                                    label2.text: modelData.installedVersion && modelData.installedCode === modelData.code
+                                        ? qsTr("%1 • %2").arg(modelData.installedVersion).arg(modelData.size)
+                                        : modelData.installedVersion || qsTranslate("FlathubPage", "Version unavailable")
+                                    label2.elide: Text.ElideRight
+
+                                    ToolButton {
+                                        text: qsTranslate("AppDetailsView", "Open")
+                                        icon.name: "media-playback-start"
+                                        display: ToolButton.IconOnly
+                                        enabled: !androidApps.busy
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: text
+                                        visible: !installedRow.modelData.launcherPending
+                                        onClicked: androidView.request("launch", installedRow.modelData)
+                                    }
+
+                                    Button {
+                                        id: androidRemoveButton
+                                        visible: !installedRow.modelData.launcherPending
+                                        readonly property bool removing: androidApps.operationAction === "android-remove"
+                                            && androidApps.operationIdentifier === installedRow.modelData.identifier
+                                        text: qsTr("Remove")
+                                        icon.name: "edit-delete"
+                                        Maui.Controls.status: Maui.Controls.Negative
+                                        display: Button.IconOnly
+                                        enabled: !androidApps.busy || removing
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: text
+                                        onClicked: if (!androidApps.busy) androidView.request("remove", installedRow.modelData)
+                                        Binding {
+                                            target: androidRemoveButton.contentItem
+                                            property: "opacity"
+                                            value: androidRemoveButton.removing ? 0 : 1
+                                        }
+                                        ActionBusyIndicator {
+                                            anchors.centerIn: parent
+                                            Maui.Theme.textColor: androidRemoveButton.icon.color
+                                            running: androidRemoveButton.removing
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.NoButton
+                                    propagateComposedEvents: true
+                                    scrollGestureEnabled: true
+                                    z: 100
+                                    onWheel: (wheel) => androidInstalledScroll.forwardListWheel(wheel)
+                                }
+                            }
+                        }
+                    }
                 }
                 Maui.SectionHeader {
                     Layout.fillWidth: true
@@ -1712,12 +1817,12 @@ Maui.ApplicationWindow {
                     sourceTitle: itemData ? itemData.source : ""
                     developerFallback: sourceTitle
                     enabled: !androidApps.busy
-                    openVisibleResolver: item => !!item && item.installed
+                    openVisibleResolver: item => !!item && item.installed && !item.launcherPending
                     openHandler: (identifier, item) => androidView.request("launch", item)
                     operationSource: androidApps
                     operationPrefix: "android-"
                     busy: androidApps.busy
-                    removeHandler: itemData && itemData.update ? item => androidView.request("remove", item) : null
+                    removeHandler: itemData && itemData.update && !itemData.launcherPending ? item => androidView.request("remove", item) : null
                     actionHandler: (identifier, item) => androidView.performAction(item)
                     onBackRequested: androidView.closeDetails()
                 }

@@ -3363,7 +3363,7 @@ TolkTolk records: [["c2ec0b49f5bf46cb66c556a4cfec1c55606d9e255113917525d9f44bc88
             <source>Text Editors</source>
             <translatorcomment>Machine translated by TolkTolk.
 TolkTolk records: [["f73dfdca3d23352ede798ca6c541d101267d261ced7f4fc4fa9f61ce5d0e138f", "contextual:8bad90bec09ef6d473741c5c1b85065a7ece97a8085d8fa026e91f7be5608c15"]]</translatorcomment>
-            <translation type="unfinished">Text Editors</translation>
+            <translation>Texteditoren</translation>
         </message>
         <message>
             <source>Text Tools</source>
@@ -5053,6 +5053,10 @@ TolkTolk records: [["20c652e6ac3e582e31119fa4bcf5e9cf7152c37898a0afc0bad06035012
         <message>
             <source>Manage Android Apps</source>
             <translation>Android-Apps verwalten</translation>
+        </message>
+        <message>
+            <source>New Android app versions available from %1.</source>
+            <translation>Neue Versionen von Android-Apps sind bei %1 verfügbar.</translation>
         </message>
         <message>
             <source>Browse and manage apps installed in Waydroid.</source>

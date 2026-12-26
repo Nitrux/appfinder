@@ -34,13 +34,14 @@ protected:
     virtual QJsonObject repository(const Source &source, bool refresh);
     virtual void downloadFile(const Source &source, const QJsonObject &info, const QString &path);
     virtual QString run(QStringList arguments, bool privileged = false, int timeout = 90000,
-                        const Progress &downloadProgress = {});
+                        const Progress &downloadProgress = {}, const Progress &onSystemInventory = {});
     virtual void startSession();
 
 private:
     bool m_cacheOnly = false;
     QJsonObject m_categoryNames;
     void ready(const Progress &progress);
+    bool waitForLauncher(const QString &key);
     void manage(const QString &action, const Source &source, const QVariantMap &app,
                 const QString &statePath, QJsonObject &state, const Progress &progress);
     Result catalog(bool izzy, bool refresh, const QJsonObject &state, const Progress &progress);

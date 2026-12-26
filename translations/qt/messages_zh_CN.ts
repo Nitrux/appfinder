@@ -5057,6 +5057,10 @@ TolkTolk records: [["287dd186b8e58b841df109dc4edc90e77db551da75840610d6f0bc3afc9
             <translation>管理 Android 应用</translation>
         </message>
         <message>
+            <source>New Android app versions available from %1.</source>
+            <translation>%1 提供了新版 Android 应用。</translation>
+        </message>
+        <message>
             <source>Browse and manage apps installed in Waydroid.</source>
             <translation>浏览并管理 Waydroid 中已安装的应用。</translation>
         </message>

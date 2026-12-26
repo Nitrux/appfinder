@@ -4763,6 +4763,10 @@ TolkTolk records: [["32358ceb69dfba29c17e17362169d1c97930062f0bd4718f0ead0bade76
             <translation>Gestionar aplicaciones de Android</translation>
         </message>
         <message>
+            <source>New Android app versions available from %1.</source>
+            <translation>Hay nuevas versiones de aplicaciones de Android disponibles en %1.</translation>
+        </message>
+        <message>
             <source>Browse and manage apps installed in Waydroid.</source>
             <translation>Explora y administra las aplicaciones instaladas en Waydroid.</translation>
         </message>
