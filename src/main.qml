@@ -1074,6 +1074,38 @@ Maui.ApplicationWindow {
             readonly property bool izzy: root.currentSection === 6
             property bool catalogReady: false
 
+            function categoryLabel(name) {
+                if (!izzy) return name
+                switch (name) {
+                case "Automation": return qsTranslate("IzzyOnDroidCategory", "Automation")
+                case "Connectivity": return qsTranslate("IzzyOnDroidCategory", "Connectivity")
+                case "Development": return qsTranslate("IzzyOnDroidCategory", "Development")
+                case "Food": return qsTranslate("IzzyOnDroidCategory", "Food")
+                case "Games": return qsTranslate("IzzyOnDroidCategory", "Games")
+                case "Graphics": return qsTranslate("IzzyOnDroidCategory", "Graphics")
+                case "Internet": return qsTranslate("IzzyOnDroidCategory", "Internet")
+                case "Messaging": return qsTranslate("IzzyOnDroidCategory", "Messaging")
+                case "Money": return qsTranslate("IzzyOnDroidCategory", "Money")
+                case "Multimedia": return qsTranslate("IzzyOnDroidCategory", "Multimedia")
+                case "Navigation": return qsTranslate("IzzyOnDroidCategory", "Navigation")
+                case "Office": return qsTranslate("IzzyOnDroidCategory", "Office")
+                case "Phone & SMS": return qsTranslate("IzzyOnDroidCategory", "Phone & SMS")
+                case "Reading": return qsTranslate("IzzyOnDroidCategory", "Reading")
+                case "Religion": return qsTranslate("IzzyOnDroidCategory", "Religion")
+                case "Science & Education": return qsTranslate("IzzyOnDroidCategory", "Science & Education")
+                case "Security": return qsTranslate("IzzyOnDroidCategory", "Security")
+                case "Social Network": return qsTranslate("IzzyOnDroidCategory", "Social Network")
+                case "Sports & Health": return qsTranslate("IzzyOnDroidCategory", "Sports & Health")
+                case "System": return qsTranslate("IzzyOnDroidCategory", "System")
+                case "Theming": return qsTranslate("IzzyOnDroidCategory", "Theming")
+                case "Time": return qsTranslate("IzzyOnDroidCategory", "Time")
+                case "Weather": return qsTranslate("IzzyOnDroidCategory", "Weather")
+                case "Writing": return qsTranslate("IzzyOnDroidCategory", "Writing")
+                case "Xposed": return qsTranslate("IzzyOnDroidCategory", "Xposed")
+                default: return name
+                }
+            }
+
             function closeDetails() { selected = null }
             function openDetails(identifier) {
                 const current = androidApps.details(identifier)
@@ -1259,7 +1291,7 @@ Maui.ApplicationWindow {
 
                     Maui.SectionHeader {
                         Layout.fillWidth: true
-                        text1: androidView.category || qsTr("Explore %1").arg(root.androidRepository)
+                        text1: androidView.categoryLabel(androidView.category) || qsTr("Explore %1").arg(root.androidRepository)
                         text2: androidView.browsingCategory
                             ? qsTr("Showing %1 applications from %2.").arg(androidView.shownApps.length).arg(root.androidRepository)
                             : qsTr("Find and install Android apps and games with Waydroid.")
@@ -1358,7 +1390,7 @@ Maui.ApplicationWindow {
                                         AppFinderChip {
                                             Layout.alignment: Qt.AlignHCenter
                                             visible: !!text
-                                            text: androidView.category || (highlights.app ? highlights.app.categories[0] || "" : "")
+                                            text: androidView.categoryLabel(androidView.category || (highlights.app ? highlights.app.categories[0] || "" : ""))
                                         }
                                     }
                                     Repeater {
@@ -1419,7 +1451,7 @@ Maui.ApplicationWindow {
                             delegate: Maui.TabButton {
                                 required property string modelData
                                 width: categoryTabs.uniformTabWidth
-                                text: modelData
+                                text: androidView.categoryLabel(modelData)
                                 closeButtonVisible: false
                             }
                             onObjectAdded: (index, object) => categoryTabs.insertItem(index, object)
@@ -1443,7 +1475,7 @@ Maui.ApplicationWindow {
                                 visible: !section.modelData.tabbed && !section.modelData.categoryPage
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.preferredWidth: preview.width
-                                text1: section.collection.title
+                                text1: androidView.categoryLabel(section.collection.title)
                             }
                             Maui.GridBrowser {
                                 id: preview
@@ -1478,7 +1510,7 @@ Maui.ApplicationWindow {
                                 Layout.alignment: Qt.AlignHCenter
                                 visible: section.collection.hasMore
                                 text: section.modelData.categoryPage ? qsTranslate("FlathubPage", "More Applications")
-                                    : qsTr("More %1").arg(section.collection.title)
+                                    : qsTr("More %1").arg(androidView.categoryLabel(section.collection.title))
                                 onClicked: {
                                     if (section.modelData.categoryPage)
                                         root.androidCategoryLimit += 12
@@ -1744,7 +1776,7 @@ Maui.ApplicationWindow {
                             anchors.margins: Maui.Style.space.small
                             iconSource: "application-vnd.android.package-archive"
                             iconSizeHint: Maui.Style.iconSizes.huge
-                            label1.text: modelData
+                            label1.text: androidView.categoryLabel(modelData)
                             label1.font: Maui.Style.h2Font
                             label1.color: Maui.ColorUtils.brightnessForColor(cardColor) === Maui.ColorUtils.Light ? "#20202a" : "#ffffff"
                             label1.wrapMode: Text.Wrap

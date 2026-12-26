@@ -5307,4 +5307,107 @@ TolkTolk records: [["6684678516785d046c67eac09ba37409f4f98b461d51070e498223bc70f
             <translation>Para usar Waydroid, instala Nitrux en un equipo físico.</translation>
         </message>
     </context>
+    <context>
+        <name>IzzyOnDroidCategory</name>
+        <message>
+            <source>Automation</source>
+            <translation>Automatización</translation>
+        </message>
+        <message>
+            <source>Connectivity</source>
+            <translation>Conectividad</translation>
+        </message>
+        <message>
+            <source>Development</source>
+            <translation>Desarrollo</translation>
+        </message>
+        <message>
+            <source>Food</source>
+            <translation>Alimentación</translation>
+        </message>
+        <message>
+            <source>Games</source>
+            <translation>Juegos</translation>
+        </message>
+        <message>
+            <source>Graphics</source>
+            <translation>Gráficos</translation>
+        </message>
+        <message>
+            <source>Internet</source>
+            <translation>Internet</translation>
+        </message>
+        <message>
+            <source>Messaging</source>
+            <translation>Mensajería</translation>
+        </message>
+        <message>
+            <source>Money</source>
+            <translation>Finanzas</translation>
+        </message>
+        <message>
+            <source>Multimedia</source>
+            <translation>Multimedia</translation>
+        </message>
+        <message>
+            <source>Navigation</source>
+            <translation>Navegación</translation>
+        </message>
+        <message>
+            <source>Office</source>
+            <translation>Oficina</translation>
+        </message>
+        <message>
+            <source>Phone &amp; SMS</source>
+            <translation>Teléfono y SMS</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Lectura</translation>
+        </message>
+        <message>
+            <source>Religion</source>
+            <translation>Religión</translation>
+        </message>
+        <message>
+            <source>Science &amp; Education</source>
+            <translation>Ciencia y educación</translation>
+        </message>
+        <message>
+            <source>Security</source>
+            <translation>Seguridad</translation>
+        </message>
+        <message>
+            <source>Social Network</source>
+            <translation>Redes sociales</translation>
+        </message>
+        <message>
+            <source>Sports &amp; Health</source>
+            <translation>Deporte y salud</translation>
+        </message>
+        <message>
+            <source>System</source>
+            <translation>Sistema</translation>
+        </message>
+        <message>
+            <source>Theming</source>
+            <translation>Personalización</translation>
+        </message>
+        <message>
+            <source>Time</source>
+            <translation>Tiempo</translation>
+        </message>
+        <message>
+            <source>Weather</source>
+            <translation>Clima</translation>
+        </message>
+        <message>
+            <source>Writing</source>
+            <translation>Escritura</translation>
+        </message>
+        <message>
+            <source>Xposed</source>
+            <translation>Xposed</translation>
+        </message>
+    </context>
 </TS>
