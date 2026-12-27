@@ -2145,8 +2145,6 @@ Maui.Page {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: implicitHeight
                 color: Maui.Theme.alternateBackgroundColor
                 radius: Maui.Style.radiusV
                 border.color: Maui.Theme.backgroundColor
@@ -2175,8 +2173,7 @@ Maui.Page {
                         }
 
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredHeight: holder.visible ? holder.implicitHeight : -1
+                        Layout.preferredHeight: count === 0 ? holder.implicitHeight : contentHeight
                         verticalScrollBarPolicy: ScrollBar.AlwaysOff
                         padding: 0
                         clip: true

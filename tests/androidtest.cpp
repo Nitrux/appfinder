@@ -73,6 +73,8 @@ public:
         calls << u"download"_s;
     }
 
+    QString variant = u"VANILLA"_s;
+    QString imageType() const override { return variant; }
     bool initialized() override { return configured; }
     void startSession() override { running = true; calls << u"session start"_s; }
 
@@ -81,7 +83,7 @@ public:
     {
         const auto command = args.join(u' ');
         calls << command;
-        if (privileged && command == u"init -s VANILLA"_s) {
+        if (privileged && command == u"init -s "_s + variant) {
             if (!authorized)
                 throw u"Authorization cancelled"_s;
             progress(u"init:25"_s);
@@ -324,6 +326,14 @@ private slots:
         worker.calls.clear();
         QVERIFY(worker.request("refresh").error.isEmpty());
         QVERIFY(worker.calls.contains("init -s VANILLA"));
+    }
+
+    void selectedImageSetup()
+    {
+        FakeWorker worker;
+        worker.variant = u"GAPPS"_s;
+        QVERIFY(worker.request("install").error.isEmpty());
+        QVERIFY(worker.calls.contains("init -s GAPPS"));
     }
 
     void cancelledLaunchSetup()

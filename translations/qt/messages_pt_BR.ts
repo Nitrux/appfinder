@@ -5501,6 +5501,10 @@ TolkTolk records: [["97a0fa0947ad8f6a4eb914e30802aaf96fac1b5aa8571f0d7d37fea7c32
             <translation>Carregando o catálogo do %1…</translation>
         </message>
         <message>
+            <source>Reading application details…</source>
+            <translation>Lendo os detalhes dos aplicativos…</translation>
+        </message>
+        <message>
             <source>Verifying %1 catalog…</source>
             <translation>Verificando o catálogo de %1…</translation>
         </message>

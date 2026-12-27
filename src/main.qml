@@ -1254,10 +1254,33 @@ Maui.ApplicationWindow {
                 function onCatalogChanged() {
                     androidView.completedUpdate = androidApps.operationAction === "android-update"
                         && androidView.installedView ? androidApps.operationIdentifier : ""
-                    Qt.callLater(androidView.updateList)
+                    if (androidView.installedView)
+                        androidView.updateList()
+                    else
+                        Qt.callLater(androidView.updateList)
                     if (androidView.selected) {
                         const current = androidApps.details(androidView.selected.identifier)
                         androidView.selected = current.identifier ? current : null
+                    }
+                }
+            }
+            Maui.Holder {
+                id: androidRefresh
+                parent: androidInstalledScroll.visible ? installedRefreshSlot
+                      : discovery.visible ? discoveryRefreshSlot : catalogRefreshSlot
+                anchors.fill: parent
+                readonly property bool refreshing: androidApps.catalogBusy && !confirmation.settingUp
+                         && !(androidGrid.loadingCatalog && (androidGrid.visible || androidSearch.visible))
+                title: qsTr("Loading the %1 catalog…").arg(root.androidRepository)
+                body: qsTr("Reading application details…")
+                content: Maui.ProgressIndicator {
+                    id: androidRefreshProgress
+                    visible: androidRefresh.visible
+                    width: androidRefresh.width * 0.7
+                    Binding {
+                        target: androidRefreshProgress.background
+                        property: "radius"
+                        value: Maui.Style.radiusV
                     }
                 }
             }
@@ -1265,28 +1288,6 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: Maui.Style.contentMargins
                 spacing: Maui.Style.space.small
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: Maui.Style.space.small
-                    visible: androidApps.catalogBusy && !confirmation.settingUp
-                             && !(androidGrid.loadingCatalog && (androidGrid.visible || androidSearch.visible))
-
-                    Label {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.Wrap
-                        text: qsTr("Loading the %1 catalog…").arg(root.androidRepository)
-                    }
-                    Maui.ProgressIndicator {
-                        id: androidRefreshProgress
-                        Layout.fillWidth: true
-                        Binding {
-                            target: androidRefreshProgress.background
-                            property: "radius"
-                            value: Maui.Style.radiusV
-                        }
-                    }
-                }
                 Maui.ScrollColumn {
                     id: discovery
                     padding: 0
@@ -1318,6 +1319,13 @@ Maui.ApplicationWindow {
                             ? qsTr("Showing %1 applications from %2.").arg(androidView.shownApps.length).arg(root.androidRepository)
                             : qsTr("Find and install Android apps and games with Waydroid.")
                         label2.wrapMode: Text.Wrap
+                    }
+
+                    Item {
+                        id: discoveryRefreshSlot
+                        visible: androidRefresh.parent === discoveryRefreshSlot && androidRefresh.refreshing
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.max(androidRefresh.implicitHeight, discovery.availableHeight - y)
                     }
 
                     Rectangle {
@@ -1596,6 +1604,13 @@ Maui.ApplicationWindow {
                         label2.wrapMode: Text.Wrap
                     }
 
+                    Item {
+                        id: installedRefreshSlot
+                        visible: androidRefresh.parent === installedRefreshSlot && androidRefresh.refreshing
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.max(androidRefresh.implicitHeight, androidInstalledScroll.availableHeight - y)
+                    }
+
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: androidUpdatesLayout.implicitHeight + Maui.Style.contentMargins * 2
@@ -1658,8 +1673,7 @@ Maui.ApplicationWindow {
                     }
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: installedAndroid.holder.visible
-                            ? Math.max(implicitHeight, androidInstalledScroll.availableHeight - y) : implicitHeight
+                        visible: installedAndroid.count > 0 || !androidRefresh.refreshing
                         implicitHeight: installedLayout.implicitHeight + Maui.Style.contentMargins * 2
                         color: Maui.Theme.alternateBackgroundColor
                         radius: Maui.Style.radiusV
@@ -1681,7 +1695,7 @@ Maui.ApplicationWindow {
                             Maui.ListBrowser {
                                 id: installedAndroid
                                 Layout.fillWidth: true
-                                Layout.fillHeight: true
+                                Layout.preferredHeight: count === 0 ? holder.implicitHeight : contentHeight
                                 verticalScrollBarPolicy: ScrollBar.AlwaysOff
                                 flickable.interactive: false
                                 flickable.reuseItems: false
@@ -1769,6 +1783,13 @@ Maui.ApplicationWindow {
                     text2: androidView.directory ? qsTranslate("FlathubPage", "Explore applications by purpose.") : ""
                     label2.wrapMode: Text.Wrap
                 }
+                Item {
+                    id: catalogRefreshSlot
+                    visible: androidRefresh.parent === catalogRefreshSlot && androidRefresh.refreshing
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.max(androidRefresh.implicitHeight, parent.height - y)
+                }
+
                 Maui.GridBrowser {
                     id: androidCategories
                     clip: true
@@ -1825,8 +1846,8 @@ Maui.ApplicationWindow {
                     readonly property bool catalogBusy: androidApps.busy && ["browse", "F-Droid", "IzzyOnDroid"].includes(androidApps.stage)
                     readonly property bool loadingCatalog: androidApps.sections.length === 0 && count === 0 && catalogBusy
                     holder.visible: loadingCatalog || (!androidApps.busy && count === 0)
-                    holder.title: loadingCatalog ? qsTr("Loading…") : qsTr("No matching applications")
-                    holder.body: loadingCatalog ? qsTr("Loading the %1 catalog…").arg(root.androidRepository) : ""
+                    holder.title: loadingCatalog ? androidRefresh.title : qsTr("No matching applications")
+                    holder.body: loadingCatalog ? androidRefresh.body : ""
                     holder.content: Maui.ProgressIndicator {
                         id: androidProgress
                         visible: androidGrid.loadingCatalog

@@ -26,6 +26,7 @@ class Worker
 {
 public:
     virtual ~Worker() = default;
+    virtual QString imageType() const;
     virtual bool initialized();
     static bool cacheFresh(bool izzy);
     Result cachedCatalog(bool izzy);

@@ -560,8 +560,14 @@ QString Worker::run(QStringList arguments, bool privileged, int timeout, const P
             }
         }
     }
-    if (privileged)
-        arguments.prepend(waydroid);
+    if (privileged) {
+        const auto helper = u"/usr/libexec/maui-settings-waydroid"_s;
+        if (arguments.value(0) == u"init"_s && QFileInfo::exists(u"/var/lib/waydroid/waydroid.cfg"_s)
+            && QFileInfo(helper).isExecutable())
+            arguments = QStringList{helper, u"install"_s, arguments.last()};
+        else
+            arguments.prepend(waydroid);
+    }
     process.start(privileged ? u"/usr/bin/pkexec"_s : waydroid, arguments);
     QElapsedTimer timer;
     timer.start();
@@ -631,6 +637,17 @@ QString Worker::run(QStringList arguments, bool privileged, int timeout, const P
     return output;
 }
 
+QString Worker::imageType() const
+{
+    const QSettings config(u"/var/lib/waydroid/waydroid.cfg"_s, QSettings::IniFormat);
+    const auto ota = config.value(u"waydroid/system_ota"_s).toString();
+    const QSettings channels(u"/usr/share/waydroid-extra/channels.cfg"_s, QSettings::IniFormat);
+    const QSettings preference(u"/etc/maui-settings/waydroid.conf"_s, QSettings::IniFormat);
+    const auto fallback = preference.value(u"waydroid/image"_s, channels.value(u"channels/system_type"_s));
+    const auto type = ota.isEmpty() ? fallback.toString() : QFileInfo(ota).baseName();
+    return type == u"GAPPS"_s || type == u"FOSS"_s ? type : u"VANILLA"_s;
+}
+
 bool Worker::initialized()
 {
     const auto config = u"/var/lib/waydroid/waydroid.cfg"_s;
@@ -657,7 +674,7 @@ void Worker::ready(const Progress &progress)
     const bool setup = !initialized();
     if (setup) {
         progress(u"init"_s);
-        run({u"init"_s, u"-s"_s, u"VANILLA"_s}, true, 3600000, progress);
+        run({u"init"_s, u"-s"_s, imageType()}, true, 3600000, progress);
         require(initialized(), u"Waydroid image initialization failed"_s);
     }
     progress(setup ? u"setup-start"_s : u"start"_s);

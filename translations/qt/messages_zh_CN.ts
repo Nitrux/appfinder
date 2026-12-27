@@ -5501,6 +5501,10 @@ TolkTolk records: [["52d25a9e30ba94f1fd31be6b2c885f95566ace7516e4351333d96a9fa3d
             <translation>正在加载 %1 目录…</translation>
         </message>
         <message>
+            <source>Reading application details…</source>
+            <translation>正在读取应用详情…</translation>
+        </message>
+        <message>
             <source>Verifying %1 catalog…</source>
             <translation>正在验证 %1 目录…</translation>
         </message>

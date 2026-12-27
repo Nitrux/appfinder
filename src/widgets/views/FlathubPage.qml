@@ -1416,10 +1416,8 @@ Maui.Page {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
                 visible: !control.otherSourcesOnly
                 Layout.topMargin: (appHub.flathubUpdatesModel.count > 0 || appHub.flathubRuntimeUpdatesModel.count > 0) ? Math.max(0, 16 - installedScroll.spacing) : 0
-                Layout.preferredHeight: installedBrowser.holder.visible ? Math.max(implicitHeight, installedScroll.availableHeight - y) : implicitHeight
                 color: Maui.Theme.alternateBackgroundColor
                 radius: Maui.Style.radiusV
                 border.color: Maui.Theme.backgroundColor
@@ -1448,7 +1446,7 @@ Maui.Page {
                         }
 
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
+                        Layout.preferredHeight: count === 0 ? holder.implicitHeight : contentHeight
                         verticalScrollBarPolicy: ScrollBar.AlwaysOff
                         padding: 0
                         clip: true

@@ -5499,6 +5499,10 @@ TolkTolk records: [["32b332a3e90d33f2251bc0bf673e4427bd4a2457f735097314a004e687b
             <translation>%1-Katalog wird geladen…</translation>
         </message>
         <message>
+            <source>Reading application details…</source>
+            <translation>Anwendungsdetails werden gelesen…</translation>
+        </message>
+        <message>
             <source>Verifying %1 catalog…</source>
             <translation>Katalog von %1 wird überprüft…</translation>
         </message>

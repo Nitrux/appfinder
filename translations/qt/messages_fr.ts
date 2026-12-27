@@ -5497,6 +5497,10 @@ TolkTolk records: [["672153eb6bf1ff1795b1dfdf26d2f4a5827326bd1258bda968ddee4e0d0
             <translation>Chargement du catalogue %1…</translation>
         </message>
         <message>
+            <source>Reading application details…</source>
+            <translation>Lecture des détails des applications…</translation>
+        </message>
+        <message>
             <source>Verifying %1 catalog…</source>
             <translation>Vérification du catalogue %1…</translation>
         </message>
