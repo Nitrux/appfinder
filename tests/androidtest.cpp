@@ -30,6 +30,20 @@ public:
     int bootChecksBeforeReady = 0;
     int launchFailures = 0;
     int ignoredLaunches = 0;
+    int missingWindows = 0;
+    int delayedWindowChecks = 0;
+
+    std::optional<bool> hasWindow(const QString &) override
+    {
+        if (calls.count("app launch net.example") <= missingWindows)
+            return false;
+        if (delayedWindowChecks > 0) {
+            --delayedWindowChecks;
+            return false;
+        }
+        return true;
+    }
+
     int launcherChecksBeforeReady = 0;
     bool authorized = true;
     bool trusted = true;
@@ -390,6 +404,26 @@ private slots:
         QCOMPARE(worker.calls.count("app list"), 4);
         QCOMPARE(worker.calls.count("app launch net.example"), 1);
         QVERIFY(worker.calls.lastIndexOf("app list") < worker.calls.indexOf("app launch net.example"));
+    }
+
+    void missingWindowAfterInstall()
+    {
+        FakeWorker worker;
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.missingWindows = 1;
+        QVERIFY(worker.request("launch").error.isEmpty());
+        QCOMPARE(worker.calls.count("app launch net.example"), 2);
+        QVERIFY(!worker.frozen);
+    }
+
+    void slowWindowAfterInstall()
+    {
+        FakeWorker worker;
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.delayedWindowChecks = 2;
+        QVERIFY(worker.request("launch").error.isEmpty());
+        QCOMPARE(worker.delayedWindowChecks, 0);
+        QCOMPARE(worker.calls.count("app launch net.example"), 1);
     }
 
     void openAfterInstall()

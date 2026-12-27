@@ -4,6 +4,7 @@
 #include <QJsonObject>
 #include <QVariantMap>
 #include <functional>
+#include <optional>
 
 namespace Android
 {
@@ -36,6 +37,7 @@ protected:
     virtual QString run(QStringList arguments, bool privileged = false, int timeout = 90000,
                         const Progress &downloadProgress = {}, const Progress &onSystemInventory = {});
     virtual void startSession();
+    virtual std::optional<bool> hasWindow(const QString &key);
 
 private:
     bool m_cacheOnly = false;

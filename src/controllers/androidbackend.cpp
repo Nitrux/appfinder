@@ -62,6 +62,7 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
     if (reuse && m_error.isEmpty() && Android::Worker::cacheFresh(izzy))
         return;
     m_error.clear();
+    m_catalogRequest = browse || action == u"refresh"_s;
     m_stage = action;
     if (action == u"install"_s || action == u"update"_s || action == u"remove"_s) {
         m_operationAction = u"android-"_s + action;

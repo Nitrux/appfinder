@@ -1265,6 +1265,28 @@ Maui.ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: Maui.Style.contentMargins
                 spacing: Maui.Style.space.small
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Maui.Style.space.small
+                    visible: androidApps.catalogBusy && !confirmation.settingUp
+                             && !(androidGrid.loadingCatalog && (androidGrid.visible || androidSearch.visible))
+
+                    Label {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        text: qsTr("Loading the %1 catalog…").arg(root.androidRepository)
+                    }
+                    Maui.ProgressIndicator {
+                        id: androidRefreshProgress
+                        Layout.fillWidth: true
+                        Binding {
+                            target: androidRefreshProgress.background
+                            property: "radius"
+                            value: Maui.Style.radiusV
+                        }
+                    }
+                }
                 Maui.ScrollColumn {
                     id: discovery
                     padding: 0

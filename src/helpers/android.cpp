@@ -709,6 +709,40 @@ bool Worker::waitForLauncher(const QString &key)
     return false;
 }
 
+std::optional<bool> Worker::hasWindow(const QString &key)
+{
+    if (qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"))
+        return std::nullopt;
+
+    QProcess clients;
+    clients.start(u"/usr/bin/hyprctl"_s, {u"-j"_s, u"clients"_s});
+    if (!clients.waitForFinished(1000) || clients.exitStatus() != QProcess::NormalExit || clients.exitCode())
+        return std::nullopt;
+
+    const auto windows = QJsonDocument::fromJson(clients.readAllStandardOutput());
+    if (!windows.isArray())
+        return std::nullopt;
+
+    const auto desktopId = u"waydroid."_s + key;
+    bool sharedWindow = false;
+    for (const auto &value : windows.array()) {
+        const auto window = value.toObject();
+        if (!window["mapped"].toBool())
+            continue;
+        for (const auto &field : {"class", "initialClass"}) {
+            const auto id = window[field].toString();
+            if (id == desktopId || id == key)
+                return true;
+            if (id.compare(u"waydroid"_s, Qt::CaseInsensitive) == 0)
+                sharedWindow = true;
+        }
+    }
+    // A shared Android window cannot tell us which activity is visible.
+    if (sharedWindow)
+        return std::nullopt;
+    return false;
+}
+
 void Worker::manage(const QString &action, const Source &source, const QVariantMap &app,
             const QString &statePath, QJsonObject &state, const Progress &progress)
 {
@@ -728,11 +762,15 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         static const QRegularExpression transient(
             u"Sending reply failed|Failed to access IPlatform|Service Manager never appeared|container is not listening|session is stopped"_s,
             QRegularExpression::CaseInsensitiveOption);
+        bool retriedMissingWindow = false;
         for (int attempt = 0; attempt < 3; ++attempt) {
             // A running Waydroid session can still be booting Android.
             ready(progress);
             if (!owner.isEmpty())
                 require(waitForLauncher(key), u"Waydroid did not publish a launcher for "_s + key);
+            // The first window may have appeared during the retry's readiness checks.
+            if (retriedMissingWindow && hasWindow(key).value_or(true))
+                return;
             try {
                 run(command);
             } catch (const QString &error) {
@@ -744,8 +782,22 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
             // A successful CLI exit can still leave the container suspended.
             QThread::msleep(500);
             const auto status = run({u"status"_s});
-            if (!frozen.match(status).hasMatch() && !stopped.match(status).hasMatch())
-                return;
+            if (frozen.match(status).hasMatch() || stopped.match(status).hasMatch())
+                continue;
+
+            // A running container does not confirm that Android opened the activity.
+            QDeadlineTimer deadline(4000);
+            while (!QThread::currentThread()->isInterruptionRequested()) {
+                const auto mapped = hasWindow(key);
+                if (!mapped.has_value() || *mapped)
+                    return;
+                if (deadline.hasExpired())
+                    break;
+                QThread::msleep(qMin<qint64>(250, deadline.remainingTime()));
+            }
+            if (retriedMissingWindow || attempt == 2 || QThread::currentThread()->isInterruptionRequested())
+                throw u"No Waydroid window appeared for "_s + key;
+            retriedMissingWindow = true;
         }
         throw u"Waydroid stayed suspended after launching "_s + key;
     }

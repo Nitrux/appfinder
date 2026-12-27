@@ -8,6 +8,7 @@ class AndroidBackend final : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
+    Q_PROPERTY(bool catalogBusy READ catalogBusy NOTIFY changed)
     Q_PROPERTY(QString operationAction READ operationAction NOTIFY changed)
     Q_PROPERTY(QString operationIdentifier READ operationIdentifier NOTIFY changed)
     Q_PROPERTY(QString operationLabel READ operationLabel NOTIFY changed)
@@ -22,6 +23,7 @@ public:
     explicit AndroidBackend(QObject *parent = nullptr);
     ~AndroidBackend() override;
     bool busy() const { return m_worker != nullptr; }
+    bool catalogBusy() const { return busy() && m_catalogRequest; }
     QString operationAction() const { return m_operationAction; }
     QString operationIdentifier() const { return m_operationIdentifier; }
     QString operationLabel() const;
@@ -45,6 +47,7 @@ signals:
 private:
     bool m_izzy = false;
     bool m_pendingBrowse = false;
+    bool m_catalogRequest = false;
     QString m_operationAction;
     QString m_operationIdentifier;
     QString m_stage;
