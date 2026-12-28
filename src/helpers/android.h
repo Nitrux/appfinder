@@ -13,7 +13,7 @@ struct Result {
     QString error;
     qint64 lastSync = 0;
     bool catalog = false;
-    QStringList launchers;
+    QStringList launchers{};
 };
 
 using Progress = std::function<void(const QString &)>;
