@@ -13,6 +13,7 @@ struct Result {
     QString error;
     qint64 lastSync = 0;
     bool catalog = false;
+    QStringList launchers;
 };
 
 using Progress = std::function<void(const QString &)>;
@@ -28,6 +29,8 @@ public:
     virtual ~Worker() = default;
     virtual QString imageType() const;
     virtual bool initialized();
+    static bool hasData();
+    static QStringList exportedLaunchers();
     static bool cacheFresh(bool izzy);
     Result cachedCatalog(bool izzy);
     Result execute(const QString &action, bool izzy, const QVariantMap &app, const Progress &progress);

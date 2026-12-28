@@ -32,6 +32,10 @@ Maui.ApplicationWindow {
     onActiveChanged: {
         if (active && currentSection === 2)
             appHub.refreshDistroboxes()
+        if (active && androidSection && !liveSession && androidApps.inventoryReset())
+            androidApps.request("browse", currentSection === 6, {})
+        else if (active && androidSection && !liveSession && androidMode === 1 && !androidApps.busy)
+            androidApps.request("installed", currentSection === 6, {})
     }
 
     title: currentTitle
@@ -1179,6 +1183,7 @@ Maui.ApplicationWindow {
                 if (name) root.androidCategoryOrigin = mode
                 root.searchText = ""
                 root.androidMode = nextMode
+                if (nextMode === 1) request("installed")
                 root.androidCategory = name
                 root.androidCategoryLimit = 12
                 discovery.flickable.contentY = discovery.flickable.originY
@@ -1237,13 +1242,13 @@ Maui.ApplicationWindow {
             }
             Component.onCompleted: {
                 catalogReady = true
-                request("browse")
+                request(mode === 1 ? "installed" : "browse")
                 updateList()
             }
             onIzzyChanged: if (catalogReady && root.androidSection) {
                 closeDetails()
                 confirmation.close()
-                request("browse")
+                request(mode === 1 ? "installed" : "browse")
                 updateList()
                 highlights.slide = 0
                 discovery.flickable.contentY = discovery.flickable.originY

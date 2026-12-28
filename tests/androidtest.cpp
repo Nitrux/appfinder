@@ -3,6 +3,7 @@
 
 #include <QJsonArray>
 #include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
 #include <QUrl>
 #include <QTemporaryDir>
@@ -51,6 +52,7 @@ public:
     int requested = 2;
     int versionChecks = 0;
     bool systemApp = false;
+    QString versionInfo;
     QString uninstallReply = u"Success"_s;
 
     Android::Result request(const QString &action, bool izzy = false, const QString &source = u"F-Droid"_s,
@@ -103,7 +105,7 @@ public:
             return u"x86_64,x86"_s;
         else if (privileged && command == u"shell -- pm list packages -s --show-versioncode"_s)
             return u"package:android versionCode:33\n"_s + (systemApp ? u"package:net.example versionCode:1"_s : QString());
-        else if (privileged && (command == u"shell -- sh -c pm list packages -3 --show-versioncode && echo complete"_s
+        else if (privileged && (command.startsWith(u"shell -- sh -c pm list packages -3 --show-versioncode"_s)
                                || (args.value(3).contains(u"remaining=30"_s) && args.value(5) == u"net.example"_s
                                    && args.value(6) == QString::number(releases.contains("new") ? 3 : 2)))) {
             ++versionChecks;
@@ -111,7 +113,8 @@ public:
                 throw u"Authorization cancelled"_s;
             if (onSystemInventory)
                 onSystemInventory(u"package:android versionCode:33\n"_s + (systemApp ? u"package:net.example versionCode:1"_s : QString()));
-            return (installed && !systemApp ? u"package:net.example versionCode:%1\n"_s.arg(installed) : QString()) + u"complete"_s;
+            return (installed && !systemApp ? u"package:net.example versionCode:%1\n"_s.arg(installed) : QString())
+                + versionInfo + u"complete"_s;
         } else if (privileged && command == u"shell -- pm list packages --show-versioncode"_s) {
             if (!authorized)
                 throw u"Authorization cancelled"_s;
@@ -162,6 +165,7 @@ private slots:
 
     void init()
     {
+        QVERIFY(QDir().mkpath(data.filePath(u"waydroid/data"_s)));
         QFile::remove(data.filePath(u"appfinder/android.json"_s));
     }
 
@@ -303,6 +307,21 @@ private slots:
         FakeWorker worker;
         QVERIFY(!worker.request("install", false, "F-Droid", "changed").error.isEmpty());
         QVERIFY(!worker.calls.contains("download"));
+    }
+
+    void resetAndRemoveImages()
+    {
+        FakeWorker worker;
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.configured = worker.running = false;
+        QVERIFY(worker.request("browse").rows.first().toMap()["installed"].toBool());
+        QVERIFY(QDir().rmdir(data.filePath(u"waydroid/data"_s)));
+        worker.calls.clear();
+        const auto result = worker.cachedCatalog(false);
+        QCOMPARE(result.lastSync, 0);
+        QCOMPARE(result.rows.value(0).toMap()["actionText"].toString(), u"Install"_s);
+        QVERIFY(!worker.request("refresh", true).rows.first().toMap()["installed"].toBool());
+        QVERIFY(!worker.calls.contains("init -s VANILLA"));
     }
 
     void recoverMissingImages()
@@ -487,6 +506,64 @@ private slots:
         QVERIFY(worker.request("refresh").rows.first().toMap()["installed"].toBool());
     }
 
+    void externalInstallation()
+    {
+        FakeWorker worker;
+        worker.configured = true;
+        worker.releases = QJsonObject();
+        worker.installed = 42;
+        worker.versionInfo = u"  Package [net.example] (123):\n    versionName=4.2\n"_s;
+        QVERIFY(QDir().mkpath(data.filePath("applications")));
+        QFile launcher(data.filePath("applications/waydroid.net.example.desktop"));
+        QFile icon(data.filePath("external.png"));
+        QVERIFY(icon.open(QIODevice::WriteOnly));
+        icon.close();
+        QVERIFY(launcher.open(QIODevice::WriteOnly));
+        launcher.write("[Desktop Entry]\nName=External App\nIcon=" + icon.fileName().toUtf8() + "\n");
+        launcher.close();
+
+        const auto result = worker.request("installed");
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QCOMPARE(result.rows.size(), 1);
+        const auto row = result.rows.first().toMap();
+        QCOMPARE(row["name"].toString(), "External App");
+        QCOMPARE(row["iconUrl"].toString(), QUrl::fromLocalFile(icon.fileName()).toString());
+        QCOMPARE(row["installedVersion"].toString(), "4.2");
+        QVERIFY(row["installedOnly"].toBool());
+        QVERIFY(!row["update"].toBool());
+        QCOMPARE(worker.request("browse", true).rows.size(), 1);
+        QVERIFY(worker.request("launch", true, "Waydroid").error.isEmpty());
+        QVERIFY(worker.calls.contains("app launch net.example"));
+
+        worker.releases.insert("stable", version(43));
+        const auto overlap = worker.request("browse");
+        QCOMPARE(overlap.rows.size(), 1);
+        QVERIFY(!overlap.rows.first().toMap()["update"].toBool());
+        worker.releases = QJsonObject();
+        QVERIFY(worker.request("remove", false, "Waydroid").rows.isEmpty());
+        QVERIFY(worker.calls.contains("shell -- pm uninstall net.example"));
+        QVERIFY(launcher.remove());
+    }
+
+    void externalUninstall()
+    {
+        FakeWorker worker;
+        worker.configured = true;
+        worker.installed = 1;
+        worker.releases = QJsonObject();
+        QVERIFY(QDir().mkpath(data.filePath("applications")));
+        QFile launcher(data.filePath("applications/waydroid.net.example.desktop"));
+        QVERIFY(launcher.open(QIODevice::WriteOnly));
+        launcher.close();
+        QCOMPARE(worker.request("installed").rows.size(), 1);
+        worker.installed = 0;
+        QVERIFY(launcher.remove());
+        const auto result = worker.request("installed");
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QVERIFY(result.rows.isEmpty());
+        QVERIFY(worker.request("browse", true).rows.isEmpty());
+    }
+
     void installedVersion()
     {
         FakeWorker worker;
@@ -498,7 +575,10 @@ private slots:
         worker.releases.insert("older", older);
         const auto row = worker.request("sync").rows.value(0).toMap();
         QCOMPARE(row["installedVersion"].toString(), u"1.0"_s);
-        QVERIFY(row["update"].toBool());
+        QVERIFY(!row["update"].toBool());
+        QCOMPARE(row["actionText"].toString(), "Remove");
+        QVERIFY(!worker.request("update").error.isEmpty());
+        QVERIFY(!worker.calls.contains("download"));
         worker.releases.remove("older");
         QVERIFY(worker.request("browse").rows.value(0).toMap()["installedVersion"].toString().isEmpty());
     }
@@ -521,7 +601,9 @@ private slots:
     void firstUseAndManagement()
     {
         FakeWorker worker;
-        worker.installed = 1;
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.releases.insert("new", version(3));
+        worker.requested = 3;
         const auto sync = worker.request("sync");
         QVERIFY2(sync.error.isEmpty(), qPrintable(sync.error));
         QVERIFY(sync.rows.first().toMap().value("update").toBool());
@@ -605,10 +687,11 @@ private slots:
     void unconfirmedUpdate()
     {
         FakeWorker worker;
-        worker.installed = worker.requested = 1;
-        QVERIFY(worker.request("sync").error.isEmpty());
+        QVERIFY(worker.request("install").error.isEmpty());
+        worker.releases.insert("new", version(3));
+        worker.calls.clear();
         const auto result = worker.request("update");
-        QVERIFY(result.error.contains("expected 2, reported 1"));
+        QVERIFY(result.error.contains("expected 3, reported 2"));
         QVERIFY(worker.request("browse").rows.first().toMap()["update"].toBool());
         QCOMPARE(worker.calls.count("download"), 1);
     }

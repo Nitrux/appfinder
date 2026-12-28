@@ -485,13 +485,43 @@ QVariantMap describe(const Source &source, const QString &key, const QJsonObject
 }
 }
 
+QStringList Worker::exportedLaunchers()
+{
+    const QDir apps(QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation));
+    return apps.entryList({u"waydroid.*.desktop"_s}, QDir::Files, QDir::Name);
+}
+
+static QVariantMap installedApp(const QString &key, qint64 code, const QString &version)
+{
+    // Launch by verified package ID. The desktop entry supplies display metadata only.
+    const auto path = QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation)
+        + u"/waydroid."_s + key + u".desktop"_s;
+    QSettings entry(path, QSettings::IniFormat);
+    entry.beginGroup(u"Desktop Entry"_s);
+    const auto name = entry.value(u"Name"_s).toString().trimmed();
+    auto icon = entry.value(u"Icon"_s).toString();
+    if (!QDir::isAbsolutePath(icon) || !QFileInfo(icon).isFile())
+        icon = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/waydroid/data/icons/"_s + key + u".png"_s;
+    const auto displayVersion = version.isEmpty() ? QString::number(code) : version;
+    return {
+        {u"identifier"_s, key}, {u"name"_s, name.isEmpty() ? key : name}, {u"summary"_s, key},
+        {u"source"_s, u"Waydroid"_s}, {u"runtime"_s, u"Waydroid"_s}, {u"installedOnly"_s, true},
+        {u"icon"_s, u"application-vnd.android.package-archive"_s}, {u"screenshots"_s, QStringList{}},
+        {u"iconUrl"_s, QFileInfo(icon).isFile() ? QUrl::fromLocalFile(icon).toString() : QString()},
+        {u"installed"_s, true}, {u"installedCode"_s, code}, {u"installedVersion"_s, displayVersion},
+        {u"version"_s, displayVersion}, {u"update"_s, false}, {u"actionText"_s, u"Remove"_s}
+    };
+}
+
 Result Worker::catalog(bool izzy, bool refresh, const QJsonObject &state, const Progress &progress)
 {
     Result result;
     m_categoryNames = {};
     result.catalog = true;
     result.lastSync = state["lastSync"].toInteger();
+    result.launchers = state["launchers"].toVariant().toStringList();
     const auto installed = state["installed"].toObject();
+    auto remaining = installed;
     const auto owners = state["sources"].toObject();
     const auto pending = state["pendingLaunchers"].toObject();
     const auto system = state["system"].toObject();
@@ -512,18 +542,32 @@ Result Worker::catalog(bool izzy, bool refresh, const QJsonObject &state, const 
             const auto pkg = it.value().toObject();
             const auto selected = release(pkg, state["sdk"].toInt(), abis);
             if (!selected.isEmpty()) {
-                const bool ownsUpdates = owners.value(key).toString(sources[0].name) == source.name;
+                const bool ownsUpdates = owners.value(key).toString() == source.name;
                 auto row = describe(source, key, pkg, selected, installed, m_categoryNames, ownsUpdates);
                 if (pending.contains(key)) {
                     row.insert(u"launcherPending"_s, true);
                     if (!row.value(u"update"_s).toBool())
                         row.insert(u"actionText"_s, QString());
                 }
+                if (installed.contains(key) && !owners.contains(key) && row.value(u"installedVersion"_s).toString().isEmpty()) {
+                    const auto version = state["versionNames"][key].toString();
+                    if (!version.isEmpty())
+                        row.insert(u"installedVersion"_s, version);
+                }
+                remaining.remove(key);
                 result.rows.append(row);
             }
         }
     } catch (const QString &error) {
         result.error = source.name + u": "_s + error;
+    }
+    // Only a classified inventory distinguishes user packages from system packages.
+    if (!system.isEmpty()) {
+        for (auto it = remaining.constBegin(); it != remaining.constEnd(); ++it) {
+            const auto key = it.key();
+            if (packageName.match(key).hasMatch() && !system.contains(key))
+                result.rows.append(installedApp(key, it.value().toInteger(), state["versionNames"][key].toString()));
+        }
     }
     std::sort(result.rows.begin(), result.rows.end(), [](const QVariant &left, const QVariant &right) {
         return left.toMap().value(u"name"_s).toString().compare(right.toMap().value(u"name"_s).toString(),
@@ -648,6 +692,11 @@ QString Worker::imageType() const
     return type == u"GAPPS"_s || type == u"FOSS"_s ? type : u"VANILLA"_s;
 }
 
+bool Worker::hasData()
+{
+    return QFileInfo(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/waydroid/data"_s).isDir();
+}
+
 bool Worker::initialized()
 {
     const auto config = u"/var/lib/waydroid/waydroid.cfg"_s;
@@ -770,7 +819,7 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
         require(!system.contains(key), u"Waydroid system applications cannot be managed."_s);
     const auto owner = state["sources"][key].toString();
     if (action == u"update"_s || action == u"install"_s)
-        require(owner.isEmpty() ? action == u"install"_s || source.name == sources[0].name : owner == source.name,
+        require(owner.isEmpty() ? action == u"install"_s && !state["installed"].toObject().contains(key) : owner == source.name,
                 u"Use the original repository to update this application."_s);
     if (action == u"launch"_s) {
         const QStringList command{u"app"_s, u"launch"_s, key};
@@ -847,11 +896,14 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
             if (packages.contains(key))
                 throw;
         }
-        for (const auto &field : {u"installed"_s, u"sources"_s, u"pendingLaunchers"_s}) {
+        for (const auto &field : {u"installed"_s, u"sources"_s, u"pendingLaunchers"_s, u"versionNames"_s}) {
             auto entries = state.value(field).toObject();
             entries.remove(key);
             state.insert(field, entries);
         }
+        auto launchers = state.value("launchers").toVariant().toStringList();
+        launchers.removeAll(u"waydroid."_s + key + u".desktop"_s);
+        state.insert("launchers", QJsonArray::fromStringList(launchers));
         save(statePath, QJsonDocument(state).toJson(QJsonDocument::Compact));
         return;
     }
@@ -893,6 +945,7 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
     }
 
     QJsonObject installed;
+    auto versionNames = state.value("versionNames").toObject();
     try {
         // Poll inside one authorized shell while Android publishes the installed version.
         QStringList query{u"shell"_s, u"--"_s, u"sh"_s, u"-c"_s};
@@ -912,12 +965,25 @@ while true; do
 done
 printf '%s\n' "$packages" && echo complete)"_s << u"sh"_s << key << QString::number(code);
         } else {
-            query << u"pm list packages -3 --show-versioncode && echo complete"_s;
+            query << uR"(pm list packages -3 --show-versioncode || exit 1
+dumpsys package packages | sed -n '/^  Package \[/p; /^    versionName=/p'
+echo complete)"_s;
         }
         // Waydroid does not forward the shell exit code, and the list may be empty.
         const auto output = run(query, true, 90000, {}, onSystemInventory);
         require(output.endsWith(u"complete"_s), u"Could not read installed Android versions"_s);
         installed = parsePackages(output);
+        if (!installing) {
+            versionNames = QJsonObject();
+            static const QRegularExpression names(uR"(^  Package \[([^\]]+)\][^\n]*\n    versionName=([^\n]+))"_s,
+                                                  QRegularExpression::MultilineOption);
+            auto matches = names.globalMatch(output);
+            while (matches.hasNext()) {
+                const auto match = matches.next();
+                if (installed.contains(match.captured(1)) && match.captured(2) != u"null"_s)
+                    versionNames.insert(match.captured(1), match.captured(2).trimmed());
+            }
+        }
     } catch (const QString &) {
         if (!submitted)
             throw;
@@ -930,6 +996,7 @@ printf '%s\n' "$packages" && echo complete)"_s << u"sh"_s << key << QString::num
             throw u"Android did not confirm the requested version for %1 (expected %2, reported %3)."_s
                 .arg(key).arg(code).arg(installed.contains(key) ? QString::number(installed.value(key).toInteger()) : u"missing"_s);
         require(installed.value(key).toInteger(-1) == code, u"Android did not confirm the requested version."_s);
+        versionNames.remove(key);
         owners.insert(key, source.name);
         // Package Manager can see a new APK before Waydroid publishes its launcher.
         // Apps without a launcher are still valid installations.
@@ -956,7 +1023,12 @@ printf '%s\n' "$packages" && echo complete)"_s << u"sh"_s << key << QString::num
         if (!installed.contains(name))
             owners.remove(name);
     }
-    state = {{"installed", installed}, {"system", system}, {"sdk", sdk}, {"abis", QJsonArray::fromStringList(abis)},
+    for (const auto &name : versionNames.keys()) {
+        if (!installed.contains(name) || (installing && installed.value(name) != state.value("installed").toObject().value(name)))
+            versionNames.remove(name);
+    }
+    state = {{"versionNames", versionNames}, {"launchers", QJsonArray::fromStringList(exportedLaunchers())},
+             {"installed", installed}, {"system", system}, {"sdk", sdk}, {"abis", QJsonArray::fromStringList(abis)},
              {"lastSync", QDateTime::currentSecsSinceEpoch()}, {"sources", owners}, {"pendingLaunchers", pending}};
     require(QDir().mkpath(QFileInfo(statePath).absolutePath()), u"Cannot create Android state directory"_s);
     save(statePath, QJsonDocument(state).toJson(QJsonDocument::Compact));
@@ -967,6 +1039,16 @@ Result Worker::execute(const QString &action, bool izzy, const QVariantMap &app,
     try {
         const auto path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/appfinder/android.json"_s;
         auto state = QFileInfo::exists(path) ? object(read(path)) : QJsonObject();
+        // Removing images preserves apps, but resetting Android removes the user data directory.
+        if (!state.isEmpty() && !hasData()) {
+            state = QJsonObject();
+            save(path, QByteArrayLiteral("{}"));
+        }
+        if (action == u"installed"_s) {
+            if (initialized() && state.value("launchers").toArray() != QJsonArray::fromStringList(exportedLaunchers()))
+                manage(u"sync"_s, sources[izzy ? 1 : 0], {}, path, state, progress);
+            return catalog(izzy, false, state, progress);
+        }
         if (action == u"refresh"_s && (initialized() || state["lastSync"].toInteger() > 0))
             manage(u"sync"_s, sources[izzy ? 1 : 0], {}, path, state, progress);
         if (action != u"browse"_s && action != u"refresh"_s) {
@@ -974,7 +1056,10 @@ Result Worker::execute(const QString &action, bool izzy, const QVariantMap &app,
                     u"Unknown Android action"_s);
             const auto name = app.value(u"source"_s).toString();
             const auto &source = sources[izzy ? 1 : 0];
-            require(action == u"sync"_s || name == source.name,
+            const bool installedAction = (action == u"launch"_s || action == u"remove"_s)
+                && name == u"Waydroid"_s && state["installed"].toObject().contains(app.value(u"identifier"_s).toString())
+                && !state["system"].toObject().isEmpty();
+            require(action == u"sync"_s || name == source.name || installedAction,
                     u"Invalid application source"_s);
             if (action == u"launch"_s && !initialized()) {
                 manage(u"sync"_s, source, {}, path, state, progress);

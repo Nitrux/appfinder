@@ -22,6 +22,11 @@ AndroidBackend::~AndroidBackend()
     }
 }
 
+bool AndroidBackend::inventoryReset() const
+{
+    return m_lastSync > 0 && !Android::Worker::hasData();
+}
+
 bool AndroidBackend::needsSetup() const
 {
     return !Android::Worker().initialized();
@@ -44,10 +49,11 @@ QString AndroidBackend::operationLabel() const
 
 void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap &app)
 {
-    const bool browse = action == u"browse"_s;
+    const bool installed = action == u"installed"_s;
+    const bool browse = action == u"browse"_s || installed;
     if (browse && m_izzy != izzy) {
         m_izzy = izzy;
-        m_pendingBrowse = busy();
+        m_pendingBrowse.clear();
         m_rows.clear();
         m_categories.clear();
         m_featured.clear();
@@ -56,10 +62,14 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
         m_error.clear();
         emit catalogChanged();
     }
-    if (busy())
+    if (busy()) {
+        if (browse && (installed || m_rows.isEmpty() || inventoryReset()))
+            m_pendingBrowse = action;
         return;
-    const bool reuse = browse && !m_rows.isEmpty();
-    if (reuse && m_error.isEmpty() && Android::Worker::cacheFresh(izzy))
+    }
+    const bool reuse = browse && !m_rows.isEmpty() && !inventoryReset();
+    if (reuse && m_error.isEmpty() && (installed ? m_launchers == Android::Worker::exportedLaunchers()
+                                                : Android::Worker::cacheFresh(izzy)))
         return;
     m_error.clear();
     m_catalogRequest = browse || action == u"refresh"_s;
@@ -86,6 +96,7 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
                                     && (action == u"browse"_s || action == u"refresh"_s))) {
                 m_rows = std::move(result.rows);
                 m_lastSync = result.lastSync;
+                m_launchers = std::move(result.launchers);
                 QHash<QString, QVariantList> groups;
                 m_featured.clear();
                 m_sections.clear();
@@ -152,9 +163,9 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
             emit changed();
         if (busy())
             return;
-        if (m_pendingBrowse) {
-            m_pendingBrowse = false;
-            request(u"browse"_s, m_izzy, {});
+        if (!m_pendingBrowse.isEmpty()) {
+            const auto pending = std::exchange(m_pendingBrowse, QString());
+            request(pending, m_izzy, {});
         }
         if (!updated && !busy())
             emit changed();
@@ -208,7 +219,8 @@ QVariantList AndroidBackend::filter(const QString &query, const QString &categor
     QVariantList matches;
     for (const auto &row : m_rows) {
         const auto app = row.toMap();
-        if ((mode == 1 && !app.value(u"installed"_s).toBool())
+        if ((mode != 1 && app.value(u"installedOnly"_s).toBool())
+            || (mode == 1 && !app.value(u"installed"_s).toBool())
             || (mode == 2 && !app.value(u"update"_s).toBool())
             || (!category.isEmpty() && !app.value(u"categories"_s).toStringList().contains(category)))
             continue;

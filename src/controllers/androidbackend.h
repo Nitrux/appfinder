@@ -33,6 +33,7 @@ public:
     QVariantList featured() const { return m_featured; }
     QStringList categories() const { return m_categories; }
     qint64 lastSync() const { return m_lastSync; }
+    Q_INVOKABLE bool inventoryReset() const;
     Q_INVOKABLE bool needsSetup() const;
     Q_INVOKABLE void request(const QString &action, bool izzy, const QVariantMap &app);
     Q_INVOKABLE QVariantList filter(const QString &query, const QString &category, int mode) const;
@@ -46,12 +47,13 @@ signals:
 
 private:
     bool m_izzy = false;
-    bool m_pendingBrowse = false;
+    QString m_pendingBrowse;
     bool m_catalogRequest = false;
     QString m_operationAction;
     QString m_operationIdentifier;
     QString m_stage;
     QString m_error;
+    QStringList m_launchers;
     QStringList m_categories;
     QVariantList m_sections;
     QVariantList m_featured;
