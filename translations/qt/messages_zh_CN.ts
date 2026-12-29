@@ -5097,6 +5097,10 @@ TolkTolk records: [["287dd186b8e58b841df109dc4edc90e77db551da75840610d6f0bc3afc9
             <translation>无法卸载应用。</translation>
         </message>
         <message>
+            <source>If Android is locked, unlock it to open the application.</source>
+            <translation>如果 Android 已锁定，请先解锁以打开应用。</translation>
+        </message>
+        <message>
             <source>Couldn’t open the app.</source>
             <translation>无法打开应用。</translation>
         </message>

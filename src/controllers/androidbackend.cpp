@@ -145,6 +145,8 @@ void AndroidBackend::request(const QString &action, bool izzy, const QVariantMap
             QMetaObject::invokeMethod(this, [this, stage] {
                 if (stage == u"setup-ready"_s)
                     emit setupCompleted();
+                else if (stage == u"launch-unconfirmed"_s)
+                    emit launchUnconfirmed();
                 m_stage = stage;
                 emit changed();
             }, Qt::QueuedConnection);

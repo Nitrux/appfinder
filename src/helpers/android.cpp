@@ -861,8 +861,12 @@ void Worker::manage(const QString &action, const Source &source, const QVariantM
                     break;
                 QThread::msleep(qMin<qint64>(250, deadline.remainingTime()));
             }
-            if (retriedMissingWindow || attempt == 2 || QThread::currentThread()->isInterruptionRequested())
+            if (QThread::currentThread()->isInterruptionRequested())
                 throw u"No Waydroid window appeared for "_s + key;
+            if (retriedMissingWindow || attempt == 2) {
+                progress(u"launch-unconfirmed"_s);
+                return;
+            }
             retriedMissingWindow = true;
         }
         throw u"Waydroid stayed suspended after launching "_s + key;

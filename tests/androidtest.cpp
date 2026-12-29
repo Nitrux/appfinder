@@ -402,6 +402,7 @@ private slots:
         worker.launchFailures = 3;
         QVERIFY(worker.request("launch").error.contains("Sending reply failed"));
         QCOMPARE(worker.calls.count("app launch net.example"), 3);
+        QVERIFY(!worker.stages.contains("launch-unconfirmed"));
     }
 
     void launcherValidationAfterInstall()
@@ -445,12 +446,23 @@ private slots:
         QVERIFY(!worker.frozen);
     }
 
+    void unconfirmedLaunch()
+    {
+        FakeWorker worker;
+        worker.configured = worker.running = true;
+        worker.missingWindows = 2;
+        QVERIFY(worker.request("launch").error.isEmpty());
+        QCOMPARE(worker.calls.count("app launch net.example"), 2);
+        QCOMPARE(worker.stages.count("launch-unconfirmed"), 1);
+    }
+
     void slowWindowAfterInstall()
     {
         FakeWorker worker;
         QVERIFY(worker.request("install").error.isEmpty());
         worker.delayedWindowChecks = 2;
         QVERIFY(worker.request("launch").error.isEmpty());
+        QVERIFY(!worker.stages.contains("launch-unconfirmed"));
         QCOMPARE(worker.delayedWindowChecks, 0);
         QCOMPARE(worker.calls.count("app launch net.example"), 1);
     }

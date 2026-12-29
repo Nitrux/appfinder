@@ -5093,6 +5093,10 @@ TolkTolk records: [["ed6af501ede39dce6550b3f0ce0f14c78fb66131f27177ed6d9a6c78b58
             <translation>Impossible de désinstaller l’application.</translation>
         </message>
         <message>
+            <source>If Android is locked, unlock it to open the application.</source>
+            <translation>Si Android est verrouillé, déverrouillez-le pour ouvrir l’application.</translation>
+        </message>
+        <message>
             <source>Couldn’t open the app.</source>
             <translation>Impossible d’ouvrir l’application.</translation>
         </message>

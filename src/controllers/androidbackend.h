@@ -43,6 +43,7 @@ signals:
     void changed();
     void catalogChanged();
     void setupCompleted();
+    void launchUnconfirmed();
     void operationError(const QString &action, const QString &name, bool unconfirmed);
 
 private:

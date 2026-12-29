@@ -1046,6 +1046,9 @@ Maui.ApplicationWindow {
         function onSetupCompleted() {
             Maui.App.rootComponent.notify("appfinder-android", "Waydroid", qsTr("Waydroid is ready."))
         }
+        function onLaunchUnconfirmed() {
+            Maui.App.rootComponent.notify("dialog-warning", "Waydroid", qsTr("If Android is locked, unlock it to open the application."))
+        }
         function onOperationError(action, name, unconfirmed) {
             pendingUpdates = []
             let message

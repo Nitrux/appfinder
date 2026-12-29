@@ -5097,6 +5097,10 @@ TolkTolk records: [["104309e876bb289851db78dec1a0b4412490a6ed060be022fce9b8d8687
             <translation>Não foi possível remover o aplicativo.</translation>
         </message>
         <message>
+            <source>If Android is locked, unlock it to open the application.</source>
+            <translation>Se o Android estiver bloqueado, desbloqueie-o para abrir o aplicativo.</translation>
+        </message>
+        <message>
             <source>Couldn’t open the app.</source>
             <translation>Não foi possível abrir o aplicativo.</translation>
         </message>
