@@ -771,7 +771,6 @@ Maui.Page {
             flat: false
             iconSource: "emblem-warning"
             label1.text: qsTr("Rootful container")
-            label1.color: Maui.Theme.negativeTextColor
             label2.text: qsTr("Rootful containers can modify host-owned resources. Enable this only when required.")
             label2.wrapMode: Text.Wrap
         }
